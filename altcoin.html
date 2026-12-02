@@ -979,7 +979,7 @@ function moveItems() {
   var cur = state.snaps[n - 1], prev = state.snaps[n - 2];
   var base = null;
   for (var i = 0; i < n - 1; i++) {
-    if (cur.__ts - state.snaps[i].__ts <= 6 * 60 * 1000) base = state.snaps[i];
+    if (prev.__ts - state.snaps[i].__ts >= 60000 && cur.__ts - state.snaps[i].__ts <= 6 * 60 * 1000) base = state.snaps[i];
   }
   var out = momentum(state.rows, cur, prev, base, volMin(), state.coinOnly, isRwaSym, 15);
   return out;
@@ -1065,14 +1065,13 @@ function badgesFor(it, tab) {
 
   if (tab === 'gain') {
     if (hot) out.push('<span class="badge hot">과열 · 숏 참고</span>');
-    else if (r15 !== null && r15 !== undefined) out.push('<span class="badge wait">아직 과열 아님</span>');
+    else if (r15 === null || r15 === undefined) out.push('<span class="badge wait">RSI 확인 중</span>');
   } else if (tab === 'loss') {
     if (cold) out.push('<span class="badge buy">과매도 · 롱 참고</span>');
-    else if (r15 !== null && r15 !== undefined) out.push('<span class="badge wait">아직 과매도 아님</span>');
+    else if (r15 === null || r15 === undefined) out.push('<span class="badge wait">RSI 확인 중</span>');
   }
   if (it.funding >= 0.0005) out.push('<span class="badge mixed">펀딩 높음 · 롱 과밀</span>');
   else if (it.funding <= -0.0005) out.push('<span class="badge mixed">펀딩 마이너스 · 숏 과밀</span>');
-  if (!out.length) out.push('<span class="badge wait">지표 확인 중</span>');
   return out.join('');
 }
 
@@ -1242,6 +1241,7 @@ function openSheet(sym, focus) {
   $('#sMark').textContent = (it.base || '?').slice(0, 1).toUpperCase();
   renderDetail(it);
   fillCalc(it);
+  $('#calcHead').innerHTML = '포지션 계산기 · ' + esc(it.base) + ' <span class="h3sub">롱/숏 손익비 · 청산가</span>';
   ensureSheetRsi(sym);
   var sh = $('#sheet');
   sh.scrollTop = 0;
@@ -1311,7 +1311,7 @@ function paintSheetRsi(sym, failed) {
   var read = $('#sdRead');
   if (failed && (r15 === null || r15 === undefined)) read.textContent = '봉 데이터를 받지 못했습니다. 잠시 뒤 다시 열어 보세요.';
   else if (r15 === null || r15 === undefined) read.textContent = 'RSI를 계산하는 중…';
-  else read.textContent = '15분 ' + rsiReading(r15) + (r1h !== null && r1h !== undefined ? ' / 1시간 ' + rsiReading(r1h) : '');
+  else read.textContent = bandLine(r15, r1h);
 }
 
 function ensureSheetRsi(sym) {
@@ -1328,6 +1328,24 @@ function ensureSheetRsi(sym) {
     if (!state.rsi[sym]) state.rsi[sym] = { ts: Date.now(), r15: null, r1h: null, err: true };
     if (state.sheetSym === sym) paintSheetRsi(sym, true);
   });
+}
+
+function rsiBand(v) {
+  if (v === null || v === undefined || !isFinite(v)) return '—';
+  if (v <= 20) return '극과매도';
+  if (v <= 30) return '과매도';
+  if (v < 45) return '중립 하단';
+  if (v <= 55) return '중립';
+  if (v < 70) return '중립 상단';
+  if (v < 80) return '과열';
+  return '극과열';
+}
+
+function bandLine(r15, r1h) {
+  var t = '15분 ' + rsiBand(r15) + (r1h === null || r1h === undefined ? '' : ' · 1시간 ' + rsiBand(r1h));
+  if ((r15 !== null && r15 >= 70) || (r1h !== null && r1h !== undefined && r1h >= 70)) return t + ' — 단기 과열, 숏 참고 자리입니다.';
+  if ((r15 !== null && r15 <= 30) || (r1h !== null && r1h !== undefined && r1h <= 30)) return t + ' — 단기 과매도, 롱 반등 참고 자리입니다.';
+  return t + ' — 지금은 과열도 과매도도 아닙니다.';
 }
 
 function setSheetRead(text) {
