@@ -1,9 +1,9 @@
 {
  "app": "sourcing-margin-finder",
  "title": "소싱 마진 파인더",
- "updated_at": "2026-12-02 11:20 KST",
+ "updated_at": "2026-12-02 16:05 KST",
  "count": 12,
- "source": "오너클랜 공개 공급가 · 네이버 가격비교/다나와 최저가 (2026-12-02 조회)",
+ "source": "오너클랜 공개 공급가 · 네이버 가격비교/다나와 최저가 (2026-12-02 16시 재조회)",
  "unit": "whole/ship/retail = 원(배송비 포함 판매가)",
  "products": [
   {
