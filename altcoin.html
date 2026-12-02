@@ -1055,7 +1055,8 @@ function getCandles(sym, gran) {
 /* 초입 전조용 15분봉 40개 (시·고·저·종·거래량) */
 function getCandles15(sym) {
   var c = state.c15[sym];
-  if (c && (Date.now() - c.ts) < PRE_TTL) {
+  var ttl = (c && c.err) ? 30000 : PRE_TTL;   /* 실패는 30초만 기억해 다음 스캔에서 다시 시도 */
+  if (c && (Date.now() - c.ts) < ttl) {
     return (c.rows && c.rows.length) ? Promise.resolve(c.rows) : Promise.reject(new Error('cached-fail'));
   }
   var url = API + '/candles?symbol=' + encodeURIComponent(sym) +
@@ -1235,7 +1236,8 @@ function scanEarly(force) {
   var cands = preCandidates(), now = Date.now(), todo = [], i, c;
   for (i = 0; i < cands.length; i++) {
     c = state.c15[cands[i].sym];
-    if (!force && c && (now - c.ts) < PRE_TTL) continue;
+    var ttl = (c && c.err) ? 30000 : PRE_TTL;
+    if (!force && c && (now - c.ts) < ttl) continue;
     todo.push(cands[i].sym);
   }
   if (!todo.length) { renderEarly(); return; }
