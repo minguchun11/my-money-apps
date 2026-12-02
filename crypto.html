@@ -757,7 +757,8 @@ COINS.forEach(function (c) { DP[c.sym] = c.dp; });
   function saveState() {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify({
-        tf: state.tf, filter: state.filter, sort: state.sort, calc: state.calc, fx: state.fx
+        tf: state.tf, filter: state.filter, sort: state.sort, calc: state.calc,
+        fx: state.fx, fxUser: state.fxUser
       }));
     } catch (e) { /* file:// 등 저장 차단 환경 무시 */ }
   }
@@ -771,7 +772,8 @@ COINS.forEach(function (c) { DP[c.sym] = c.dp; });
         if (typeof j.filter === 'string') state.filter = j.filter;
         if (typeof j.sort === 'string') state.sort = j.sort;
         var f = Number(j.fx);
-        if (isPosNum(f)) { state.fx = f; state.fxUser = true; }
+        if (isPosNum(f)) state.fx = f;
+        if (typeof j.fxUser === 'boolean') state.fxUser = j.fxUser;
         if (j.calc && typeof j.calc === 'object') {
           ['unit', 'capital', 'entry', 'take', 'stop', 'lev'].forEach(function (k) {
             if (j.calc[k] !== undefined && j.calc[k] !== null) state.calc[k] = String(j.calc[k]);
@@ -1274,7 +1276,7 @@ COINS.forEach(function (c) { DP[c.sym] = c.dp; });
   function applyFxToInput() {
     var inp = $('#fxRate');
     if (!inp) return;
-    if (!state.fxUser) inp.value = isPosNum(state.fx) ? String(state.fx) : '';
+    inp.value = isPosNum(state.fx) ? String(state.fx) : '';
   }
 
   function loadFx() {
@@ -1282,16 +1284,19 @@ COINS.forEach(function (c) { DP[c.sym] = c.dp; });
       var t = Array.isArray(j) ? j[0] : null;
       var r = t ? Number(t.trade_price) : NaN;
       if (!isPosNum(r)) throw new Error('bad fx');
-      state.fx = Math.round(r * 10) / 10;
       if (!state.fxUser) {
+        state.fx = Math.round(r * 10) / 10;
         state.fxSource = '업비트 KRW-USDT 실시간';
         applyFxToInput();
         saveState();
+      } else {
+        state.fxSource = '직접 입력';
       }
       fxLabel();
       computeCalc();
     }).catch(function () {
       if (!state.fxUser) state.fxSource = '기본값(고정)';
+      else state.fxSource = '직접 입력';
       fxLabel();
       applyFxToInput();
       computeCalc();
