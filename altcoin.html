@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0f16">
-<meta name="description" content="비트겟(Bitget) USDT-M 선물 알트코인 24시간 급등·급락 상위 종목과 단기 RSI 과열/과매도, 순간 급변동, 롱/숏 청산가 계산기">
-<title>알트 급등·급락 스캐너 · 비트겟 선물 RSI·롱숏 참고</title>
+<meta name="description" content="비트겟(Bitget) USDT-M 선물 알트코인 24시간 급등·급락 상위 종목과 단기 RSI 과열/과매도, 순간 급변동, 15분봉 거래량·볼린저 스퀴즈 초입 전조, 롱/숏 청산가 계산기">
+<title>알트 급등·급락·초입 전조 스캐너 · 비트겟 선물</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
@@ -129,6 +129,7 @@
   .card.up-card{border-color:rgba(239,74,99,.28)}
   .card.down-card{border-color:rgba(47,191,113,.28)}
   .card.move-card{border-color:rgba(240,180,41,.28)}
+  .card.pre-card{border-color:rgba(124,92,255,.34)}
   .card-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
   .sym{display:flex; align-items:center; gap:8px; min-width:0}
   .rank{
@@ -156,6 +157,7 @@
   .metric{background:#0e1621; border:1px solid #1e2a3a; border-radius:11px; padding:7px 9px; min-width:0}
   .metric .k{display:block; font-size:10px; color:var(--muted); letter-spacing:.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .metric b{display:block; font-size:13.5px; margin-top:2px; letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .metric b small{font-size:10px; font-weight:700; color:#8294aa; margin-left:3px; letter-spacing:0}
   .bar{height:4px; background:#16202d; border-radius:999px; margin-top:5px; overflow:hidden}
   .bar i{display:block; height:100%; width:0; background:var(--amber); border-radius:999px; transition:width .35s}
   .bar i.low{background:var(--green)} .bar i.high{background:var(--red)}
@@ -170,6 +172,10 @@
   }
   .hint{font-size:11.5px; color:#8595aa; line-height:1.65; margin:10px 0 4px}
   .hint b{color:#b9c8db}
+  .pre-note{font-size:11px; color:#93a3b8; margin-top:8px; line-height:1.55}
+  .pre-note b{color:#c9d6e8}
+  .pre-progress{font-size:11.5px; color:#b8cbe6; margin:0 0 9px; padding:7px 10px; border-radius:10px;
+    background:rgba(91,141,239,.10); border:1px solid rgba(91,141,239,.26)}
 
   footer{padding:16px 4px 6px; font-size:10.5px; color:#6f8098; line-height:1.7; text-align:center}
 
@@ -182,9 +188,9 @@
   }
   nav.tabbar .inner{display:flex; width:100%; max-width:680px; gap:4px}
   .tab{
-    flex:1; appearance:none; border:0; background:transparent; color:#7f8fa6;
-    font-family:inherit; font-size:11px; font-weight:800; padding:7px 4px 5px; border-radius:12px; cursor:pointer;
-    display:flex; flex-direction:column; align-items:center; gap:2px;
+    flex:1; min-width:0; appearance:none; border:0; background:transparent; color:#7f8fa6;
+    font-family:inherit; font-size:10.5px; font-weight:800; padding:7px 2px 5px; border-radius:12px; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:2px; white-space:nowrap; letter-spacing:-.2px;
   }
   .tab .ic{font-size:17px; line-height:1.1}
   .tab.on{color:#dbe8ff; background:#16202d}
@@ -280,6 +286,8 @@
     .price-wrap b{font-size:15.5px}
     .brand p{font-size:11px}
     .rsi-row .k{width:52px}
+    .tab{font-size:10px; padding:6px 1px 4px}
+    .tab .ic{font-size:15px}
   }
 </style>
 </head>
@@ -290,7 +298,7 @@
     <div class="logo">🚀</div>
     <div class="t">
       <h1>알트 급등·급락 스캐너</h1>
-      <p>비트겟 USDT-M 선물 · 24h 급등락 + 단기 RSI</p>
+      <p>비트겟 USDT-M 선물 · 24h 급등락 + 초입 전조 + 단기 RSI</p>
     </div>
     <a class="homebtn" href="./index.html" aria-label="전체 앱 홈">⌂</a>
   </div>
@@ -356,6 +364,23 @@
       </p>
     </section>
 
+    <!-- ===== 초입 전조 ===== -->
+    <section class="view" id="view-pre" hidden>
+      <div class="chips" id="preTypeChips">
+        <button type="button" class="chip on" data-pretype="all">전체</button>
+        <button type="button" class="chip" data-pretype="pump">🚀 급등 전조</button>
+        <button type="button" class="chip" data-pretype="dump">📉 하락 전조</button>
+      </div>
+      <div class="summary" id="sumPre"></div>
+      <div class="pre-progress" id="preProgress" hidden></div>
+      <div id="listPre"></div>
+      <p class="hint">
+        <b>24시간 등락률 −8% ~ +8%</b>로 아직 크게 터지지 않은 종목 중 거래대금 상위 40종목의 <b>15분봉 40개</b>를 스캔합니다.
+        최근 2봉 최대 거래량이 직전 20봉 평균의 <b>2배 이상</b>이면서 방향·RSI가 아직 과열 전인 종목을 <b>강한 전조</b>로,
+        1.5~2배 구간은 <b>초입 관심</b>으로 보여 줍니다. 거래는 본인 판단이고, 봉이 진행되는 동안 지표는 계속 바뀝니다.
+      </p>
+    </section>
+
     <footer>
       데이터: 비트겟(Bitget) 공개 API v2 · USDT-M 무기한 선물 · RSI는 브라우저에서 직접 계산<br>
       거래대금은 24시간 USDT 기준, 펀딩비는 표시된 주기마다 정산됩니다. 투자 자문이 아닙니다.<br>
@@ -369,6 +394,7 @@
     <button class="tab on" type="button" data-tab="gain"><span class="ic">🚀</span>급등 TOP</button>
     <button class="tab" type="button" data-tab="loss"><span class="ic">📉</span>급락 TOP</button>
     <button class="tab" type="button" data-tab="move"><span class="ic">⚡</span>순간 급변동</button>
+    <button class="tab" type="button" data-tab="pre"><span class="ic">🎯</span>초입 전조</button>
   </div>
 </nav>
 
@@ -444,7 +470,7 @@
 <script id="core-script">
 'use strict';
 
-var SAMPLE = {"as_of":"2026-12-02 12:26 KST","source":"Bitget USDT-M 선물","gainers":[{"s":"FIGHTUSDT","b":"FIGHT","p":0.026816,"c":50.85,"v":36936107,"f":0.000689,"h":0.02962,"l":0.012392,"r15":56.9,"r1h":70.7,"d":6,"fi":4,"oi":349292971,"o":0.017777},{"s":"ACEUSDT","b":"ACE","p":0.0864,"c":28.38,"v":3347633,"f":-0.002277,"h":0.0898,"l":0.0659,"r15":55.8,"r1h":66.3,"d":4,"fi":1,"oi":19894080,"o":0.0673},{"s":"EULUSDT","b":"EUL","p":1.23,"c":23.25,"v":20737958,"f":-0.004215,"h":1.382,"l":0.991,"r15":66.5,"r1h":59.5,"d":3,"fi":1,"oi":2047893,"o":0.998},{"s":"VANAUSDT","b":"VANA","p":0.7364,"c":20.96,"v":16887789,"f":-0.001553,"h":0.9055,"l":0.6003,"r15":60.9,"r1h":56.7,"d":4,"fi":1,"oi":903009,"o":0.6088},{"s":"BTWUSDT","b":"BTW","p":2.32434,"c":18.58,"v":34226026,"f":5e-05,"h":2.48918,"l":1.63893,"r15":50.4,"r1h":57.1,"d":5,"fi":4,"oi":28136395,"o":1.96009},{"s":"STONKUSDT","b":"STONK","p":0.04052,"c":16.71,"v":1610876,"f":5e-05,"h":0.04408,"l":0.03358,"r15":54.5,"r1h":63.0,"d":5,"fi":4,"oi":7705240,"o":0.03472},{"s":"IDOLUSDT","b":"IDOL","p":0.022113,"c":16.64,"v":3197665,"f":5e-05,"h":0.025425,"l":0.018263,"r15":42.0,"r1h":48.0,"d":6,"fi":4,"oi":225586249,"o":0.018958},{"s":"ACUUSDT","b":"ACU","p":0.11319,"c":8.64,"v":156532,"f":5e-05,"h":0.11519,"l":0.10365,"r15":71.0,"r1h":70.0,"d":5,"fi":4,"oi":1624266,"o":0.10419},{"s":"SPKUSDT","b":"SPK","p":0.01338,"c":8.43,"v":513497,"f":5e-05,"h":0.01349,"l":0.01221,"r15":62.5,"r1h":72.2,"d":5,"fi":4,"oi":50184072,"o":0.01234},{"s":"JCTUSDT","b":"JCT","p":0.00156,"c":8.33,"v":6873536,"f":5e-05,"h":0.001908,"l":0.00141,"r15":52.4,"r1h":48.7,"d":6,"fi":4,"oi":1503410435,"o":0.00144},{"s":"ATUSDT","b":"AT","p":0.0519,"c":7.9,"v":777875,"f":5e-05,"h":0.0583,"l":0.047,"r15":40.6,"r1h":50.4,"d":4,"fi":4,"oi":6144434,"o":0.0481},{"s":"OPGUSDT","b":"OPG","p":0.1588,"c":6.72,"v":721340,"f":5e-05,"h":0.162,"l":0.1437,"r15":56.6,"r1h":59.9,"d":4,"fi":4,"oi":5248608,"o":0.1488},{"s":"LYNUSDT","b":"LYN","p":0.02094,"c":6.29,"v":477998,"f":5e-05,"h":0.02263,"l":0.01915,"r15":37.1,"r1h":51.7,"d":5,"fi":4,"oi":57050118,"o":0.0197},{"s":"GRVTUSDT","b":"GRVT","p":0.10929,"c":6.26,"v":2270033,"f":5e-05,"h":0.11337,"l":0.09855,"r15":58.6,"r1h":61.6,"d":5,"fi":4,"oi":4455680,"o":0.10285},{"s":"AKEUSDT","b":"AKE","p":0.0009279,"c":5.85,"v":3585484,"f":5e-05,"h":0.0010273,"l":0.0008389,"r15":45.3,"r1h":50.6,"d":7,"fi":4,"oi":1004214756,"o":0.0008766},{"s":"BERAUSDT","b":"BERA","p":0.0812,"c":5.46,"v":5959754,"f":-0.004974,"h":0.0961,"l":0.0769,"r15":56.3,"r1h":54.1,"d":4,"fi":4,"oi":11202524,"o":0.077},{"s":"CTRUSDT","b":"CTR","p":0.01635,"c":5.42,"v":70198,"f":8e-05,"h":0.01648,"l":0.01543,"r15":53.0,"r1h":59.6,"d":5,"fi":4,"oi":42694823,"o":0.01551},{"s":"ALCHUSDT","b":"ALCH","p":0.02972,"c":5.17,"v":66050,"f":5e-05,"h":0.03145,"l":0.02802,"r15":43.8,"r1h":54.6,"d":5,"fi":4,"oi":14848753,"o":0.02826},{"s":"REZUSDT","b":"REZ","p":0.002788,"c":4.73,"v":374506,"f":-3.2e-05,"h":0.002799,"l":0.002583,"r15":62.4,"r1h":65.6,"d":6,"fi":4,"oi":172153148,"o":0.002662},{"s":"INXUSDT","b":"INX","p":0.004875,"c":4.61,"v":90995,"f":5e-05,"h":0.005069,"l":0.004615,"r15":41.6,"r1h":53.4,"d":6,"fi":4,"oi":81660674,"o":0.00466},{"s":"UAIUSDT","b":"UAI","p":0.02927,"c":4.5,"v":465812,"f":5e-05,"h":0.031,"l":0.02799,"r15":47.7,"r1h":50.5,"d":5,"fi":4,"oi":37455213,"o":0.02801},{"s":"YBUSDT","b":"YB","p":0.06721,"c":4.4,"v":170466,"f":-0.000137,"h":0.06976,"l":0.06199,"r15":56.8,"r1h":56.5,"d":5,"fi":4,"oi":7966772,"o":0.06438}],"losers":[{"s":"RIVERUSDT","b":"RIVER","p":0.756,"c":-30.45,"v":49811498,"f":5e-05,"h":1.275,"l":0.744,"r15":35.1,"r1h":40.8,"d":3,"fi":4,"oi":3020614,"o":1.087},{"s":"ARIAUSDT","b":"ARIA","p":0.20946,"c":-29.85,"v":6753204,"f":5e-05,"h":0.30163,"l":0.1987,"r15":42.8,"r1h":33.1,"d":5,"fi":4,"oi":24209781,"o":0.2986},{"s":"ICNTUSDT","b":"ICNT","p":0.2751,"c":-16.28,"v":2392689,"f":5e-05,"h":0.3294,"l":0.2705,"r15":39.8,"r1h":37.1,"d":4,"fi":4,"oi":7100138,"o":0.3286},{"s":"PIEVERSEUSDT","b":"PIEVERSE","p":2.8901,"c":-13.72,"v":8399813,"f":5e-05,"h":3.46615,"l":2.77272,"r15":48.4,"r1h":33.4,"d":5,"fi":4,"oi":2245953,"o":3.3497},{"s":"PIPPINUSDT","b":"PIPPIN","p":0.01395,"c":-9.47,"v":602261,"f":5e-05,"h":0.01549,"l":0.0139,"r15":32.5,"r1h":29.2,"d":5,"fi":4,"oi":103341415,"o":0.01541},{"s":"ROBOUSDT","b":"ROBO","p":0.002917,"c":-9.24,"v":459946,"f":-0.000176,"h":0.003275,"l":0.002905,"r15":42.2,"r1h":33.2,"d":6,"fi":4,"oi":71129357,"o":0.003214},{"s":"STRKUSDT","b":"STRK","p":0.027161,"c":-9.07,"v":1367317,"f":5e-05,"h":0.030091,"l":0.026936,"r15":35.3,"r1h":31.9,"d":6,"fi":4,"oi":59202968,"o":0.029872},{"s":"COTIUSDT","b":"COTI","p":0.00762,"c":-9.07,"v":156981,"f":5e-05,"h":0.00838,"l":0.00747,"r15":20.3,"r1h":24.5,"d":5,"fi":4,"oi":192764879,"o":0.00838},{"s":"PEPEUSDT","b":"PEPE","p":3.411e-06,"c":-8.52,"v":37429723,"f":-0.000323,"h":3.8677e-06,"l":3.4e-06,"r15":29.9,"r1h":31.9,"d":10,"fi":8,"oi":7015018042188,"o":3.7288e-06},{"s":"MONUSDT","b":"MON","p":0.00836,"c":-7.83,"v":1070630,"f":5e-05,"h":0.00949,"l":0.0083,"r15":30.0,"r1h":32.0,"d":5,"fi":4,"oi":119684669,"o":0.00907},{"s":"NILUSDT","b":"NIL","p":0.0426,"c":-7.31,"v":1715212,"f":2.7e-05,"h":0.05096,"l":0.04249,"r15":39.1,"r1h":41.9,"d":5,"fi":4,"oi":26657866,"o":0.04596},{"s":"ZECUSDT","b":"ZEC","p":796.31,"c":-6.89,"v":167193812,"f":3.2e-05,"h":885.33,"l":796.58,"r15":27.5,"r1h":36.1,"d":2,"fi":8,"oi":116330,"o":855.26},{"s":"NEARUSDT","b":"NEAR","p":3.0876,"c":-6.8,"v":40842854,"f":7e-06,"h":3.3568,"l":3.0864,"r15":31.6,"r1h":37.2,"d":4,"fi":8,"oi":15415112,"o":3.3129},{"s":"ELSAUSDT","b":"ELSA","p":0.10457,"c":-6.27,"v":1924213,"f":5e-05,"h":0.11849,"l":0.09773,"r15":50.9,"r1h":46.0,"d":5,"fi":4,"oi":13864221,"o":0.11156},{"s":"EVAAUSDT","b":"EVAA","p":13.274,"c":-6.12,"v":92934897,"f":-0.000215,"h":16.3707,"l":11.0363,"r15":34.5,"r1h":44.6,"d":4,"fi":4,"oi":2818541,"o":14.1385},{"s":"VVVUSDT","b":"VVV","p":24.431,"c":-6.04,"v":1988154,"f":5e-05,"h":26.846,"l":24.305,"r15":40.3,"r1h":41.1,"d":3,"fi":4,"oi":145504,"o":26.0},{"s":"GALAUSDT","b":"GALA","p":0.001347,"c":-6.0,"v":562285,"f":0.0001,"h":0.001445,"l":0.001345,"r15":32.2,"r1h":33.4,"d":6,"fi":8,"oi":1083270489,"o":0.001433},{"s":"BEATUSDT","b":"BEAT","p":0.05984,"c":-5.93,"v":221431,"f":5e-05,"h":0.064,"l":0.05964,"r15":34.0,"r1h":38.4,"d":5,"fi":4,"oi":8968203,"o":0.06361},{"s":"SKRUSDT","b":"SKR","p":0.009166,"c":-5.92,"v":55372,"f":-1.8e-05,"h":0.009839,"l":0.009166,"r15":22.1,"r1h":28.6,"d":6,"fi":4,"oi":69467737,"o":0.009743},{"s":"SLXUSDT","b":"SLX","p":0.02813,"c":-5.89,"v":270616,"f":5e-05,"h":0.0301,"l":0.02791,"r15":31.9,"r1h":24.7,"d":5,"fi":4,"oi":26613792,"o":0.02989},{"s":"VTHOUSDT","b":"VTHO","p":0.0004027,"c":-5.87,"v":72631,"f":5e-05,"h":0.0004295,"l":0.0004027,"r15":33.0,"r1h":30.7,"d":7,"fi":4,"oi":1283167297,"o":0.0004278},{"s":"TAIKOUSDT","b":"TAIKO","p":0.05729,"c":-5.71,"v":15246,"f":5e-05,"h":0.06076,"l":0.05729,"r15":29.5,"r1h":32.0,"d":5,"fi":4,"oi":10054319,"o":0.06076}],"movers":[{"s":"FIGHTUSDT","b":"FIGHT","p":0.026816,"c":50.85,"v":36936107,"f":0.000689,"h":0.02962,"l":0.012392,"r15":null,"r1h":null,"d":6,"fi":4,"oi":349292971,"o":0.017777,"m15":4.01,"m45":3.44},{"s":"EVAAUSDT","b":"EVAA","p":13.274,"c":-6.12,"v":92934897,"f":-0.000215,"h":16.3707,"l":11.0363,"r15":null,"r1h":null,"d":4,"fi":4,"oi":2818541,"o":14.1385,"m15":3.36,"m45":0.21},{"s":"CSOPSK2LHKDUSDT","b":"CSOPSK2LHKD","p":17.317,"c":-3.15,"v":20054303,"f":0.000562,"h":18.212,"l":16.127,"r15":null,"r1h":null,"d":3,"fi":8,"oi":36902,"o":17.881,"m15":1.63,"m45":-0.99},{"s":"ZECUSDT","b":"ZEC","p":796.31,"c":-6.89,"v":167193812,"f":3.2e-05,"h":885.33,"l":796.58,"r15":null,"r1h":null,"d":2,"fi":8,"oi":116330,"o":855.26,"m15":-1.28,"m45":-2.38},{"s":"EULUSDT","b":"EUL","p":1.23,"c":23.25,"v":20737958,"f":-0.004215,"h":1.382,"l":0.991,"r15":null,"r1h":null,"d":3,"fi":1,"oi":2047893,"o":0.998,"m15":-1.28,"m45":2.31},{"s":"WLFIUSDT","b":"WLFI","p":0.01483,"c":-0.67,"v":29605156,"f":-0.001068,"h":0.0168,"l":0.01316,"r15":null,"r1h":null,"d":5,"fi":4,"oi":266853604,"o":0.01493,"m15":1.02,"m45":-0.13},{"s":"SNXXUSDT","b":"SNXX","p":2.086,"c":-5.91,"v":67383947,"f":0.0,"h":2.32,"l":1.904,"r15":null,"r1h":null,"d":3,"fi":8,"oi":1682703,"o":2.217,"m15":0.82,"m45":-2.76},{"s":"SKHYNIXUSDT","b":"SKHYNIX","p":974.93,"c":-1.98,"v":146712407,"f":-0.000526,"h":1002.45,"l":942.67,"r15":null,"r1h":null,"d":2,"fi":4,"oi":20021,"o":994.58,"m15":0.73,"m45":-0.58},{"s":"KORUUSDT","b":"KORU","p":7.612,"c":-3.04,"v":99840317,"f":0.0,"h":8.104,"l":7.377,"r15":null,"r1h":null,"d":3,"fi":8,"oi":3006627,"o":7.851,"m15":0.69,"m45":-2.15},{"s":"TRUMPUSDT","b":"TRUMP","p":0.8094,"c":1.59,"v":89826899,"f":-0.000986,"h":1.1087,"l":0.7677,"r15":null,"r1h":null,"d":4,"fi":4,"oi":6435507,"o":0.7967,"m15":-0.68,"m45":-0.04},{"s":"HYPEUSDT","b":"HYPE","p":66.499,"c":-3.59,"v":52001883,"f":-1.9e-05,"h":72.182,"l":66.401,"r15":null,"r1h":null,"d":3,"fi":4,"oi":2335381,"o":68.975,"m15":-0.56,"m45":-1.36},{"s":"GOOGLUSDT","b":"GOOGL","p":293.74,"c":-1.24,"v":23116310,"f":0.0,"h":302.12,"l":293.57,"r15":null,"r1h":null,"d":2,"fi":8,"oi":67037,"o":297.44,"m15":-0.54,"m45":-0.97},{"s":"SKHYUSDT","b":"SKHY","p":131.59,"c":-2.88,"v":72708363,"f":0.00024,"h":135.8,"l":128.95,"r15":null,"r1h":null,"d":2,"fi":8,"oi":113068,"o":135.49,"m15":0.53,"m45":-0.69},{"s":"CRCLUSDT","b":"CRCL","p":48.79,"c":-3.23,"v":21135743,"f":5.1e-05,"h":52.36,"l":48.62,"r15":null,"r1h":null,"d":2,"fi":8,"oi":175995,"o":50.42,"m15":-0.51,"m45":-1.28},{"s":"PEPEUSDT","b":"PEPE","p":3.411e-06,"c":-8.52,"v":37429723,"f":-0.000323,"h":3.8677e-06,"l":3.4e-06,"r15":null,"r1h":null,"d":10,"fi":8,"oi":7015018042188,"o":3.7288e-06,"m15":-0.4,"m45":-1.27}]} ;
+var SAMPLE = {"as_of":"2026-12-02 12:26 KST","source":"Bitget USDT-M 선물","gainers":[{"s":"FIGHTUSDT","b":"FIGHT","p":0.026816,"c":50.85,"v":36936107,"f":0.000689,"h":0.02962,"l":0.012392,"r15":56.9,"r1h":70.7,"d":6,"fi":4,"oi":349292971,"o":0.017777},{"s":"ACEUSDT","b":"ACE","p":0.0864,"c":28.38,"v":3347633,"f":-0.002277,"h":0.0898,"l":0.0659,"r15":55.8,"r1h":66.3,"d":4,"fi":1,"oi":19894080,"o":0.0673},{"s":"EULUSDT","b":"EUL","p":1.23,"c":23.25,"v":20737958,"f":-0.004215,"h":1.382,"l":0.991,"r15":66.5,"r1h":59.5,"d":3,"fi":1,"oi":2047893,"o":0.998},{"s":"VANAUSDT","b":"VANA","p":0.7364,"c":20.96,"v":16887789,"f":-0.001553,"h":0.9055,"l":0.6003,"r15":60.9,"r1h":56.7,"d":4,"fi":1,"oi":903009,"o":0.6088},{"s":"BTWUSDT","b":"BTW","p":2.32434,"c":18.58,"v":34226026,"f":5e-05,"h":2.48918,"l":1.63893,"r15":50.4,"r1h":57.1,"d":5,"fi":4,"oi":28136395,"o":1.96009},{"s":"STONKUSDT","b":"STONK","p":0.04052,"c":16.71,"v":1610876,"f":5e-05,"h":0.04408,"l":0.03358,"r15":54.5,"r1h":63.0,"d":5,"fi":4,"oi":7705240,"o":0.03472},{"s":"IDOLUSDT","b":"IDOL","p":0.022113,"c":16.64,"v":3197665,"f":5e-05,"h":0.025425,"l":0.018263,"r15":42.0,"r1h":48.0,"d":6,"fi":4,"oi":225586249,"o":0.018958},{"s":"ACUUSDT","b":"ACU","p":0.11319,"c":8.64,"v":156532,"f":5e-05,"h":0.11519,"l":0.10365,"r15":71.0,"r1h":70.0,"d":5,"fi":4,"oi":1624266,"o":0.10419},{"s":"SPKUSDT","b":"SPK","p":0.01338,"c":8.43,"v":513497,"f":5e-05,"h":0.01349,"l":0.01221,"r15":62.5,"r1h":72.2,"d":5,"fi":4,"oi":50184072,"o":0.01234},{"s":"JCTUSDT","b":"JCT","p":0.00156,"c":8.33,"v":6873536,"f":5e-05,"h":0.001908,"l":0.00141,"r15":52.4,"r1h":48.7,"d":6,"fi":4,"oi":1503410435,"o":0.00144},{"s":"ATUSDT","b":"AT","p":0.0519,"c":7.9,"v":777875,"f":5e-05,"h":0.0583,"l":0.047,"r15":40.6,"r1h":50.4,"d":4,"fi":4,"oi":6144434,"o":0.0481},{"s":"OPGUSDT","b":"OPG","p":0.1588,"c":6.72,"v":721340,"f":5e-05,"h":0.162,"l":0.1437,"r15":56.6,"r1h":59.9,"d":4,"fi":4,"oi":5248608,"o":0.1488},{"s":"LYNUSDT","b":"LYN","p":0.02094,"c":6.29,"v":477998,"f":5e-05,"h":0.02263,"l":0.01915,"r15":37.1,"r1h":51.7,"d":5,"fi":4,"oi":57050118,"o":0.0197},{"s":"GRVTUSDT","b":"GRVT","p":0.10929,"c":6.26,"v":2270033,"f":5e-05,"h":0.11337,"l":0.09855,"r15":58.6,"r1h":61.6,"d":5,"fi":4,"oi":4455680,"o":0.10285},{"s":"AKEUSDT","b":"AKE","p":0.0009279,"c":5.85,"v":3585484,"f":5e-05,"h":0.0010273,"l":0.0008389,"r15":45.3,"r1h":50.6,"d":7,"fi":4,"oi":1004214756,"o":0.0008766},{"s":"BERAUSDT","b":"BERA","p":0.0812,"c":5.46,"v":5959754,"f":-0.004974,"h":0.0961,"l":0.0769,"r15":56.3,"r1h":54.1,"d":4,"fi":4,"oi":11202524,"o":0.077},{"s":"CTRUSDT","b":"CTR","p":0.01635,"c":5.42,"v":70198,"f":8e-05,"h":0.01648,"l":0.01543,"r15":53.0,"r1h":59.6,"d":5,"fi":4,"oi":42694823,"o":0.01551},{"s":"ALCHUSDT","b":"ALCH","p":0.02972,"c":5.17,"v":66050,"f":5e-05,"h":0.03145,"l":0.02802,"r15":43.8,"r1h":54.6,"d":5,"fi":4,"oi":14848753,"o":0.02826},{"s":"REZUSDT","b":"REZ","p":0.002788,"c":4.73,"v":374506,"f":-3.2e-05,"h":0.002799,"l":0.002583,"r15":62.4,"r1h":65.6,"d":6,"fi":4,"oi":172153148,"o":0.002662},{"s":"INXUSDT","b":"INX","p":0.004875,"c":4.61,"v":90995,"f":5e-05,"h":0.005069,"l":0.004615,"r15":41.6,"r1h":53.4,"d":6,"fi":4,"oi":81660674,"o":0.00466},{"s":"UAIUSDT","b":"UAI","p":0.02927,"c":4.5,"v":465812,"f":5e-05,"h":0.031,"l":0.02799,"r15":47.7,"r1h":50.5,"d":5,"fi":4,"oi":37455213,"o":0.02801},{"s":"YBUSDT","b":"YB","p":0.06721,"c":4.4,"v":170466,"f":-0.000137,"h":0.06976,"l":0.06199,"r15":56.8,"r1h":56.5,"d":5,"fi":4,"oi":7966772,"o":0.06438}],"losers":[{"s":"RIVERUSDT","b":"RIVER","p":0.756,"c":-30.45,"v":49811498,"f":5e-05,"h":1.275,"l":0.744,"r15":35.1,"r1h":40.8,"d":3,"fi":4,"oi":3020614,"o":1.087},{"s":"ARIAUSDT","b":"ARIA","p":0.20946,"c":-29.85,"v":6753204,"f":5e-05,"h":0.30163,"l":0.1987,"r15":42.8,"r1h":33.1,"d":5,"fi":4,"oi":24209781,"o":0.2986},{"s":"ICNTUSDT","b":"ICNT","p":0.2751,"c":-16.28,"v":2392689,"f":5e-05,"h":0.3294,"l":0.2705,"r15":39.8,"r1h":37.1,"d":4,"fi":4,"oi":7100138,"o":0.3286},{"s":"PIEVERSEUSDT","b":"PIEVERSE","p":2.8901,"c":-13.72,"v":8399813,"f":5e-05,"h":3.46615,"l":2.77272,"r15":48.4,"r1h":33.4,"d":5,"fi":4,"oi":2245953,"o":3.3497},{"s":"PIPPINUSDT","b":"PIPPIN","p":0.01395,"c":-9.47,"v":602261,"f":5e-05,"h":0.01549,"l":0.0139,"r15":32.5,"r1h":29.2,"d":5,"fi":4,"oi":103341415,"o":0.01541},{"s":"ROBOUSDT","b":"ROBO","p":0.002917,"c":-9.24,"v":459946,"f":-0.000176,"h":0.003275,"l":0.002905,"r15":42.2,"r1h":33.2,"d":6,"fi":4,"oi":71129357,"o":0.003214},{"s":"STRKUSDT","b":"STRK","p":0.027161,"c":-9.07,"v":1367317,"f":5e-05,"h":0.030091,"l":0.026936,"r15":35.3,"r1h":31.9,"d":6,"fi":4,"oi":59202968,"o":0.029872},{"s":"COTIUSDT","b":"COTI","p":0.00762,"c":-9.07,"v":156981,"f":5e-05,"h":0.00838,"l":0.00747,"r15":20.3,"r1h":24.5,"d":5,"fi":4,"oi":192764879,"o":0.00838},{"s":"PEPEUSDT","b":"PEPE","p":3.411e-06,"c":-8.52,"v":37429723,"f":-0.000323,"h":3.8677e-06,"l":3.4e-06,"r15":29.9,"r1h":31.9,"d":10,"fi":8,"oi":7015018042188,"o":3.7288e-06},{"s":"MONUSDT","b":"MON","p":0.00836,"c":-7.83,"v":1070630,"f":5e-05,"h":0.00949,"l":0.0083,"r15":30.0,"r1h":32.0,"d":5,"fi":4,"oi":119684669,"o":0.00907},{"s":"NILUSDT","b":"NIL","p":0.0426,"c":-7.31,"v":1715212,"f":2.7e-05,"h":0.05096,"l":0.04249,"r15":39.1,"r1h":41.9,"d":5,"fi":4,"oi":26657866,"o":0.04596},{"s":"ZECUSDT","b":"ZEC","p":796.31,"c":-6.89,"v":167193812,"f":3.2e-05,"h":885.33,"l":796.58,"r15":27.5,"r1h":36.1,"d":2,"fi":8,"oi":116330,"o":855.26},{"s":"NEARUSDT","b":"NEAR","p":3.0876,"c":-6.8,"v":40842854,"f":7e-06,"h":3.3568,"l":3.0864,"r15":31.6,"r1h":37.2,"d":4,"fi":8,"oi":15415112,"o":3.3129},{"s":"ELSAUSDT","b":"ELSA","p":0.10457,"c":-6.27,"v":1924213,"f":5e-05,"h":0.11849,"l":0.09773,"r15":50.9,"r1h":46.0,"d":5,"fi":4,"oi":13864221,"o":0.11156},{"s":"EVAAUSDT","b":"EVAA","p":13.274,"c":-6.12,"v":92934897,"f":-0.000215,"h":16.3707,"l":11.0363,"r15":34.5,"r1h":44.6,"d":4,"fi":4,"oi":2818541,"o":14.1385},{"s":"VVVUSDT","b":"VVV","p":24.431,"c":-6.04,"v":1988154,"f":5e-05,"h":26.846,"l":24.305,"r15":40.3,"r1h":41.1,"d":3,"fi":4,"oi":145504,"o":26.0},{"s":"GALAUSDT","b":"GALA","p":0.001347,"c":-6.0,"v":562285,"f":0.0001,"h":0.001445,"l":0.001345,"r15":32.2,"r1h":33.4,"d":6,"fi":8,"oi":1083270489,"o":0.001433},{"s":"BEATUSDT","b":"BEAT","p":0.05984,"c":-5.93,"v":221431,"f":5e-05,"h":0.064,"l":0.05964,"r15":34.0,"r1h":38.4,"d":5,"fi":4,"oi":8968203,"o":0.06361},{"s":"SKRUSDT","b":"SKR","p":0.009166,"c":-5.92,"v":55372,"f":-1.8e-05,"h":0.009839,"l":0.009166,"r15":22.1,"r1h":28.6,"d":6,"fi":4,"oi":69467737,"o":0.009743},{"s":"SLXUSDT","b":"SLX","p":0.02813,"c":-5.89,"v":270616,"f":5e-05,"h":0.0301,"l":0.02791,"r15":31.9,"r1h":24.7,"d":5,"fi":4,"oi":26613792,"o":0.02989},{"s":"VTHOUSDT","b":"VTHO","p":0.0004027,"c":-5.87,"v":72631,"f":5e-05,"h":0.0004295,"l":0.0004027,"r15":33.0,"r1h":30.7,"d":7,"fi":4,"oi":1283167297,"o":0.0004278},{"s":"TAIKOUSDT","b":"TAIKO","p":0.05729,"c":-5.71,"v":15246,"f":5e-05,"h":0.06076,"l":0.05729,"r15":29.5,"r1h":32.0,"d":5,"fi":4,"oi":10054319,"o":0.06076}],"movers":[{"s":"FIGHTUSDT","b":"FIGHT","p":0.026816,"c":50.85,"v":36936107,"f":0.000689,"h":0.02962,"l":0.012392,"r15":null,"r1h":null,"d":6,"fi":4,"oi":349292971,"o":0.017777,"m15":4.01,"m45":3.44},{"s":"EVAAUSDT","b":"EVAA","p":13.274,"c":-6.12,"v":92934897,"f":-0.000215,"h":16.3707,"l":11.0363,"r15":null,"r1h":null,"d":4,"fi":4,"oi":2818541,"o":14.1385,"m15":3.36,"m45":0.21},{"s":"CSOPSK2LHKDUSDT","b":"CSOPSK2LHKD","p":17.317,"c":-3.15,"v":20054303,"f":0.000562,"h":18.212,"l":16.127,"r15":null,"r1h":null,"d":3,"fi":8,"oi":36902,"o":17.881,"m15":1.63,"m45":-0.99},{"s":"ZECUSDT","b":"ZEC","p":796.31,"c":-6.89,"v":167193812,"f":3.2e-05,"h":885.33,"l":796.58,"r15":null,"r1h":null,"d":2,"fi":8,"oi":116330,"o":855.26,"m15":-1.28,"m45":-2.38},{"s":"EULUSDT","b":"EUL","p":1.23,"c":23.25,"v":20737958,"f":-0.004215,"h":1.382,"l":0.991,"r15":null,"r1h":null,"d":3,"fi":1,"oi":2047893,"o":0.998,"m15":-1.28,"m45":2.31},{"s":"WLFIUSDT","b":"WLFI","p":0.01483,"c":-0.67,"v":29605156,"f":-0.001068,"h":0.0168,"l":0.01316,"r15":null,"r1h":null,"d":5,"fi":4,"oi":266853604,"o":0.01493,"m15":1.02,"m45":-0.13},{"s":"SNXXUSDT","b":"SNXX","p":2.086,"c":-5.91,"v":67383947,"f":0.0,"h":2.32,"l":1.904,"r15":null,"r1h":null,"d":3,"fi":8,"oi":1682703,"o":2.217,"m15":0.82,"m45":-2.76},{"s":"SKHYNIXUSDT","b":"SKHYNIX","p":974.93,"c":-1.98,"v":146712407,"f":-0.000526,"h":1002.45,"l":942.67,"r15":null,"r1h":null,"d":2,"fi":4,"oi":20021,"o":994.58,"m15":0.73,"m45":-0.58},{"s":"KORUUSDT","b":"KORU","p":7.612,"c":-3.04,"v":99840317,"f":0.0,"h":8.104,"l":7.377,"r15":null,"r1h":null,"d":3,"fi":8,"oi":3006627,"o":7.851,"m15":0.69,"m45":-2.15},{"s":"TRUMPUSDT","b":"TRUMP","p":0.8094,"c":1.59,"v":89826899,"f":-0.000986,"h":1.1087,"l":0.7677,"r15":null,"r1h":null,"d":4,"fi":4,"oi":6435507,"o":0.7967,"m15":-0.68,"m45":-0.04},{"s":"HYPEUSDT","b":"HYPE","p":66.499,"c":-3.59,"v":52001883,"f":-1.9e-05,"h":72.182,"l":66.401,"r15":null,"r1h":null,"d":3,"fi":4,"oi":2335381,"o":68.975,"m15":-0.56,"m45":-1.36},{"s":"GOOGLUSDT","b":"GOOGL","p":293.74,"c":-1.24,"v":23116310,"f":0.0,"h":302.12,"l":293.57,"r15":null,"r1h":null,"d":2,"fi":8,"oi":67037,"o":297.44,"m15":-0.54,"m45":-0.97},{"s":"SKHYUSDT","b":"SKHY","p":131.59,"c":-2.88,"v":72708363,"f":0.00024,"h":135.8,"l":128.95,"r15":null,"r1h":null,"d":2,"fi":8,"oi":113068,"o":135.49,"m15":0.53,"m45":-0.69},{"s":"CRCLUSDT","b":"CRCL","p":48.79,"c":-3.23,"v":21135743,"f":5.1e-05,"h":52.36,"l":48.62,"r15":null,"r1h":null,"d":2,"fi":8,"oi":175995,"o":50.42,"m15":-0.51,"m45":-1.28},{"s":"PEPEUSDT","b":"PEPE","p":3.411e-06,"c":-8.52,"v":37429723,"f":-0.000323,"h":3.8677e-06,"l":3.4e-06,"r15":null,"r1h":null,"d":10,"fi":8,"oi":7015018042188,"o":3.7288e-06,"m15":-0.4,"m45":-1.27}],"pre":[{"s":"WIFUSDT","b":"WIF","p":0.5832,"c":4.21,"v":18432000,"f":0.00012,"h":0.6012,"l":0.5391,"o":0.5597,"oi":21000000,"d":5,"fi":4,"vr":3.2,"pb":0.86,"r15":52.4,"type":"pump","lvl":"strong"},{"s":"ONDOUSDT","b":"ONDO","p":0.3341,"c":2.18,"v":22310000,"f":0.0001,"h":0.3402,"l":0.3261,"o":0.327,"oi":48000000,"d":5,"fi":4,"vr":2.4,"pb":0.71,"r15":47.8,"type":"pump","lvl":"strong"},{"s":"SEIUSDT","b":"SEI","p":0.1872,"c":-3.42,"v":31240000,"f":0.0001,"h":0.1949,"l":0.1855,"o":0.1938,"oi":92000000,"d":5,"fi":4,"vr":2.1,"pb":0.18,"r15":44.2,"type":"dump","lvl":"strong"},{"s":"TIAUSDT","b":"TIA","p":1.412,"c":1.07,"v":14260000,"f":0.0001,"h":1.4212,"l":1.3908,"o":1.3971,"oi":12000000,"d":4,"fi":4,"vr":1.8,"pb":0.62,"r15":55.1,"type":"pump","lvl":"near"},{"s":"ARBUSDT","b":"ARB","p":0.2934,"c":-2.61,"v":19870000,"f":0.0001,"h":0.3021,"l":0.2918,"o":0.3012,"oi":64000000,"d":5,"fi":4,"vr":1.7,"pb":0.24,"r15":38.6,"type":"dump","lvl":"near"},{"s":"SUIUSDT","b":"SUI","p":1.8234,"c":3.12,"v":26410000,"f":0.0001,"h":1.8412,"l":1.7612,"o":1.7682,"oi":58000000,"d":4,"fi":4,"vr":1.6,"pb":0.79,"r15":63.2,"type":"pump","lvl":"near"}]} ;
 
 var RWA_BASES = 'AAL,AAOI,AAPL,AAPU,ABBV,ABNB,ACHR,ACNSTOCK,ADBE,ADI,ADVANTEST,AEHR,AGPU,AKAM,ALAB,AMAT,AMC,AMD,AMDL,AMGN,AMKR,AMZN,AMZU,ANET,ANT,ANTD,ANTO,APD,APLD,APP,ARM,ARQQ,ARTY,ASML,ASTS,ASX,AVAV,AVGO,AXON,AXTI,B200,BA,BABA,BAC,BBSTOCK,BE,BHARTIARTL,BHP,BIDU,BITO,BKNG,BLSH,BMNR,BNC,BOT,BOTZ,BP,BRKB,BSP,BUD,BWET,BX,BYD,BZ,CAT,CBRS,CCJ,CCL,CEG,CGNX,CIEN,CL,CLS,CLSK,CMCSA,COHR,COIN,CONL,COP,COPPER,CORZ,COST,CPNG,CRCL,CRDO,CRM,CRML,CRWD,CRWV,CSCO,CSOPSK2LHKD,CSOPSS2LHKD,CSTOCK,CSX,CVNA,CVXSTOCK,CXMT,CYPH,DASHSTOCK,DDOG,DE,DELL,DFEN,DHR,DIASTOCK,DIS,DISK,DJT,DKNG,DOOSBOT,DOOSENER,DRAM,DXY,DXYZ,EBAY,ECHO,EIDO,ELICE,EQT,ETN,EURUSD,EUV,EVEX,EWH,EWJ,EWT,EWY,EWZ,EWZS,FASTRETAILING,FCX,FISV,FLEX,FLNC,FLY,FOXA,FRHC,FTNT,FUTU,FWDI,FXI,GBPUSD,GDX,GE,GEV,GFS,GGLL,GIGADEVICE,GILD,GLW,GME,GNRC,GOOGL,GPRO,GS,GTLB,H100,HANMI,HD,HDFCBANK,HINDUNILVR,HLT,HONHAI,HOOD,HPE,HPQ,HSI,HUT,HYUNDAI,IBB,IBIT,IBKR,IBM,ICICIBANK,IGV,INDA,INFQ,INFY,INTC,INTW,IONQ,IREN,ISRG,ITC,ITUB,IWM,JD,JEPQ,JIO,JMKE,JNJ,JOBY,JP225,JPM,JPMUFG,JPSONY,KAKAO,KBFG,KBHKD,KIA,KIOXIA,KLAC,KMB,KO,KOD,KOPN,KORU,KR200,KSTR,KTOS,KUAISHOU,KWEB,LASERTEC,LEN,LENOVOHKD,LGELECTRONICS,LGENERGY,LIN,LITE,LLY,LMT,LNG,LRCX,LT,LWLG,LYTE,MA,MAR,MARA,MCD,MDB,MDT,MEDIATEK,MEITUAN,MELI,META,METU,MINIMAX,MINIMAXHKD,MO,MOONSHOT,MP,MRK,MRNA,MRVL,MS,MSCI,MSFT,MSFU,MSTR,MSTU,MU,MUFG,MURATA,MUU,MVLL,NANYA,NATGAS,NAVER,NBIS,NDX100,NEM,NET,NETEASE,NFLX,NIO,NKE,NOC,NOKSTOCK,NOW,NTAP,NU,NVDA,NVDL,NVO,NVS,OKLO,OKTA,ONDS,OPENAI,ORCL,OSS,OURA,OUST,OXY,PANW,PATH,PAXG,PBR,PCVX,PDD,PENG,PEP,PFE,PG,PL,PLTR,POET,POLYMARKET,POPMART,PURR,PYPL,QBTS,QCOM,QLD,QNTSTOCK,QQQ,QUBT,RAM,RDDT,RDW,RELIANCE,RGTI,RIO,RIVN,RKLB,ROK,RTXSTOCK,RUM,SAMSUNG,SAMSUNGEM,SATL,SBIN,SBUX,SDGR,SECZ,SGOV,SHAZ,SHEIN,SHEINHKD,SHOP,SIMO,SITM,SKDD,SKHY,SKHYNIX,SKUU,SMCI,SMH,SMIC,SMR,SNDK,SNOW,SNPS,SNXX,SOFI,SOFTBANK,SONY,SOXL,SOXS,SOXX,SP500,SPCH,SPCX,SPIR,SPOT,SPY,SQQQ,SSBIOLOGICS,SSPC,STM,STRC,STXSTOCK,SUMIELEC,TAIYOYUDEN,TBT,TCS,TEAM,TEM,TENCENT,TENCENTHKD,TER,TLT,TM,TMF,TOKYOEL,TOYOTA,TQQQ,TSEM,TSLA,TSLL,TSM,TSTOCK,TTWO,TWASX,TWDELTA,TWLO,TWST,TWTSM,TWUMC,TXN,TZA,UBER,UNH,UNITREE,URNM,USAR,USDBRL,USDESTOCK,USDJPY,UVXY,V,VALE,VEEV,VKTX,VLO,VOO,VRT,VST,WALSIN,WDC,WEN,WINBOND,WMT,XAG,XAU,XAUT,XBI,XIAOMI,XIAOMIHKD,XLE,XLF,XLK,XLU,XLV,XNDU,XOM,XP,XPD,XPT,YAGEO,YINN,ZCSH,ZHIPU,ZHIPUHKD,ZHONGJI,ZM,ZS';
 
@@ -623,6 +649,106 @@ function momentum(rows, curSnap, prevSnap, baseSnap, volMin, coinOnly, isRwaFn, 
   return out.slice(0, n || 15);
 }
 
+/* ---------- 초입 전조: 15분봉 지표 ---------- */
+/* 거래량 배수: 최근 2봉 중 최대 거래량 ÷ 직전 20봉 평균 */
+function volRatioOf(vols) {
+  if (!Array.isArray(vols) || vols.length < 5) return null;
+  var n = vols.length;
+  var recent = Math.max(Number(vols[n - 1]) || 0, Number(vols[n - 2]) || 0);
+  var end = n - 2, start = Math.max(0, end - 20), i, sum = 0, cnt = end - start;
+  if (cnt < 3) return null;
+  for (i = start; i < end; i++) sum += (Number(vols[i]) || 0);
+  var avg = sum / cnt;
+  if (!(avg > 0)) return null;
+  return recent / avg;
+}
+
+/* 볼린저밴드 (기본 20, 2σ) — %B는 밴드 안에서의 현재 위치(0=하단, 1=상단) */
+function bollingerOf(closes, period, mult) {
+  period = period || 20;
+  mult = (mult === undefined || mult === null) ? 2 : mult;
+  if (!Array.isArray(closes) || closes.length < period) return null;
+  var n = closes.length, start = n - period, i, sum = 0, d, sq = 0;
+  for (i = start; i < n; i++) sum += closes[i];
+  var mid = sum / period;
+  for (i = start; i < n; i++) { d = closes[i] - mid; sq += d * d; }
+  var sd = Math.sqrt(sq / period);
+  var upper = mid + mult * sd, lower = mid - mult * sd;
+  var last = closes[n - 1];
+  var pctB = (upper - lower) > 0 ? (last - lower) / (upper - lower) : 0.5;
+  return {
+    mid: mid, sd: sd, upper: upper, lower: lower, pctB: pctB,
+    width: mid > 0 ? ((upper - lower) / mid) * 100 : 0
+  };
+}
+
+/* 15분봉 배열([{t,o,h,l,c,v}]) → 전조 판단용 지표 */
+function analyzePre(candles) {
+  if (!Array.isArray(candles) || candles.length < 16) return null;
+  var closes = [], vols = [], i, k, c;
+  for (i = 0; i < candles.length; i++) {
+    k = candles[i];
+    if (!k) return null;
+    c = Number(k.c);
+    if (!(c > 0)) return null;
+    closes.push(c);
+    vols.push(Math.max(0, Number(k.v) || 0));
+  }
+  var n = candles.length;
+  var last = candles[n - 1];
+  var o = Number(last.o), h = Number(last.h), l = Number(last.l), cl = Number(last.c);
+  var range = (h > l) ? (h - l) : 0;
+  var bodyTop = Math.max(o, cl), bodyBot = Math.min(o, cl);
+  var bb = bollingerOf(closes, 20, 2);
+  return {
+    volRatio: volRatioOf(vols),
+    rsi15: rsi(closes, 14),
+    pctB: bb ? bb.pctB : null,
+    bbWidth: bb ? bb.width : null,
+    bbMid: bb ? bb.mid : null,
+    bbUpper: bb ? bb.upper : null,
+    bbLower: bb ? bb.lower : null,
+    open: o, high: h, low: l, close: cl,
+    bullish: cl > o, bearish: cl < o,
+    upperWick: range > 0 ? (h - bodyTop) / range : 0,
+    lowerWick: range > 0 ? (bodyBot - l) / range : 0,
+    bodyPct: range > 0 ? Math.abs(cl - o) / range : 0,
+    lastVol: vols[n - 1], avgVol: null, bars: n
+  };
+}
+
+/* 분류: 급등 초입 / 하락 초입, 각각 strong(2배↑) / near(1.5~2배 근접) */
+function classifyPre(chg24, ind) {
+  var none = { type: null, level: null };
+  if (!ind || typeof chg24 !== 'number' || !isFinite(chg24)) return none;
+  var vr = ind.volRatio, r = ind.rsi15, pb = ind.pctB;
+  if (!isPosNum(vr) || r === null || r === undefined || !isFinite(r)) return none;
+  if (pb === null || pb === undefined || !isFinite(pb)) return none;
+
+  var pumpBase = chg24 >= -6 && chg24 <= 8;
+  /* 윗꼬리가 길면 돌파가 아니라 거절로 보고 급등 신호에서 뺀다 */
+  var pumpSig = (!!ind.bullish && !(ind.upperWick >= 0.40)) || pb >= 0.80;
+  var dumpBase = chg24 >= -8 && chg24 <= 6;
+  var dumpSig = !!ind.bearish || (ind.upperWick !== undefined && ind.upperWick >= 0.40) || pb <= 0.20;
+
+  if (pumpBase && vr >= 2.0 && pumpSig && r >= 40 && r <= 68) {
+    return { type: 'pump', level: 'strong', volRatio: vr };
+  }
+  if (dumpBase && vr >= 2.0 && dumpSig && r >= 32 && r <= 60) {
+    return { type: 'dump', level: 'strong', volRatio: vr };
+  }
+  /* 근접: 거래량 1.5~2배 구간에서 방향은 같고 RSI 여유를 조금 넓게 본다 */
+  if (vr >= 1.5 && vr < 2.0) {
+    if (pumpBase && pumpSig && r >= 36 && r <= 72) {
+      return { type: 'pump', level: 'near', volRatio: vr };
+    }
+    if (dumpBase && dumpSig && r >= 28 && r <= 64) {
+      return { type: 'dump', level: 'near', volRatio: vr };
+    }
+  }
+  return none;
+}
+
 /* 샘플 15분 변동 목록 */
 function sampleMovers(n) {
   var out = [];
@@ -642,7 +768,8 @@ window.AltCore = {
   fmtPx: fmtPx, fmtPct: fmtPct, fmtVol: fmtVol, fmtFund: fmtFund,
   fundClass: fundClass, rsiClass: rsiClass, rsiReading: rsiReading,
   calcPosition: calcPosition, passFilter: passFilter, pickRanked: pickRanked,
-  momentum: momentum, sampleMovers: sampleMovers
+  momentum: momentum, sampleMovers: sampleMovers,
+  volRatioOf: volRatioOf, bollingerOf: bollingerOf, analyzePre: analyzePre, classifyPre: classifyPre
 };
 </script>
 
@@ -661,9 +788,13 @@ var momentum = Core.momentum, sampleMovers = Core.sampleMovers;
 var LS_KEY = 'mm_alt_v1';
 var AUTO_MS = 30000;
 var RSI_TTL = 4 * 60 * 1000;
+var PRE_TTL = 2 * 60 * 1000;        /* 15분봉 캐시 (2분) */
+var PRE_SCAN_MAX = 40;              /* 전조 후보 상위 종목 수 */
+var PRE_CONCURRENCY = 4;            /* 동시 15분봉 조회 수 */
+var PRE_NEAR_WHEN_STRONG_LE = 2;    /* 강한 전조가 이 수 이하일 때 근접 전조를 함께 표시 */
 
 var DEFAULTS = {
-  tab: 'gain', vol: 1000000, coinOnly: true, auto: true,
+  tab: 'gain', vol: 1000000, coinOnly: true, auto: true, preType: 'all',
   calc: { dir: 'long', cap: '100', lev: '5', take: '6', stop: '3' }
 };
 
@@ -676,8 +807,9 @@ var RWA_SET = (function () {
 var state = {
   mode: 'loading', stale: false, tab: DEFAULTS.tab,
   vol: DEFAULTS.vol, coinOnly: DEFAULTS.coinOnly, auto: DEFAULTS.auto,
+  preType: DEFAULTS.preType,
   rows: [], byS: {}, cfg: {}, rwaMap: null,
-  rsi: {}, busyRsi: {}, candles: {},
+  rsi: {}, busyRsi: {}, candles: {}, c15: {},
   snaps: [], updatedAt: null, reqId: 0,
   sheetSym: null, calc: { dir: DEFAULTS.calc.dir, cap: DEFAULTS.calc.cap, lev: DEFAULTS.calc.lev, take: DEFAULTS.calc.take, stop: DEFAULTS.calc.stop }
 };
@@ -685,6 +817,7 @@ var state = {
 var timer = null;
 var rsiQueue = [];
 var rsiActive = 0;
+var preScan = { busy: false, done: 0, total: 0, reqId: 0 };
 
 /* ---------- helpers ---------- */
 function $(sel, root) { return (root || document).querySelector(sel); }
@@ -831,6 +964,7 @@ function applySample(reason) {
   SAMPLE.gainers.forEach(function (x) { push(x, 'gain'); });
   SAMPLE.losers.forEach(function (x) { push(x, 'loss'); });
   SAMPLE.movers.forEach(function (x) { push(x, 'move'); });
+  if (SAMPLE.pre) SAMPLE.pre.forEach(function (x) { push(x, 'pre'); });
   state.mode = 'sample';
   state.stale = false;
   state.rows = rows;
@@ -860,7 +994,8 @@ function loadTickers(opts) {
     pushSnapshot();
     $('#fallbackNotice').hidden = true;
     renderAll();
-    if (state.tab !== 'move') primeRsi();
+    if (state.tab === 'pre') scanEarly(false);
+    else if (state.tab !== 'move') primeRsi();
     if (state.sheetSym) refreshSheet();
     setLoading(false);
     state.reqId = myId;
@@ -917,6 +1052,34 @@ function getCandles(sym, gran) {
   });
 }
 
+/* 초입 전조용 15분봉 40개 (시·고·저·종·거래량) */
+function getCandles15(sym) {
+  var c = state.c15[sym];
+  if (c && (Date.now() - c.ts) < PRE_TTL) {
+    return (c.rows && c.rows.length) ? Promise.resolve(c.rows) : Promise.reject(new Error('cached-fail'));
+  }
+  var url = API + '/candles?symbol=' + encodeURIComponent(sym) +
+    '&productType=USDT-FUTURES&granularity=15m&limit=40';
+  return getJSON(url, 9000).then(function (j) {
+    if (!j || j.code !== '00000' || !Array.isArray(j.data) || j.data.length < 16) throw new Error('bad candles');
+    var rows = [], i, a, o, h, l, cl, v;
+    for (i = 0; i < j.data.length; i++) {
+      a = j.data[i];
+      if (!a) continue;
+      o = num(a[1]); h = num(a[2]); l = num(a[3]); cl = num(a[4]);
+      v = num(a[5]); if (!(v > 0)) v = num(a[6]);
+      if (!(cl > 0)) continue;
+      rows.push({ t: num(a[0]), o: o, h: h, l: l, c: cl, v: v });
+    }
+    if (rows.length < 16) throw new Error('short series');
+    state.c15[sym] = { ts: Date.now(), rows: rows };
+    return rows;
+  }).catch(function (e) {
+    state.c15[sym] = { ts: Date.now(), rows: [], err: true };
+    throw e;
+  });
+}
+
 function runQueue(list) {
   list.forEach(function (s) { if (rsiQueue.indexOf(s) < 0) rsiQueue.push(s); });
   pump();
@@ -970,6 +1133,9 @@ function poolFor(tab) {
 }
 
 function currentItems() {
+  if (state.tab === 'pre') {
+    return preItems().map(function (m) { return m.row; });
+  }
   if (state.tab === 'move') {
     return moveItems().map(function (m) { return m.row; });
   }
@@ -996,10 +1162,127 @@ function moveItems() {
   return out;
 }
 
+/* ---------- 초입 전조 ---------- */
+/* 24h −8~+8% 이면서 필터를 통과한 종목 중 거래대금 상위 40 */
+function preCandidates() {
+  var out = [], i, r;
+  for (i = 0; i < state.rows.length; i++) {
+    r = state.rows[i];
+    if (r.kind === 'pre') continue;
+    if (!passFilter(r, volMin(), state.coinOnly, isRwaSym)) continue;
+    if (!isFinite(r.chg)) continue;
+    if (r.chg < -8 || r.chg > 8) continue;
+    out.push(r);
+  }
+  out.sort(function (a, b) { return (b.vol || 0) - (a.vol || 0); });
+  return out.slice(0, PRE_SCAN_MAX);
+}
+
+function samplePreItems() {
+  var out = [], list = SAMPLE.pre || [], i, x, r;
+  for (i = 0; i < list.length; i++) {
+    x = list[i];
+    r = state.byS[x.s];
+    if (!r) continue;
+    if (!passFilter(r, volMin(), state.coinOnly, isRwaSym)) continue;
+    if (state.preType !== 'all' && x.type !== state.preType) continue;
+    out.push({
+      row: r, type: x.type, level: x.lvl,
+      ind: { volRatio: x.vr, pctB: x.pb, rsi15: x.r15, bullish: x.type === 'pump', bearish: x.type === 'dump', upperWick: 0 }
+    });
+  }
+  out.sort(function (a, b) {
+    var la = a.level === 'strong' ? 0 : 1, lb = b.level === 'strong' ? 0 : 1;
+    if (la !== lb) return la - lb;
+    return (b.ind.volRatio || 0) - (a.ind.volRatio || 0);
+  });
+  return out;
+}
+
+function preItems() {
+  if (state.mode === 'sample') return samplePreItems();
+  var cands = preCandidates(), strong = [], near = [], i, r, c, ind, cls;
+  for (i = 0; i < cands.length; i++) {
+    r = cands[i];
+    c = state.c15[r.sym];
+    if (!c || !c.rows || c.rows.length < 16) continue;
+    ind = Core.analyzePre(c.rows);
+    if (!ind) continue;
+    cls = Core.classifyPre(r.chg, ind);
+    if (!cls.type) continue;
+    var item = { row: r, ind: ind, type: cls.type, level: cls.level };
+    if (cls.level === 'strong') strong.push(item); else near.push(item);
+  }
+  function byVr(a, b) { return (b.ind.volRatio || 0) - (a.ind.volRatio || 0); }
+  strong.sort(byVr);
+  near.sort(byVr);
+  var out = strong.slice(0, 20);
+  if (strong.length <= PRE_NEAR_WHEN_STRONG_LE) out = out.concat(near.slice(0, 12));
+  return out.filter(function (x) { return state.preType === 'all' || x.type === state.preType; });
+}
+
+function preNoData() {
+  var cands = preCandidates();
+  if (!cands.length) return false;
+  for (var i = 0; i < cands.length; i++) {
+    var c = state.c15[cands[i].sym];
+    if (c && c.rows && c.rows.length) return false;
+  }
+  return true;
+}
+
+/* 후보 40종목의 15분봉을 4개씩 나눠 받고, 끝나는 대로 화면을 갱신 */
+function scanEarly(force) {
+  if (state.mode !== 'live') { renderEarly(); return; }
+  if (preScan.busy) return;
+  var cands = preCandidates(), now = Date.now(), todo = [], i, c;
+  for (i = 0; i < cands.length; i++) {
+    c = state.c15[cands[i].sym];
+    if (!force && c && (now - c.ts) < PRE_TTL) continue;
+    todo.push(cands[i].sym);
+  }
+  if (!todo.length) { renderEarly(); return; }
+
+  var myId = ++preScan.reqId;
+  preScan.busy = true;
+  preScan.done = 0;
+  preScan.total = todo.length;
+  var next = 0, left = todo.length;
+  renderEarly();
+
+  function worker() {
+    if (myId !== preScan.reqId || next >= todo.length) return;
+    var sym = todo[next++];
+    getCandles15(sym).then(function () {}, function () {}).then(function () {
+      if (myId !== preScan.reqId) return;
+      preScan.done++;
+      left--;
+      if (left <= 0) {
+        preScan.busy = false;
+        renderEarly();
+        renderCounts();
+        return;
+      }
+      if (preScan.done % 6 === 0) renderEarly();
+      else paintPreProgress();
+      worker();
+    });
+  }
+  var w = Math.min(PRE_CONCURRENCY, todo.length);
+  for (i = 0; i < w; i++) worker();
+}
+
+function paintPreProgress() {
+  var p = $('#preProgress');
+  if (!p || p.hidden) return;
+  p.textContent = '15분봉 스캔 중… ' + preScan.done + ' / ' + preScan.total;
+}
+
 /* ---------- 렌더 ---------- */
 function renderAll() {
   renderStatus();
   renderChips();
+  renderPreChips();
   renderTab();
   renderCounts();
 }
@@ -1040,13 +1323,26 @@ function renderChips() {
 
 function renderCounts() {
   var lab = $('#countLabel');
-  var pool = poolFor(state.tab).filter(function (r) { return passFilter(r, volMin(), state.coinOnly, isRwaSym); }).length;
   if (state.mode === 'loading') { lab.textContent = ''; return; }
+  if (state.tab === 'pre') {
+    if (state.mode === 'sample') { lab.textContent = '샘플 전조 ' + samplePreItems().length + '종목'; return; }
+    var cands = preCandidates(), ready = 0, bad = 0, i, c;
+    for (i = 0; i < cands.length; i++) {
+      c = state.c15[cands[i].sym];
+      if (!c) continue;
+      if (c.rows && c.rows.length) ready++;
+      else if (c.err) bad++;
+    }
+    lab.textContent = '전조 후보 ' + cands.length + '종목 · 스캔 ' + ready + '/' + cands.length +
+      (bad ? ' (실패 ' + bad + ')' : '');
+    return;
+  }
+  var pool = poolFor(state.tab).filter(function (r) { return passFilter(r, volMin(), state.coinOnly, isRwaSym); }).length;
   lab.textContent = '조건 충족 ' + pool.toLocaleString('ko-KR') + '종목';
 }
 
 function renderTab() {
-  ['gain', 'loss', 'move'].forEach(function (k) {
+  ['gain', 'loss', 'move', 'pre'].forEach(function (k) {
     var v = $('#view-' + k);
     if (v) v.hidden = (k !== state.tab);
   });
@@ -1055,6 +1351,7 @@ function renderTab() {
   });
   if (state.tab === 'gain') renderRanked('gain');
   else if (state.tab === 'loss') renderRanked('loss');
+  else if (state.tab === 'pre') renderEarly();
   else renderMove();
 }
 
@@ -1212,6 +1509,107 @@ function renderMove() {
   sum.innerHTML = '<b>' + items.length + '종목</b><span>직전 ' + secs + '초 대비 변동 순</span>' +
     '<span>' + hhmmss(state.updatedAt || new Date()) + ' 기준</span>';
   box.innerHTML = items.map(function (m, i) { return moveCardHtml(m, i); }).join('');
+}
+
+function preCardHtml(m, i) {
+  var it = m.row, ind = m.ind, dp = dpFor(it);
+  var pump = m.type === 'pump';
+  var vrNum = (ind.volRatio === null || ind.volRatio === undefined) ? null : Number(ind.volRatio);
+  var pbNum = (ind.pctB === null || ind.pctB === undefined) ? null : Number(ind.pctB);
+  var rNum = (ind.rsi15 === null || ind.rsi15 === undefined) ? null : Number(ind.rsi15);
+  var vrTxt = (vrNum === null) ? '—' : '평소 대비 ' + vrNum.toFixed(1) + '배';
+  var vrW = (vrNum === null) ? 0 : clamp(vrNum / 5 * 100, 0, 100);
+  var pbTxt = (pbNum === null) ? '—' : pbNum.toFixed(2);
+  var pbBand = (pbNum === null) ? '' : (pbNum >= 0.80 ? '상단' : (pbNum <= 0.20 ? '하단' : '중간'));
+  var rTxt = (rNum === null) ? '—' : rNum.toFixed(1);
+  var sigTxt;
+  if (pump) sigTxt = ind.bullish ? '15분 양봉' : (pbNum !== null && pbNum >= 0.80 ? '볼린저 상단 돌파' : '상승 신호');
+  else sigTxt = ind.bearish ? '15분 음봉' : (pbNum !== null && pbNum <= 0.20 ? '볼린저 하단 이탈' : ((ind.upperWick || 0) >= 0.40 ? '윗꼬리 김' : '하락 신호'));
+  var badges = '<span class="badge ' + (pump ? 'buy' : 'hot') + '">' + (pump ? '🚀 급등 전조' : '📉 하락 전조') + '</span>' +
+    '<span class="badge ' + (m.level === 'strong' ? 'mixed' : 'wait') + '">' + (m.level === 'strong' ? '강한 전조' : '초입 관심') + '</span>';
+
+  return '<article class="card pre-card" data-sym="' + esc(it.sym) + '" data-tab="pre">' +
+    '<div class="card-head">' +
+      '<div class="sym"><span class="rank">' + (i + 1) + '</span>' +
+        '<div class="sym-txt"><b>' + esc(it.base) +
+          (isRwaSym(it.sym) ? ' <span class="tag rwa">주식·RWA</span>' : '') +
+          (it.sample ? ' <span class="tag smp">샘플</span>' : '') +
+        '</b><span>USDT-M 무기한 · 펀딩 ' + fundInt(it) + '시간</span></div>' +
+      '</div>' +
+      '<div class="price-wrap"><b>' + fmtPx(it.price, dp) + '</b>' +
+        '<span class="' + signClass(it.chg) + '">' + fmtPct(it.chg, 2) + '</span></div>' +
+    '</div>' +
+    '<div class="badges">' + badges + '</div>' +
+    '<div class="pre-note">' + sigTxt + ' · 거래량 ' + (vrNum === null ? '—' : vrNum.toFixed(1) + '배') +
+      ' · RSI ' + rTxt + (rNum === null ? '' : (rNum <= 68 ? ' (과열 전)' : ' (과열권)')) + '</div>' +
+    '<div class="metrics">' +
+      '<div class="metric"><span class="k">거래량 배수 (15분)</span><b>' + vrTxt + '</b>' +
+        '<div class="bar"><i style="width:' + vrW.toFixed(0) + '%"></i></div></div>' +
+      '<div class="metric"><span class="k">15분 RSI(14)</span><b>' + rTxt + '</b>' +
+        '<div class="bar"><i class="' + rsiClass(rNum) + '" style="width:' + (rNum === null ? 0 : clamp(rNum, 0, 100)) + '%"></i></div></div>' +
+      '<div class="metric"><span class="k">볼린저 %B (20, 2σ)</span><b>' + pbTxt + '<small>' + pbBand + '</small></b>' +
+        '<div class="bar"><i style="width:' + (pbNum === null ? 0 : clamp(pbNum * 100, 0, 100)) + '%"></i></div></div>' +
+      '<div class="metric"><span class="k">펀딩비 ' + fundInt(it) + 'h</span><b class="' + fundClass(it.funding) + '">' + fmtFund(it.funding) + '</b></div>' +
+      '<div class="metric"><span class="k">24시간 등락</span><b class="' + signClass(it.chg) + '">' + fmtPct(it.chg, 2) + '</b></div>' +
+      '<div class="metric"><span class="k">거래대금 24h</span><b>' + fmtVol(it.vol) + '</b></div>' +
+    '</div>' +
+    actionsHtml() +
+  '</article>';
+}
+
+function renderEarly() {
+  var box = $('#listPre');
+  if (!box) return;
+  var sum = $('#sumPre'), prog = $('#preProgress');
+
+  if (state.mode === 'loading') {
+    box.innerHTML = '<div class="empty">시세를 불러오는 중…</div>';
+    sum.textContent = '';
+    prog.hidden = true;
+    return;
+  }
+  var items = preItems();
+  var strongN = 0, nearN = 0;
+  items.forEach(function (m) { if (m.level === 'strong') strongN++; else nearN++; });
+
+  if (state.mode === 'sample') {
+    sum.innerHTML = '<b>' + items.length + '종목</b><span>저장 샘플 · ' + esc(SAMPLE.as_of) + ' 기준</span>' +
+      '<span>강한 전조 ' + strongN + ' · 초입 관심 ' + nearN + '</span>';
+    prog.hidden = false;
+    prog.innerHTML = '샘플 모드입니다. 실시간 15분봉을 받을 수 없어 <b>' + esc(SAMPLE.as_of) + '</b>에 저장해 둔 전조 예시를 보여줍니다.';
+  } else {
+    var cands = preCandidates();
+    sum.innerHTML = '<b>' + items.length + '종목</b><span>24h −8~+8% 후보 ' + cands.length + '종목 중</span>' +
+      '<span>강한 전조 ' + strongN + ' · 초입 관심 ' + nearN + '</span>';
+    if (preScan.busy) {
+      prog.hidden = false;
+      prog.textContent = '15분봉 스캔 중… ' + preScan.done + ' / ' + preScan.total;
+    } else {
+      prog.hidden = true;
+    }
+  }
+
+  if (!items.length) {
+    if (state.mode !== 'sample' && preScan.busy) {
+      box.innerHTML = '<div class="empty">15분봉을 스캔하는 중입니다…<br>결과가 나오는 대로 표시됩니다.</div>';
+    } else if (state.mode !== 'sample' && preNoData()) {
+      box.innerHTML = '<div class="empty">15분봉 데이터를 받지 못했습니다.<br>잠시 뒤 <b>새로고침</b>을 눌러 다시 시도해 주세요.</div>';
+    } else if (state.preType !== 'all') {
+      box.innerHTML = '<div class="empty">선택한 전조 유형에 해당하는 종목이 없습니다.<br>위쪽에서 <b>전체</b>로 바꿔 보세요.</div>';
+    } else {
+      box.innerHTML = '<div class="empty">지금은 조건에 맞는 초입 전조가 없습니다.<br>거래대금 필터를 낮추거나 1~2분 뒤 다시 확인해 보세요.</div>';
+    }
+    return;
+  }
+  box.innerHTML = items.map(preCardHtml).join('');
+}
+
+function renderPreChips() {
+  var box = $('#preTypeChips');
+  if (!box) return;
+  $$('.chip', box).forEach(function (c) {
+    c.classList.toggle('on', c.getAttribute('data-pretype') === state.preType);
+  });
 }
 
 /* ---------- RSI 반영 ---------- */
@@ -1494,7 +1892,8 @@ function bindEvents() {
     renderChips();
     renderTab();
     renderCounts();
-    if (state.tab !== 'move') primeRsi();
+    if (state.tab === 'pre') scanEarly(false);
+    else if (state.tab !== 'move') primeRsi();
   });
 
   $('#btnCoinOnly').addEventListener('click', function () {
@@ -1503,7 +1902,8 @@ function bindEvents() {
     renderChips();
     renderTab();
     renderCounts();
-    if (state.tab !== 'move') primeRsi();
+    if (state.tab === 'pre') scanEarly(false);
+    else if (state.tab !== 'move') primeRsi();
   });
 
   $$('.tab').forEach(function (t) {
@@ -1513,11 +1913,24 @@ function bindEvents() {
       renderTab();
       renderCounts();
       window.scrollTo(0, 0);
-      if (state.tab !== 'move') primeRsi();
+      if (state.tab === 'pre') scanEarly(false);
+      else if (state.tab !== 'move') primeRsi();
     });
   });
 
-  ['#listGain', '#listLoss', '#listMove'].forEach(function (sel) {
+  var ptc = $('#preTypeChips');
+  if (ptc) {
+    ptc.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-pretype]') : null;
+      if (!b) return;
+      state.preType = b.getAttribute('data-pretype') || 'all';
+      saveState();
+      renderPreChips();
+      renderEarly();
+    });
+  }
+
+  ['#listGain', '#listLoss', '#listMove', '#listPre'].forEach(function (sel) {
     var box = $(sel);
     if (!box) return;
     box.addEventListener('click', function (e) {
@@ -1584,17 +1997,18 @@ function startAuto() {
 function saveState() {
   writeLS('pref', {
     tab: state.tab, vol: state.vol, coinOnly: state.coinOnly, auto: state.auto,
-    calc: state.calc
+    preType: state.preType, calc: state.calc
   });
 }
 
 function loadState() {
   var p = readLS('pref');
   if (!p) return;
-  if (p.tab === 'gain' || p.tab === 'loss' || p.tab === 'move') state.tab = p.tab;
+  if (p.tab === 'gain' || p.tab === 'loss' || p.tab === 'move' || p.tab === 'pre') state.tab = p.tab;
   if (typeof p.vol === 'number' && VOL_STEPS.indexOf(p.vol) >= 0) state.vol = p.vol;
   if (typeof p.coinOnly === 'boolean') state.coinOnly = p.coinOnly;
   if (typeof p.auto === 'boolean') state.auto = p.auto;
+  if (p.preType === 'all' || p.preType === 'pump' || p.preType === 'dump') state.preType = p.preType;
   if (p.calc) {
     if (p.calc.dir === 'long' || p.calc.dir === 'short') state.calc.dir = p.calc.dir;
     ['cap', 'lev', 'take', 'stop'].forEach(function (k) {
@@ -1625,7 +2039,9 @@ if (document.readyState === 'loading') {
 window.__alt = {
   state: state, loadTickers: loadTickers, renderAll: renderAll, renderTab: renderTab,
   openSheet: openSheet, closeSheet: closeSheet, computeCalc: computeCalc,
-  currentItems: currentItems, moveItems: moveItems, applySample: applySample, saveState: saveState
+  currentItems: currentItems, moveItems: moveItems, applySample: applySample, saveState: saveState,
+  scanEarly: scanEarly, renderEarly: renderEarly, preItems: preItems, preCandidates: preCandidates,
+  getCandles15: getCandles15
 };
 </script>
 </body>
