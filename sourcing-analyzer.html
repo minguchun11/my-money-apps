@@ -988,7 +988,7 @@
   function recProfit(p){
     var price = num(p.retail), cost = num(p.whole) + num(p.ship);
     var fee = price * FEES.smartstore / 100;
-    var vat = Math.max(0, price - cost) * FEES.vat_simple;
+    var vat = Math.max(0, price - num(p.whole)) * FEES.vat_simple;
     var profit = price - cost - fee - vat;
     return {price:price, cost:cost, fee:fee, vat:vat, profit:profit, margin: price > 0 ? profit / price * 100 : 0};
   }
@@ -1170,21 +1170,23 @@
     var clean = toks.map(function(t){
       return trimEdges(String(t).split(/[_(]/)[0]);
     });
+    /* '3개입', '10장' 같은 수량·규격 토큰은 핵심어로 쓰지 않는다 */
+    function usableCore(t){ return hangulLen(t) >= 2 && !/^[0-9]/.test(t); }
     var i, j;
     for(i = 0; i < (keywords || []).length; i++){
       for(j = 0; j < clean.length; j++){
-        if(clean[j] === keywords[i] && hangulLen(clean[j]) >= 2) return clean[j];
+        if(clean[j] === keywords[i] && usableCore(clean[j])) return clean[j];
       }
     }
     var pairs = [];
-    clean.forEach(function(t, idx){ if(hangulLen(t) >= 2 && !CORE_STOP[t]) pairs.push([idx, t]); });
-    if(!pairs.length) clean.forEach(function(t, idx){ if(hangulLen(t) >= 2) pairs.push([idx, t]); });
+    clean.forEach(function(t, idx){ if(usableCore(t) && !CORE_STOP[t]) pairs.push([idx, t]); });
+    if(!pairs.length) clean.forEach(function(t, idx){ if(usableCore(t)) pairs.push([idx, t]); });
     if(pairs.length){
       var last = pairs[pairs.length-1], idx = last[0], best = last[1];
       if(CORE_BROAD[best]){
         for(j = idx - 1; j >= 0; j--){
           var prev = clean[j];
-          if(hangulLen(prev) >= 2 && !CORE_STOP[prev]) return (prev + ' ' + best).slice(0, 20);
+          if(usableCore(prev) && !CORE_STOP[prev]) return (prev + ' ' + best).slice(0, 20);
         }
       }
       return best;
@@ -1246,8 +1248,8 @@
   };
   var CATEGORY_WORDS = {
     vehicle: {
-      strong: ['세차','자동차','차량','타이어','와이퍼','범퍼','문콕','헤드라이트','번호판','전조등','실내등','공구','안전','보호구','렌치','드라이버','스패너','절연','앙카','볼트','너트','전동','잭','체인','스노우','반사','접착','본드','실리콘','컴파운드','광택','워셔','부동액','엔진오일','사이드미러','선바이저','트렁크','핸들'],
-      weak: ['테이프','스티커','장갑','후크','클립','케이블','타월','수건']
+      strong: ['세차','자동차','차량','타이어','와이퍼','범퍼','문콕','헤드라이트','번호판','전조등','실내등','공구','안전','보호구','렌치','드라이버','스패너','절연','앙카','볼트','너트','전동','잭','체인','스노우','반사','접착','본드','컴파운드','광택','워셔','부동액','엔진오일','사이드미러','선바이저','트렁크','핸들'],
+      weak: ['테이프','스티커','장갑','후크','클립','케이블','타월','수건','실리콘']
     },
     bath: {
       strong: ['욕실','샤워','욕조','변기','배수구','하수구','거름망','세탁','빨래','세제','섬유유연제','걸레','청소','밀대','목욕','화장실','욕실화','슬리퍼','때수건','비누','디스펜서','수건걸이','휴지걸이','곰팡이'],
@@ -1265,7 +1267,9 @@
     var texts = [normTxt(name), normTxt(keywords), normTxt(features)];
     var strongW = [8, 5, 3], weakW = [3, 2, 1];
     var best = 'general', bestScore = 0, bestHits = [];
-    Object.keys(CATEGORY_WORDS).forEach(function(cat){
+    /* 동점일 때는 상품 성격을 더 좌하는 분류(욕실·주방)를 먼저 본다.
+       예: '실리콘 배수구 트랩' → 차량(실리콘)과 욕실(배수구)이 동점이면 욕실로. */
+    ['bath','kitchen','vehicle'].forEach(function(cat){
       var groups = CATEGORY_WORDS[cat];
       var score = 0, hits = [];
       groups.strong.forEach(function(word){
