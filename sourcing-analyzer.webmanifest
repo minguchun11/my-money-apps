@@ -1,0 +1,18 @@
+{
+  "name": "미니 소싱 분석기",
+  "short_name": "소싱 분석",
+  "description": "20% 마진 역산 · 묶음 비교 · 상품명·상세 초안 · 소싱 후보 장부",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./sourcing-analyzer.html",
+  "scope": "./",
+  "id": "./sourcing-analyzer.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f7",
+  "theme_color": "#0e7c66",
+  "icons": [
+    { "src": "./assets/sourcing-analyzer-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/sourcing-analyzer-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

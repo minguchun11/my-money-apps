@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>미니 소싱 분석기</title>
+<meta name="description" content="스마트스토어·쿠팡 수수료와 부가세까지 넣어 20% 마진 상한 원가를 역산하고, 1·2·3·5개 묶음 마진을 비교하며, 상품명·상세 초안과 소싱 후보 장부를 관리하는 도구">
+<meta name="theme-color" content="#0e7c66">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="소싱 분석">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./sourcing-analyzer.webmanifest">
+<link rel="apple-touch-icon" href="./assets/sourcing-analyzer-192.png">
+<link rel="icon" href="./assets/sourcing-analyzer.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#f3f5f7; --card:#ffffff; --card-2:#f8fafb; --line:#e2e6ea;
+    --text:#15181c; --muted:#6b7280; --muted-2:#98a1ab;
+    --accent:#0e7c66; --accent-2:#0b5f4f; --accent-weak:#e4f3ef;
+    --warn:#a15c07; --warn-weak:#fdf1d8; --bad:#b3261e; --bad-weak:#fbe3e1;
+    --shadow:0 1px 2px rgba(16,24,32,.06),0 8px 24px rgba(16,24,32,.05);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101315; --card:#1a1e21; --card-2:#21262a; --line:#2c3237;
+      --text:#e9edf0; --muted:#9aa4ae; --muted-2:#79838d;
+      --accent:#3fbfa2; --accent-2:#63d4b9; --accent-weak:#173a33;
+      --warn:#f0b429; --warn-weak:#3a2f13; --bad:#ff8a80; --bad-weak:#3d1f1d;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.28);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-size:15px; line-height:1.5;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:var(--accent-2);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 14px}
+
+  /* ── header ── */
+  header.top{
+    position:sticky;top:0;z-index:20;
+    background:var(--bg);
+    background:color-mix(in srgb,var(--bg) 90%,transparent);
+    backdrop-filter:saturate(140%) blur(10px);
+    border-bottom:1px solid var(--line);
+    padding-top:env(safe-area-inset-top);
+  }
+  .brand{display:flex;align-items:center;gap:10px;padding:12px 0 10px}
+  .logo{width:34px;height:34px;flex:none;border-radius:11px;background:var(--accent-weak);display:grid;place-items:center;font-size:18px}
+  .brand h1{font-size:18px;margin:0;letter-spacing:-.3px}
+  .brand .sub{font-size:11.5px;color:var(--muted);margin-top:1px}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:0 0 10px}
+  .tabs button{
+    border:1px solid var(--line);background:var(--card);color:var(--muted);
+    border-radius:11px;padding:6px 2px;font-size:11.5px;font-weight:700;line-height:1.2;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-height:46px;letter-spacing:-.4px;word-break:keep-all;text-align:center;
+  }
+  .tabs button .tb-ico{font-size:15px;line-height:1}
+  .tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.tabs button[aria-selected="true"]{color:#08130f}}
+  @media (max-width:380px){.tabs button{font-size:11px;padding:5px 1px;min-height:44px}}
+
+  main{padding-top:14px}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media (min-width:900px){
+    .grid.calc{grid-template-columns:400px minmax(0,1fr);align-items:start}
+    .grid.listing{grid-template-columns:390px minmax(0,1fr);align-items:start}
+    .grid .side{position:sticky;top:126px}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+  .card + .card{margin-top:12px}
+  .card h2{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .card h2 .hint{font-weight:500;color:var(--muted);font-size:11.5px;margin-left:auto}
+  .muted{color:var(--muted)}
+  .tiny{font-size:11.5px;color:var(--muted);line-height:1.45}
+
+  /* ── inputs ── */
+  .field{display:block;margin-bottom:10px}
+  .field > span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+  input[type=text],input[type=number],input[type=url],select,textarea{
+    width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--line);
+    background:var(--card-2);outline:none;font-size:15px;min-height:44px;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-weak)}
+  textarea{resize:vertical}
+  .row{display:flex;gap:8px}
+  .row > *{min-width:0}
+  .row > .grow{flex:1}
+  .btn{
+    border:1px solid var(--line);background:var(--card);border-radius:11px;
+    padding:10px 13px;font-weight:600;font-size:13.5px;color:var(--text);
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    min-height:42px;
+  }
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.btn.primary{color:#08130f}}
+  .btn.ghost{background:transparent}
+  .btn.small{padding:7px 10px;font-size:12.5px;border-radius:9px;min-height:34px}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn.wide{width:100%}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{
+    flex:1;min-width:88px;border:1px solid var(--line);background:var(--card-2);border-radius:10px;
+    padding:9px 6px;font-size:12.5px;font-weight:600;color:var(--muted);
+  }
+  .seg button[aria-pressed="true"]{background:var(--accent-weak);border-color:var(--accent);color:var(--accent-2)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    border:1px solid var(--line);background:var(--card-2);border-radius:999px;
+    padding:7px 11px;font-size:12.5px;font-weight:600;color:var(--text);
+  }
+
+  /* ── numbers ── */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:10px 11px}
+  .stat b{display:block;font-size:17px;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+  .stat span{font-size:11.5px;color:var(--muted)}
+  .stat.hl b{color:var(--accent-2)}
+  .out{background:var(--card-2);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}
+  .out .lbl{font-size:11.5px;color:var(--muted);font-weight:700}
+  .out .val{font-size:26px;font-weight:800;letter-spacing:-.8px;margin-top:2px;font-variant-numeric:tabular-nums}
+  .out .cap{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .out.primary{background:var(--accent-weak);border-color:transparent}
+  .out.primary .val{color:var(--accent-2)}
+  .table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .table td{padding:6px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+  .table td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .table tr:last-child td{border-bottom:0}
+  .table tr.total td{font-weight:800;font-size:13.5px;padding-top:8px}
+  .badge{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:800;white-space:nowrap}
+  .badge.ok{background:var(--accent-weak);color:var(--accent-2)}
+  .badge.warn{background:var(--warn-weak);color:var(--warn)}
+  .badge.bad{background:var(--bad-weak);color:var(--bad)}
+  .badge.gray{background:var(--card-2);color:var(--muted);border:1px solid var(--line)}
+  .notice{border-radius:12px;padding:10px 11px;font-size:11.5px;line-height:1.5;background:var(--card-2);border:1px solid var(--line);color:var(--muted)}
+  .notice.warn{background:var(--warn-weak);border-color:transparent;color:var(--warn)}
+  .notice.bad{background:var(--bad-weak);border-color:transparent;color:var(--bad)}
+  .banner{border-radius:12px;padding:10px 11px;font-size:12.5px;font-weight:800;line-height:1.45;margin-bottom:10px;background:var(--card-2);border:1px solid var(--line);color:var(--muted)}
+  .banner.ok{background:var(--accent-weak);border-color:transparent;color:var(--accent-2)}
+  .banner.warn{background:var(--warn-weak);border-color:transparent;color:var(--warn)}
+  .banner.bad{background:var(--bad-weak);border-color:transparent;color:var(--bad)}
+  .bgrid{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+  @media (min-width:1040px){.bgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .bcard{border:1px solid var(--line);background:var(--card-2);border-radius:13px;padding:10px 11px}
+  .bcard.pass{border-color:var(--accent);background:var(--accent-weak)}
+  .bcard .bhead{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+  .bcard .bn{font-size:13.5px;font-weight:800;letter-spacing:-.3px}
+  .bcard .bn small{font-size:11px;font-weight:600;color:var(--muted);margin-left:2px}
+  .bcard .bhead .badge{margin-left:auto}
+  .bnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .bnums > div{min-width:0}
+  .bnums > div span{display:block;font-size:10.5px;color:var(--muted);line-height:1.3}
+  .bnums > div b{font-size:12.5px;font-variant-numeric:tabular-nums;letter-spacing:-.3px;word-break:keep-all}
+  .bcard.pass .bnums > div b{color:var(--accent-2)}
+
+  /* ── 판매 초안 ── */
+  .copyhead{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .copyhead .lbl{font-size:11.5px;font-weight:800;color:var(--muted)}
+  .copyhead .btn{margin-left:auto}
+  .lname{font-size:13.5px;font-weight:700;line-height:1.4;margin-top:6px;word-break:keep-all}
+  .lblock{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-top:8px}
+  .lblock .cap{font-size:11px;font-weight:800;color:var(--accent-2);margin-bottom:2px}
+  .lblock .main{font-size:15px;font-weight:800;letter-spacing:-.3px;line-height:1.35}
+  .lblock .sub{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;background:var(--warn-weak);color:var(--warn);border-radius:999px;padding:2px 8px}
+  .sect{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+  .sect:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .sect h3{font-size:12.5px;margin:0 0 5px;color:var(--accent-2)}
+  .sect p{margin:0 0 6px;font-size:12.5px;line-height:1.6}
+  .sect ul{margin:0;padding-left:17px;font-size:12.5px;line-height:1.6}
+  .sect .tip{font-size:11px;color:var(--muted);margin-top:3px}
+
+  /* ── 추천 소싱 · 장부 ── */
+  .fchips{display:flex;flex-wrap:wrap;gap:5px}
+  .fchip{
+    border:1px solid var(--line);background:var(--card-2);border-radius:999px;
+    padding:5px 9px;font-size:11.5px;font-weight:700;color:var(--muted);
+  }
+  .fchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.fchip[aria-pressed="true"]{color:#08130f}}
+  .reccard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+  .reccard .r-top{display:flex;gap:8px;align-items:flex-start}
+  .reccard .r-name{flex:1;min-width:0;font-weight:700;font-size:13.5px;line-height:1.35;word-break:keep-all}
+  .reccard .r-meta{font-size:11px;color:var(--muted);margin-top:3px;font-weight:600}
+  .r-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:9px}
+  .r-nums > div span{display:block;font-size:10.5px;color:var(--muted);line-height:1.3}
+  .r-nums > div b{font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+  .r-basis{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.45;border-top:1px dashed var(--line);padding-top:7px}
+  .r-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .saved-grid{display:grid;gap:10px;grid-template-columns:1fr}
+  @media (min-width:760px){.saved-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .saved-item{background:var(--card-2);border:1px solid var(--line);border-radius:13px;padding:11px}
+  .saved-item .s-name{font-weight:700;font-size:13px;line-height:1.35;word-break:keep-all}
+  .saved-item .s-meta{font-size:11px;color:var(--muted);margin-top:3px}
+  .saved-item .s-nums{display:flex;gap:12px;margin-top:8px;font-size:12px;flex-wrap:wrap}
+  .saved-item .s-nums div span{display:block;font-size:10.5px;color:var(--muted)}
+  .saved-item .s-nums div b{font-variant-numeric:tabular-nums}
+  .s-actions{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .empty{text-align:center;padding:24px 12px;color:var(--muted);font-size:13px}
+  .empty .ico{font-size:28px;display:block;margin-bottom:6px;opacity:.8}
+  .hidden{display:none !important}
+  .footer-note{margin-top:16px;font-size:11px;color:var(--muted-2);text-align:center;line-height:1.55}
+  .install{display:flex;gap:9px;align-items:flex-start;font-size:12px;color:var(--muted);line-height:1.55}
+  .install .n{
+    flex:none;width:19px;height:19px;border-radius:50%;background:var(--accent-weak);color:var(--accent-2);
+    font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:1px;
+  }
+  .install b{color:var(--text)}
+  .copied{color:var(--accent-2) !important}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">🔍</div>
+      <div>
+        <h1>미니 소싱 분석기</h1>
+        <div class="sub">20% 마진 역산 · 묶음 비교 · 상품명·상세 초안</div>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="화면 선택">
+      <button role="tab" id="tabbtn-calc" aria-selected="true" data-tab="calc"><span class="tb-ico">💰</span><span>20%+ 역산</span></button>
+      <button role="tab" id="tabbtn-listing" aria-selected="false" data-tab="listing"><span class="tb-ico">✨</span><span>상품명·상세</span></button>
+      <button role="tab" id="tabbtn-saved" aria-selected="false" data-tab="saved"><span class="tb-ico">📋</span><span>후보 장부</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ TAB 1 : 20%+ 역산 ============ -->
+  <section id="panel-calc" role="tabpanel" aria-labelledby="tabbtn-calc">
+    <div class="grid calc">
+      <div class="side">
+        <div class="card">
+          <h2>판매 조건</h2>
+
+          <div class="field">
+            <span>마켓 (판매 수수료)</span>
+            <div class="seg" id="seg-market">
+              <button type="button" data-market="smartstore" aria-pressed="true">스마트스토어 5.8%</button>
+              <button type="button" data-market="coupang" aria-pressed="false">쿠팡 10.8%</button>
+              <button type="button" data-market="custom" aria-pressed="false">직접 입력</button>
+            </div>
+            <div class="row hidden" id="custom-fee-row" style="margin-top:8px">
+              <input class="grow" type="number" id="fee-custom" inputmode="decimal" step="0.1" min="0" max="40" placeholder="수수료 %">
+              <span class="btn ghost small" style="pointer-events:none">%</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <span>과세 유형</span>
+            <div class="seg" id="seg-tax">
+              <button type="button" data-tax="simple" aria-pressed="true">간이과세자</button>
+              <button type="button" data-tax="general" aria-pressed="false">일반과세자</button>
+            </div>
+            <label class="tiny" id="exempt-wrap" style="display:flex;gap:7px;align-items:flex-start;margin-top:8px">
+              <input type="checkbox" id="vat-exempt" style="width:auto;min-height:auto;margin-top:3px">
+              <span>연매출 4,800만 원 미만이라 부가세 납부 면제</span>
+            </label>
+            <div class="tiny" id="tax-note" style="margin-top:6px"></div>
+          </div>
+
+          <label class="field"><span>목표 판매가 (원)</span>
+            <input type="number" id="in-price" inputmode="numeric" min="0" step="100" placeholder="15900">
+          </label>
+          <div class="row">
+            <label class="field grow"><span>배송 · 입출고비 (원)</span>
+              <input type="number" id="in-ship" inputmode="numeric" min="0" step="100" placeholder="3000">
+            </label>
+            <label class="field grow"><span>광고비 (%)</span>
+              <input type="number" id="in-ad" inputmode="decimal" min="0" max="50" step="0.5" placeholder="3">
+            </label>
+          </div>
+          <label class="field"><span>실제 매입 원가 (원, 선택)</span>
+            <input type="number" id="in-cost" inputmode="numeric" min="0" step="100" placeholder="입력하면 순수익을 계산">
+          </label>
+
+          <div class="row" style="margin-top:4px">
+            <button class="btn ghost small" type="button" id="calc-reset">예시값으로</button>
+            <button class="btn small" type="button" id="calc-save" style="margin-left:auto">이 조건으로 후보 저장</button>
+          </div>
+          <button class="btn wide" type="button" id="calc-draft" style="margin-top:8px">✨ 이 상품으로 판매 초안</button>
+          <div class="tiny" id="calc-context" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>순마진 20% 기준 최대 매입 원가</h2>
+          <div class="out primary">
+            <div class="lbl">🔥 순마진 20% 이상 남기는 최대 원가</div>
+            <div class="val" id="cap20">-</div>
+            <div class="cap">이 원가 이하로 사오면 마진 20% 이상</div>
+          </div>
+          <div class="stats" style="margin-bottom:10px">
+            <div class="stat"><b id="cap10">-</b><span>10% 최소선 원가</span></div>
+            <div class="stat"><b id="cap30">-</b><span>30% 도전선 원가</span></div>
+          </div>
+          <div class="notice" id="calc-note">판매가를 입력하면 계산됩니다.</div>
+        </div>
+
+        <div class="card">
+          <h2>실제 매입 원가로 계산 <span class="hint" id="profit-hint"></span></h2>
+          <div id="profit-body"><div class="tiny">매입 원가를 입력하면 예상 순수익과 마진율을 보여줍니다.</div></div>
+        </div>
+
+        <div class="card" id="bundle-card">
+          <h2>📦 묶음 판매 마진 비교 <span class="hint">1 · 2 · 3 · 5개</span></h2>
+          <div id="bundle-banner"></div>
+          <div class="bgrid" id="bundle-body"></div>
+          <div class="tiny" id="bundle-note" style="margin-top:9px"></div>
+        </div>
+
+        <div class="card">
+          <h2>계산 근거</h2>
+          <div class="tiny">
+            순수익 = (판매가 − 매입원가) × (1 − 부가세율) − 배송·입출고비 − 판매가 × (수수료율 + 광고비율)<br>
+            · 일반과세자 부가세율 9.09% = 판매가와 매입가의 부가세 차액<br>
+            · 간이과세자 1.5% = (매출−매입) × 부가율 15% × 10%, 연매출 4,800만 원 미만은 납부 면제 0%<br>
+            · 마진율은 판매가 대비 비율이고, 기본 목표는 순마진 20%입니다(10% 최소선·30% 도전선 참고).<br>
+            · 반품·교환 비용은 광고비 항목에 함께 넣어 계산하세요.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 2 : 상품명·상세 ============ -->
+  <section id="panel-listing" role="tabpanel" aria-labelledby="tabbtn-listing" class="hidden">
+    <div class="grid listing">
+      <div class="side">
+        <div class="card">
+          <h2>상품 정보 <span class="hint">상품명만 있으면 됩니다</span></h2>
+          <label class="field"><span>상품명 *</span>
+            <input type="text" id="lst-name" placeholder="예: 극세사 세차 타월 5장 세트" autocomplete="off">
+          </label>
+          <label class="field"><span>핵심 키워드 (선택)</span>
+            <input type="text" id="lst-kw" placeholder="예: 세차 타월, 극세사 타월 — 쉼표로 구분" autocomplete="off">
+          </label>
+          <label class="field"><span>브랜드 (선택)</span>
+            <input type="text" id="lst-brand" placeholder="예: 불스원" autocomplete="off">
+          </label>
+          <label class="field"><span>카테고리</span>
+            <select id="lst-cat">
+              <option value="auto">자동 판단 (상품명·키워드로)</option>
+              <option value="vehicle">차량·안전·공구</option>
+              <option value="carwash">차량 세차·광택</option>
+              <option value="bath">욕실·세탁·생활</option>
+              <option value="kitchen">주방·수납·정리</option>
+              <option value="general">일반 생활용품</option>
+            </select>
+          </label>
+          <div class="field">
+            <span>타깃 마켓</span>
+            <div class="seg" id="seg-lst-market">
+              <button type="button" data-market="smartstore" aria-pressed="true">스마트스토어 5.8%</button>
+              <button type="button" data-market="coupang" aria-pressed="false">쿠팡 10.8%</button>
+            </div>
+          </div>
+          <label class="field"><span>목표 판매가 (원)</span>
+            <input type="number" id="lst-price" inputmode="numeric" min="0" step="100" placeholder="15900">
+          </label>
+          <label class="field"><span>핵심 특징 / 용도 (선택)</span>
+            <textarea id="lst-features" rows="3" placeholder="비워 두면 상품명·키워드로 만듭니다. 예: 차량 물기 제거, 광택, 세차 마무리"></textarea>
+          </label>
+          <button class="btn primary wide" type="button" id="lst-go">⚡ 원클릭 초안 생성</button>
+          <div class="row" style="margin-top:8px">
+            <button class="btn ghost small" type="button" id="lst-clear">입력 비우기</button>
+            <span class="tiny" id="lst-context" style="margin-left:auto;text-align:right;max-width:65%"></span>
+          </div>
+          <div class="tiny" id="lst-status" style="margin-top:8px">상품명을 넣고 버튼을 누르면 상품명 3안·태그 10개·썸네일 카피·상세 구성이 한 번에 나옵니다.</div>
+        </div>
+
+        <div class="card">
+          <h2>정직한 초안 원칙</h2>
+          <div class="tiny" style="line-height:1.6">
+            · 입력한 상품명과 키워드만 조합합니다.<br>
+            · KC 인증, 리뷰 수, 판매량, 수상 이력은 만들지 않습니다.<br>
+            · 실제 스펙이 필요한 자리는 <b>[ ]</b> 로 비워 두었으니 공급처 표기로 채워 주세요.<br>
+            · 완성된 최종 문구는 올리기 전에 한 번 더 확인하세요.
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div id="lst-result">
+          <div class="card">
+            <div class="empty"><span class="ico">✨</span>상품명을 넣고 <b>원클릭 초안 생성</b>을 누르면<br>상품명 3안 · 태그 10개 · 썸네일 카피 · 상세 구성이 여기에 나옵니다</div>
+            <div class="tiny" style="text-align:center">후보 장부나 추천 소싱에서 <b>✨ 초안</b>으로 넘어오면 자동으로 채워집니다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 3 : 후보 장부 ============ -->
+  <section id="panel-saved" role="tabpanel" aria-labelledby="tabbtn-saved" class="hidden">
+    <div class="card">
+      <h2>💡 키워드 실시간 시세는 피클 앱 안에서</h2>
+      <div class="notice">
+        이 페이지는 브라우저 보안 규칙(CORS) 때문에 에누리 같은 외부 가격비교 사이트를 실시간으로 조회할 수 없습니다.
+        <b>키워드 실시간 최저가·가격 분포</b>는 피클 앱 안의 <b>🔍 미니 소싱 분석기</b> 미니앱에서 확인하세요.
+        여기서는 마진 역산·초안·장부가 모두 오프라인으로 동작합니다.
+      </div>
+      <div class="chips" style="margin-top:9px">
+        <span class="badge gray">실시간 시세 · 앱 안 미니앱</span>
+        <span class="badge ok">마진·초안·장부 · 이 페이지</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🛒 추천 소싱 <span class="hint" id="rec-meta"></span></h2>
+      <div class="tiny" id="rec-sub">최신 소싱 목록(data/sourcing.json)을 불러와 마진순으로 보여줍니다. 스마트스토어 5.8%·간이과세 1.5% 기준.</div>
+      <div class="fchips" id="rec-cats" style="margin-top:10px"></div>
+      <div class="row" style="margin-top:9px;align-items:center;gap:8px">
+        <select id="rec-sort" style="flex:1">
+          <option value="margin">마진 높은순</option>
+          <option value="profit">순이익 큰순</option>
+          <option value="whole">도매가 낮은순</option>
+          <option value="name">이름순</option>
+        </select>
+        <button class="btn small" type="button" id="rec-refresh">새로고침</button>
+      </div>
+      <div id="rec-list" style="margin-top:2px"></div>
+    </div>
+
+    <div class="card">
+      <h2>📋 내 후보 장부 <span class="hint" id="saved-count"></span></h2>
+      <div class="tiny" id="saved-sub">저장한 후보는 이 브라우저(폰)에만 보관됩니다. 마진은 스마트스토어 5.8%·간이과세 1.5% 기준.</div>
+
+      <details id="add-wrap" style="margin-top:10px">
+        <summary class="btn small" style="display:inline-flex">＋ 후보 직접 추가</summary>
+        <div style="margin-top:10px">
+          <label class="field"><span>상품명 *</span>
+            <input type="text" id="add-name" placeholder="예: 배수구 머리카락 거름망 3개입" autocomplete="off">
+          </label>
+          <div class="row">
+            <label class="field grow"><span>시장 최저가 (원)</span>
+              <input type="number" id="add-price" inputmode="numeric" min="0" step="100" placeholder="2280">
+            </label>
+            <label class="field grow"><span>목표 판매가 (원)</span>
+              <input type="number" id="add-target" inputmode="numeric" min="0" step="100" placeholder="3900">
+            </label>
+          </div>
+          <div class="row">
+            <label class="field grow"><span>매입 원가 (원)</span>
+              <input type="number" id="add-cost" inputmode="numeric" min="0" step="100" placeholder="1350">
+            </label>
+            <label class="field grow"><span>배송 · 입출고비 (원)</span>
+              <input type="number" id="add-ship" inputmode="numeric" min="0" step="100" placeholder="3000">
+            </label>
+          </div>
+          <label class="field"><span>메모 (선택)</span>
+            <input type="text" id="add-memo" placeholder="예: 도매 3개입 옵션 기준" autocomplete="off">
+          </label>
+          <label class="field"><span>상품 링크 (선택)</span>
+            <input type="url" id="add-link" placeholder="https://..." autocomplete="off">
+          </label>
+          <div class="row">
+            <button class="btn ghost small" type="button" id="add-clear">비우기</button>
+            <button class="btn primary small" type="button" id="add-save" style="margin-left:auto">장부에 저장</button>
+          </div>
+          <div class="tiny" id="add-status" style="margin-top:7px"></div>
+        </div>
+      </details>
+
+      <div id="saved-list" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <div class="card" id="install-card">
+    <h2>📲 폰 바탕화면에 추가</h2>
+    <div class="install"><span class="n">1</span><div><b>안드로이드 크롬</b> — 이 페이지에서 오른쪽 위 ⋮ 를 누르고 <b>홈 화면에 추가</b>(또는 '앱 설치')를 선택합니다.</div></div>
+    <div class="install" style="margin-top:8px"><span class="n">2</span><div><b>아이폰 사파리</b> — 아래 공유 버튼을 누르고 <b>홈 화면에 추가</b>를 선택합니다.</div></div>
+    <div class="install" style="margin-top:8px"><span class="n">3</span><div>주소창의 <b id="this-url">sourcing-analyzer.html</b> 이 이 앱의 주소입니다. 다른 앱과 섞이지 않게 이 주소로 바로가기를 만들어 두세요.</div></div>
+  </div>
+
+  <div class="footer-note">
+    소싱 목록 출처: 오너클랜 공개 공급가 · 네이버·다나와 최저가(조회 시점 기준) · 가격은 판매처 사정에 따라 달라집니다.<br>
+    마진 계산은 수수료·부가세만 반영한 참고값이며 실제 정산과 차이가 있을 수 있습니다.
+  </div>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ===================== utils ===================== */
+  function $(s, root){ return (root||document).querySelector(s); }
+  function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function won(n){ if(n==null||isNaN(n)) return '-'; return Math.round(n).toLocaleString('ko-KR'); }
+  function num(v){ var n = parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isNaN(n) ? 0 : n; }
+  function pct(v){ return (Math.round(v*10)/10).toFixed(1) + '%'; }
+  function nowLabel(){
+    var d = new Date();
+    function p(x){ return (x<10?'0':'')+x; }
+    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  var store = {
+    get: function(k, d){ try{ var v = localStorage.getItem('sa.'+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+    set: function(k, v){ try{ localStorage.setItem('sa.'+k, JSON.stringify(v)); }catch(e){} }
+  };
+
+  var FEES = { smartstore:5.8, coupang:10.8, vat_general:0.0909, vat_simple:0.015 };
+
+  /* ===================== tabs ===================== */
+  var TABS = ['calc','listing','saved'];
+  function setTab(tab){
+    TABS.forEach(function(t){
+      var btn = $('#tabbtn-'+t), panel = $('#panel-'+t);
+      btn.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+      panel.classList.toggle('hidden', t !== tab);
+    });
+    if(tab === 'saved'){ renderRec(); renderSaved(); }
+    if(tab === 'calc') renderCalc();
+    if(tab === 'listing') renderListingInputs();
+    try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){}
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function(b){
+    b.addEventListener('click', function(){ setTab(b.getAttribute('data-tab')); });
+  });
+
+  /* ===================== 💰 20%+ 역산 ===================== */
+  var CALC_DEFAULTS = {price:7900, ship:3000, ad:3, cost:2400, market:'smartstore', fee:5.8, tax:'simple', exempt:true};
+
+  function loadCalc(){
+    return {
+      price: store.get('calc.price', CALC_DEFAULTS.price),
+      ship: store.get('calc.ship', CALC_DEFAULTS.ship),
+      ad: store.get('calc.ad', CALC_DEFAULTS.ad),
+      cost: store.get('calc.cost', CALC_DEFAULTS.cost),
+      market: store.get('calc.market', CALC_DEFAULTS.market),
+      fee: store.get('calc.fee', CALC_DEFAULTS.fee),
+      tax: store.get('calc.tax', CALC_DEFAULTS.tax),
+      exempt: store.get('calc.exempt', CALC_DEFAULTS.exempt)
+    };
+  }
+  var calc = loadCalc();
+  var calcContext = store.get('calc.context', null);
+
+  function feePct(){
+    if(calc.market === 'smartstore') return FEES.smartstore;
+    if(calc.market === 'coupang') return FEES.coupang;
+    return num(calc.fee);
+  }
+  function vatRate(){
+    if(calc.tax === 'general') return FEES.vat_general;
+    return calc.exempt ? 0 : FEES.vat_simple;
+  }
+
+  function compute(){
+    var P = num(calc.price), F = num(calc.ship), a = num(calc.ad)/100;
+    var f = feePct()/100, r = vatRate();
+    var C = calc.cost === '' ? null : num(calc.cost);
+    var feeAmt = P * f, adAmt = P * a;
+    var cap10 = P - (0.10*P + F + P*(f+a)) / (1 - r);
+    var cap20 = P - (0.20*P + F + P*(f+a)) / (1 - r);
+    var cap30 = P - (0.30*P + F + P*(f+a)) / (1 - r);
+    var profit = (C == null) ? null : (P - C) * (1 - r) - F - P*(f+a);
+    var vatAmt = (C == null) ? null : (P - C) * r;
+    return {
+      P:P, F:F, a:a, f:f, r:r, C:C,
+      feeAmt:feeAmt, adAmt:adAmt, vatAmt:vatAmt,
+      cap10: Math.floor(cap10/10)*10,
+      cap20: Math.floor(cap20/10)*10,
+      cap30: Math.floor(cap30/10)*10,
+      profit: profit,
+      margin: (profit==null || P<=0) ? null : profit/P*100
+    };
+  }
+
+  /* ---------- 📦 묶음(1·2·3·5개) 마진 비교 ---------- */
+  var BUNDLE_SIZES = [1, 2, 3, 5];
+
+  function bundleRows(){
+    var P = num(calc.price), F = num(calc.ship), a = num(calc.ad) / 100;
+    var f = feePct() / 100, r = vatRate();
+    var hasCost = !(calc.cost === '' || calc.cost == null);
+    var C = hasCost ? num(calc.cost) : 0;
+    return BUNDLE_SIZES.map(function(n){
+      var Pn = P * n, Cn = C * n;
+      var profit = (Pn - Cn) * (1 - r) - F - Pn * (f + a);
+      var cap = Pn - (0.20 * Pn + F + Pn * (f + a)) / (1 - r);
+      return {
+        n: n,
+        price: Pn,
+        profit: hasCost ? profit : null,
+        margin: (hasCost && Pn > 0) ? profit / Pn * 100 : null,
+        capTotal: Math.floor(cap / 10) * 10,
+        capUnit: Math.floor((cap / n) / 10) * 10
+      };
+    });
+  }
+
+  function renderBundle(r){
+    var banner = $('#bundle-banner'), body = $('#bundle-body'), note = $('#bundle-note');
+    if(!banner || !body) return;
+    var hasCost = r.C != null;
+    var rows = bundleRows();
+
+    if(r.P <= 0){
+      banner.className = 'banner';
+      banner.textContent = '목표 판매가를 입력하면 묶음별 순마진 비교가 바로 나옵니다.';
+      body.innerHTML = '';
+      note.textContent = '';
+      return;
+    }
+
+    function card(row){
+      var pass = hasCost && row.margin != null && row.margin >= 20;
+      var badge = '';
+      if(hasCost){
+        badge = pass
+          ? '<span class="badge ok">✓ 20% 통과</span>'
+          : '<span class="badge ' + (row.margin >= 10 ? 'warn' : 'bad') + '">20% 미만</span>';
+      }
+      var nums;
+      if(hasCost){
+        nums = '<div class="bnums">' +
+          '<div><span>묶음 판매가</span><b>' + won(row.price) + '원</b></div>' +
+          '<div><span>순수익</span><b>' + (row.profit >= 0 ? '+' : '−') + won(Math.abs(row.profit)) + '원</b></div>' +
+          '<div><span>순마진</span><b>' + pct(row.margin) + '</b></div>' +
+        '</div>';
+      } else {
+        nums = '<div class="bnums">' +
+          '<div><span>묶음 판매가</span><b>' + won(row.price) + '원</b></div>' +
+          '<div><span>20% 상한 원가</span><b>' + (row.capTotal > 0 ? won(row.capTotal) + '원' : '-') + '</b></div>' +
+          '<div><span>1개당 환산</span><b>' + (row.capUnit > 0 ? won(row.capUnit) + '원' : '-') + '</b></div>' +
+        '</div>';
+      }
+      return '<div class="bcard' + (pass ? ' pass' : '') + '">' +
+        '<div class="bhead"><div class="bn">' + row.n + '개<small>묶음</small></div>' + badge + '</div>' +
+        nums + '</div>';
+    }
+
+    body.innerHTML = rows.map(card).join('');
+
+    if(!hasCost){
+      var lastCap = rows[rows.length - 1];
+      if(lastCap.capUnit <= 0){
+        banner.className = 'banner bad';
+        banner.innerHTML = '이 판매가에서는 묶어도 20%가 남지 않습니다. 판매가를 올리거나 배송비를 낮춰야 합니다.';
+      } else {
+        banner.className = 'banner warn';
+        banner.innerHTML = '실제 원가를 입력하면 묶음별 순마진을 바로 비교해 드려요. 지금은 목표 20% 기준 <b>묶음 상한 원가</b>만 보여 드립니다.';
+      }
+      note.innerHTML = '배송·입출고비 ' + won(r.F) + '원은 주문(묶음)당 1회만 나갑니다. 묶음이 커질수록 1개당 배송비 부담이 줄어 1개당 상한 원가가 올라갑니다.';
+      return;
+    }
+
+    var first = null;
+    rows.forEach(function(row){
+      if(first === null && row.margin != null && row.margin >= 20) first = row;
+    });
+    if(first){
+      banner.className = 'banner ok';
+      banner.innerHTML = (first.n === 1 ? '1개 단품으로도' : first.n + '개 묶음부터') +
+        ' 순마진 <b>' + pct(first.margin) + '</b>로 20% 통과! (묶음당 ' +
+        (first.profit >= 0 ? '+' : '−') + won(Math.abs(first.profit)) + '원)';
+    } else {
+      var big = rows[rows.length - 1];
+      banner.className = 'banner bad';
+      banner.innerHTML = '5개 묶음까지도 20%를 넘지 못해요. 5개 묶음 기준 1개당 원가를 <b>' +
+        won(Math.max(0, big.capUnit)) + '원 이하</b>로 맞추거나 판매가를 올려야 합니다.';
+    }
+    note.innerHTML = '묶음 판매가 = 단품 판매가 ' + won(r.P) + '원 × 개수(묶음 할인 없음) · 배송·입출고비 ' +
+      won(r.F) + '원은 주문당 1회만 계산했습니다. 실제 묶음 배송비가 다르면 위 ‘배송·입출고비’를 조정하세요.';
+  }
+
+  function renderCalc(){
+    var ip = $('#in-price'), is = $('#in-ship'), ia = $('#in-ad'), ic = $('#in-cost');
+    if(ip.value === '' || document.activeElement !== ip) ip.value = calc.price === '' ? '' : calc.price;
+    if(is.value === '' || document.activeElement !== is) is.value = calc.ship === '' ? '' : calc.ship;
+    if(ia.value === '' || document.activeElement !== ia) ia.value = calc.ad === '' ? '' : calc.ad;
+    if(ic.value === '' || document.activeElement !== ic) ic.value = (calc.cost === '' ? '' : calc.cost);
+    $('#fee-custom').value = calc.fee;
+
+    Array.prototype.forEach.call(document.querySelectorAll('#seg-market button'), function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-market') === calc.market ? 'true':'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#seg-tax button'), function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-tax') === calc.tax ? 'true':'false');
+    });
+    $('#custom-fee-row').classList.toggle('hidden', calc.market !== 'custom');
+    $('#exempt-wrap').classList.toggle('hidden', calc.tax !== 'simple');
+    $('#vat-exempt').checked = !!calc.exempt;
+    $('#tax-note').textContent = calc.tax === 'general'
+      ? '일반과세자: 판매가와 매입가에 붙은 부가세 차액(9.09%)을 비용으로 계산합니다.'
+      : (calc.exempt ? '간이과세자 · 연매출 4,800만 원 미만은 부가세 납부가 면제되어 0%로 계산합니다.'
+                     : '간이과세자: (매출−매입) × 부가율 15% × 10% = 1.5%를 비용으로 계산합니다.');
+
+    var r = compute();
+    $('#cap20').textContent = r.P > 0 ? won(r.cap20) + '원' : '-';
+    $('#cap10').textContent = r.P > 0 ? won(r.cap10) + '원' : '-';
+    $('#cap30').textContent = r.P > 0 ? won(r.cap30) + '원' : '-';
+
+    var note = $('#calc-note');
+    if(r.P <= 0){
+      note.className = 'notice';
+      note.textContent = '목표 판매가를 입력하면 계산됩니다.';
+    } else if(r.cap20 <= 0){
+      note.className = 'notice warn';
+      note.textContent = '판매가에서 수수료·광고비·배송비를 빼면 20% 마진이 남지 않습니다. 판매가를 올리거나 배송비를 줄여야 합니다.';
+    } else {
+      note.className = 'notice';
+      note.innerHTML = '수수료 ' + pct(feePct()) + ' · 광고 ' + pct(num(calc.ad)) + ' · 부가세 ' +
+        (calc.tax === 'general' ? '9.09%(일반)' : (calc.exempt ? '면제' : '1.5%(간이)')) +
+        ' 적용. 배송·입출고비 ' + won(r.F) + '원 포함.';
+    }
+
+    var box = $('#profit-body');
+    if(r.C == null || r.P <= 0){
+      box.innerHTML = '<div class="tiny">매입 원가를 입력하면 예상 순수익과 마진율을 보여줍니다.</div>';
+      $('#profit-hint').textContent = '';
+    } else {
+      var cls = r.margin >= 20 ? 'ok' : 'warn';
+      var label = r.margin >= 20 ? ('마진 ' + pct(r.margin) + ' · 20% 달성')
+        : (r.margin >= 10 ? ('마진 ' + pct(r.margin) + ' · 20% 미만')
+        : (r.margin >= 0 ? ('마진 ' + pct(r.margin) + ' · 10% 미만') : '적자'));
+      if(r.margin < 0) cls = 'bad';
+      $('#profit-hint').innerHTML = '<span class="badge ' + cls + '">' + label + '</span>';
+      box.innerHTML =
+        '<div class="out' + (r.margin >= 20 ? ' primary' : '') + '">' +
+          '<div class="lbl">예상 순수익</div>' +
+          '<div class="val">' + (r.profit >= 0 ? '+' : '−') + won(Math.abs(r.profit)) + '원</div>' +
+          '<div class="cap">마진율 ' + pct(r.margin) + ' (판매가 대비)</div>' +
+        '</div>' +
+        (r.margin < 20 ? '<div class="notice warn" style="margin-bottom:10px">목표(20%)에 못 미칩니다. 원가를 ' +
+          won(Math.max(0, r.C - r.cap20)) + '원 낮추거나 판매가를 올려야 합니다.</div>' : '') +
+        '<table class="table">' +
+          '<tr><td>판매가</td><td>' + won(r.P) + '원</td></tr>' +
+          '<tr><td>매입 원가</td><td>−' + won(r.C) + '원</td></tr>' +
+          '<tr><td>판매 수수료 (' + pct(feePct()) + ')</td><td>−' + won(r.feeAmt) + '원</td></tr>' +
+          '<tr><td>광고비 (' + pct(num(calc.ad)) + ')</td><td>−' + won(r.adAmt) + '원</td></tr>' +
+          '<tr><td>배송 · 입출고비</td><td>−' + won(r.F) + '원</td></tr>' +
+          '<tr><td>부가세</td><td>−' + won(r.vatAmt) + '원</td></tr>' +
+          '<tr class="total"><td>순수익</td><td>' + (r.profit>=0?'+':'−') + won(Math.abs(r.profit)) + '원</td></tr>' +
+        '</table>';
+    }
+
+    renderBundle(r);
+
+    var ctx = $('#calc-context');
+    if(calcContext && calcContext.name){
+      ctx.innerHTML = '분석에서 넘어온 상품: <b>' + esc(String(calcContext.name).slice(0,60)) + '</b>' +
+        (calcContext.keyword ? ' <span class="muted">(' + esc(calcContext.keyword) + ')</span>' : '');
+    } else {
+      ctx.textContent = '기본값은 세차 극세사 타월 10장(매입 2,400 + 배송 3,000 → 7,900원 판매) 예시입니다.';
+    }
+  }
+
+  ['price','ship','ad','cost'].forEach(function(k){
+    var input = $('#in-'+k);
+    input.addEventListener('input', function(){
+      calc[k] = input.value === '' ? '' : num(input.value);
+      store.set('calc.'+k, calc[k]);
+      renderCalc();
+    });
+  });
+  $('#fee-custom').addEventListener('input', function(){
+    calc.fee = num($('#fee-custom').value);
+    store.set('calc.fee', calc.fee);
+    renderCalc();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#seg-market button'), function(b){
+    b.addEventListener('click', function(){
+      calc.market = b.getAttribute('data-market');
+      store.set('calc.market', calc.market);
+      renderCalc();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#seg-tax button'), function(b){
+    b.addEventListener('click', function(){
+      calc.tax = b.getAttribute('data-tax');
+      store.set('calc.tax', calc.tax);
+      renderCalc();
+    });
+  });
+  $('#vat-exempt').addEventListener('change', function(){
+    calc.exempt = $('#vat-exempt').checked;
+    store.set('calc.exempt', calc.exempt);
+    renderCalc();
+  });
+  $('#calc-reset').addEventListener('click', function(){
+    calc = {price:7900, ship:3000, ad:3, cost:2400, market:'smartstore', fee:5.8, tax:'simple', exempt:true};
+    calcContext = null; store.set('calc.context', null);
+    Object.keys(calc).forEach(function(k){ store.set('calc.'+k, calc[k]); });
+    ['price','ship','ad','cost'].forEach(function(k){ $('#in-'+k).value = calc[k]; });
+    renderCalc();
+  });
+  $('#calc-save').addEventListener('click', function(ev){
+    var btn = ev.currentTarget;
+    var r = compute();
+    if(r.P <= 0){
+      btn.textContent = '판매가를 먼저 입력하세요';
+      setTimeout(function(){ btn.textContent = '이 조건으로 후보 저장'; }, 1800);
+      return;
+    }
+    saveCandidate({
+      keyword: calcContext && calcContext.keyword ? calcContext.keyword : '',
+      name: calcContext && calcContext.name ? calcContext.name : '직접 입력 상품',
+      price: calcContext && calcContext.price ? calcContext.price : 0,
+      target_price: r.P,
+      cost: r.C == null ? 0 : r.C,
+      shipping: r.F,
+      link: calcContext && calcContext.link ? calcContext.link : '',
+      memo: '수수료 ' + pct(feePct()) + ' · 광고 ' + pct(num(calc.ad)) + ' · ' +
+            (calc.tax === 'general' ? '일반과세' : '간이과세' + (calc.exempt ? ' 면제' : '')) +
+            (r.margin != null ? ' · 예상 마진 ' + pct(r.margin) : '')
+    }, btn);
+  });
+  $('#calc-draft').addEventListener('click', function(){
+    var r = compute();
+    var nm = (calcContext && calcContext.name) ? calcContext.name : '';
+    gotoListing({
+      name: nm,
+      brand: '',
+      keywords: (calcContext && calcContext.keyword) ? calcContext.keyword : '',
+      price: r.P || (calcContext && calcContext.price) || 0,
+      source: '20%+ 역산'
+    }, !!nm);
+    if(!nm) $('#lst-status').textContent = '상품명을 넣으면 이 판매가·원가 조건 그대로 초안을 만듭니다.';
+  });
+
+  /* ===================== 장부(localStorage) ===================== */
+  var candidates = store.get('candidates', []);
+  if(!Array.isArray(candidates)) candidates = [];
+
+  function saveCandidate(data, btn){
+    var item = {
+      id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+      name: String(data.name || '이름 없는 후보'),
+      keyword: String(data.keyword || ''),
+      price: num(data.price),
+      target_price: num(data.target_price),
+      cost: num(data.cost),
+      shipping: num(data.shipping),
+      memo: String(data.memo || ''),
+      link: String(data.link || ''),
+      created_at: nowLabel()
+    };
+    candidates = [item].concat(candidates);
+    store.set('candidates', candidates);
+    var old = btn.textContent;
+    btn.textContent = '저장됨 ✓';
+    setTimeout(function(){ btn.textContent = old; }, 1500);
+    if(!$('#panel-saved').classList.contains('hidden') || true) renderSaved();
+  }
+
+  function savedMargin(item){
+    var P = num(item.target_price) || num(item.price);
+    var C = num(item.cost);
+    var F = num(item.shipping);
+    if(!P) return null;
+    var f = FEES.smartstore / 100;
+    var r = FEES.vat_simple;
+    var profit = (P - C) * (1 - r) - F - P*f;
+    return {profit: profit, margin: profit / P * 100, P:P, C:C, F:F};
+  }
+
+  function marginBadge(m){
+    var cls = m.margin >= 20 ? 'ok' : (m.margin >= 10 ? 'warn' : 'bad');
+    return '<span class="badge ' + cls + '">마진 ' + pct(m.margin) + '</span>';
+  }
+
+  function renderSaved(){
+    var list = $('#saved-list');
+    if(!list) return;
+    $('#saved-count').textContent = candidates.length ? candidates.length + '개' : '';
+    if(!candidates.length){
+      list.innerHTML = '<div class="empty"><span class="ico">📋</span>아직 저장한 후보가 없습니다.<br>추천 소싱에서 담거나, 20%+ 역산에서 저장해 보세요.</div>';
+      return;
+    }
+    list.innerHTML = '';
+    var grid = el('div','saved-grid');
+    candidates.forEach(function(item){
+      var m = savedMargin(item);
+      var card = el('div','saved-item');
+      card.innerHTML =
+        '<div style="display:flex;gap:8px;align-items:flex-start">' +
+          '<div style="flex:1;min-width:0">' +
+            '<div class="s-name">' + esc(item.name) + '</div>' +
+            '<div class="s-meta">' + (item.keyword ? '🔍 ' + esc(item.keyword) + ' · ' : '') + esc(item.created_at || '') + '</div>' +
+          '</div>' + (m ? marginBadge(m) : '') +
+        '</div>' +
+        '<div class="s-nums">' +
+          (item.target_price ? '<div><span>목표 판매가</span><b>' + won(item.target_price) + '원</b></div>' : '') +
+          (item.cost ? '<div><span>매입 원가</span><b>' + won(item.cost) + '원</b></div>' : '') +
+          (item.shipping ? '<div><span>배송</span><b>' + won(item.shipping) + '원</b></div>' : '') +
+          (item.price ? '<div><span>시장 최저가</span><b>' + won(item.price) + '원</b></div>' : '') +
+          (m ? '<div><span>예상 순수익</span><b>' + (m.profit>=0?'+':'−') + won(Math.abs(m.profit)) + '원</b></div>' : '') +
+        '</div>' +
+        (item.memo ? '<div class="tiny" style="margin-top:8px">' + esc(item.memo) + '</div>' : '') +
+        '<div class="s-actions">' +
+          '<button class="btn small" type="button" data-act="draft">✨ 판매 초안</button>' +
+          '<button class="btn small ghost" type="button" data-act="recalc">원가 역산</button>' +
+          (item.link ? '<a class="btn small ghost" href="' + esc(item.link) + '" target="_blank" rel="noopener">상품 페이지</a>' : '') +
+          '<button class="btn small ghost" type="button" data-act="del">삭제</button>' +
+        '</div>';
+      grid.appendChild(card);
+
+      card.querySelector('[data-act="draft"]').addEventListener('click', function(){
+        gotoListing({
+          name: item.name,
+          keywords: item.keyword || '',
+          price: num(item.target_price) || num(item.price) || 0,
+          source: '후보 장부'
+        }, true);
+      });
+
+      card.querySelector('[data-act="recalc"]').addEventListener('click', function(){
+        calcContext = {name:item.name, price:num(item.target_price)||num(item.price), link:item.link||'', keyword:item.keyword||''};
+        store.set('calc.context', calcContext);
+        calc.price = num(item.target_price) || num(item.price) || '';
+        calc.cost = item.cost === 0 ? '' : num(item.cost);
+        calc.ship = item.shipping === 0 ? 0 : num(item.shipping);
+        store.set('calc.price', calc.price); store.set('calc.cost', calc.cost); store.set('calc.ship', calc.ship);
+        $('#in-price').value = ''; $('#in-cost').value = ''; $('#in-ship').value = '';
+        setTab('calc');
+      });
+
+      var del = card.querySelector('[data-act="del"]');
+      var armed = false;
+      del.addEventListener('click', function(){
+        if(!armed){
+          armed = true; del.textContent = '한 번 더 누르면 삭제';
+          del.style.color = 'var(--bad)';
+          setTimeout(function(){ if(armed){ armed = false; del.textContent = '삭제'; del.style.color = ''; } }, 4000);
+          return;
+        }
+        candidates = candidates.filter(function(x){ return x.id !== item.id; });
+        store.set('candidates', candidates);
+        renderSaved();
+      });
+    });
+    list.appendChild(grid);
+  }
+
+  /* 후보 직접 추가 폼 */
+  var ADD_FIELDS = ['name','price','target','cost','ship','memo','link'];
+  function addClear(){
+    ADD_FIELDS.forEach(function(k){ $('#add-'+k).value = ''; });
+    $('#add-status').textContent = '';
+  }
+  $('#add-clear').addEventListener('click', addClear);
+  $('#add-save').addEventListener('click', function(ev){
+    var name = $('#add-name').value.trim();
+    if(!name){
+      $('#add-status').textContent = '상품명을 먼저 입력해 주세요.';
+      $('#add-name').focus();
+      return;
+    }
+    var price = num($('#add-price').value), target = num($('#add-target').value);
+    var cost = num($('#add-cost').value), ship = num($('#add-ship').value);
+    var m = savedMargin({target_price:target, price:price, cost:cost, shipping:ship});
+    saveCandidate({
+      name: name,
+      price: price,
+      target_price: target,
+      cost: cost,
+      shipping: ship,
+      memo: $('#add-memo').value.trim() + (m ? (($('#add-memo').value.trim() ? ' · ' : '') + '예상 마진 ' + pct(m.margin)) : ''),
+      link: $('#add-link').value.trim()
+    }, ev.currentTarget);
+    addClear();
+    $('#add-status').textContent = '저장했습니다. 아래 장부에서 확인하세요.';
+  });
+
+  /* ===================== 🛒 추천 소싱 ===================== */
+  var rec = store.get('rec.filter', {cat:'전체', sort:'margin'});
+  if(!rec || !rec.cat) rec = {cat:'전체', sort:'margin'};
+  var recData = null;
+  var recBusy = false;
+
+  function recProfit(p){
+    var price = num(p.retail), cost = num(p.whole) + num(p.ship);
+    var fee = price * FEES.smartstore / 100;
+    var vat = Math.max(0, price - cost) * FEES.vat_simple;
+    var profit = price - cost - fee - vat;
+    return {price:price, cost:cost, fee:fee, vat:vat, profit:profit, margin: price > 0 ? profit / price * 100 : 0};
+  }
+
+  function ownerUrl(code){ return 'https://ownerclan.com/V2/product/view.php?selfcode=' + encodeURIComponent(code); }
+  function naverUrl(q){ return 'https://search.shopping.naver.com/search/all?query=' + encodeURIComponent(q || ''); }
+
+  function loadRec(force){
+    if(recBusy) return;
+    recBusy = true;
+    var box = $('#rec-list');
+    if(!recData) box.innerHTML = '<div class="tiny" style="padding:14px 0">추천 소싱 목록을 불러오는 중…</div>';
+    fetch('./data/sourcing.json?t=' + Date.now(), {cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(j){
+        if(!j || !Array.isArray(j.products) || !j.products.length) throw new Error('목록이 비어 있습니다.');
+        recData = j;
+        renderRec();
+      })
+      .catch(function(e){
+        if(recData) return; // 이미 받아 둔 목록은 유지
+        box.innerHTML = '<div class="notice warn">추천 소싱 목록을 불러오지 못했습니다(' + esc(e.message || '네트워크') + ').<br>' +
+          '인터넷 연결을 확인하고 <b>새로고침</b>을 눌러 주세요. 마진 역산·초안·내 장부는 그대로 쓸 수 있습니다.</div>';
+      })
+      .then(function(){ recBusy = false; });
+  }
+
+  function renderRec(){
+    var list = $('#rec-list');
+    if(!list) return;
+    if(!recData){
+      if(!list.innerHTML) list.innerHTML = '<div class="tiny" style="padding:14px 0">추천 소싱 목록을 불러오는 중…</div>';
+      return;
+    }
+    var products = recData.products.slice();
+    var cats = ['전체'];
+    products.forEach(function(p){ if(p.cat && cats.indexOf(p.cat) < 0) cats.push(p.cat); });
+
+    $('#rec-meta').textContent = recData.updated_at ? recData.updated_at.replace(/\s*KST\s*$/,'') + ' 기준 ' + products.length + '개' : products.length + '개';
+    $('#rec-sub').innerHTML = '출처: ' + esc(recData.source || 'data/sourcing.json') +
+      ' · 스마트스토어 5.8%·간이과세 1.5% 기준 순마진입니다.';
+
+    var catsBox = $('#rec-cats');
+    catsBox.innerHTML = cats.map(function(c){
+      var n = c === '전체' ? products.length : products.filter(function(p){ return p.cat === c; }).length;
+      return '<button class="fchip" type="button" data-cat="' + esc(c) + '" aria-pressed="' + (rec.cat === c ? 'true':'false') + '">' + esc(c) + ' ' + n + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(catsBox.querySelectorAll('.fchip'), function(b){
+      b.addEventListener('click', function(){
+        rec.cat = b.getAttribute('data-cat');
+        store.set('rec.filter', rec);
+        renderRec();
+      });
+    });
+
+    $('#rec-sort').value = rec.sort;
+
+    var rows = products.filter(function(p){ return rec.cat === '전체' || p.cat === rec.cat; })
+      .map(function(p){ return Object.assign({}, p, {calc: recProfit(p)}); });
+
+    rows.sort(function(a,b){
+      if(rec.sort === 'profit') return b.calc.profit - a.calc.profit;
+      if(rec.sort === 'whole') return (num(a.whole)+num(a.ship)) - (num(b.whole)+num(b.ship));
+      if(rec.sort === 'name') return String(a.name).localeCompare(String(b.name), 'ko');
+      return b.calc.margin - a.calc.margin;
+    });
+
+    list.innerHTML = '';
+    if(!rows.length){
+      list.innerHTML = '<div class="empty"><span class="ico">🛒</span>이 분류에 상품이 없습니다.</div>';
+      return;
+    }
+
+    rows.forEach(function(p){
+      var c = p.calc;
+      var cls = c.margin >= 20 ? 'ok' : (c.margin >= 10 ? 'warn' : 'bad');
+      var card = el('div','reccard');
+      card.innerHTML =
+        '<div class="r-top">' +
+          '<div class="r-name">' + esc(p.name) +
+            '<div class="r-meta">' + (p.cat ? esc(p.cat) : '') + (p.unit ? ' · ' + esc(p.unit) : '') + '</div>' +
+          '</div>' +
+          '<span class="badge ' + cls + '">마진 ' + pct(c.margin) + '</span>' +
+        '</div>' +
+        '<div class="r-nums">' +
+          '<div><span>도매+배송(원가)</span><b>' + won(c.cost) + '원</b></div>' +
+          '<div><span>최저 판매가</span><b>' + won(c.price) + '원</b></div>' +
+          '<div><span>예상 순마진</span><b>' + (c.profit >= 0 ? '+' : '−') + won(Math.abs(c.profit)) + '원</b></div>' +
+        '</div>' +
+        (p.basis ? '<div class="r-basis">' + esc(p.basis) + '</div>' : '') +
+        '<div class="r-actions">' +
+          '<button class="btn small primary" type="button" data-act="calc">마진 역산</button>' +
+          '<button class="btn small" type="button" data-act="draft">✨ 초안</button>' +
+          '<button class="btn small ghost" type="button" data-act="save">장부에 담기</button>' +
+          '<a class="btn small ghost" href="' + esc(ownerUrl(p.id)) + '" target="_blank" rel="noopener">도매처</a>' +
+          '<a class="btn small ghost" href="' + esc(naverUrl(p.q || p.name)) + '" target="_blank" rel="noopener">최저가 검색</a>' +
+        '</div>';
+      list.appendChild(card);
+
+      card.querySelector('[data-act="calc"]').addEventListener('click', function(){
+        calcContext = {name:p.name, price:c.price, link:ownerUrl(p.id), keyword:p.q || p.name};
+        store.set('calc.context', calcContext);
+        calc.price = c.price;
+        calc.cost = num(p.whole);
+        calc.ship = num(p.ship);
+        store.set('calc.price', calc.price); store.set('calc.cost', calc.cost); store.set('calc.ship', calc.ship);
+        $('#in-price').value = ''; $('#in-cost').value = ''; $('#in-ship').value = '';
+        setTab('calc');
+      });
+      card.querySelector('[data-act="draft"]').addEventListener('click', function(){
+        gotoListing({
+          name: p.name,
+          keywords: p.q || '',
+          price: c.price,
+          source: '추천 소싱 · ' + p.name
+        }, true);
+      });
+      card.querySelector('[data-act="save"]').addEventListener('click', function(ev){
+        saveCandidate({
+          keyword: p.q || '', name: p.name, price: c.price, target_price: c.price,
+          cost: num(p.whole), shipping: num(p.ship),
+          link: ownerUrl(p.id),
+          memo: (p.cat ? p.cat + ' · ' : '') + (p.basis ? p.basis.slice(0, 90) : '추천 소싱')
+        }, ev.currentTarget);
+      });
+    });
+  }
+
+  $('#rec-sort').addEventListener('change', function(){
+    rec.sort = $('#rec-sort').value;
+    store.set('rec.filter', rec);
+    renderRec();
+  });
+  $('#rec-refresh').addEventListener('click', function(ev){
+    var b = ev.currentTarget, old = b.textContent;
+    b.textContent = '불러오는 중…';
+    loadRec(true);
+    setTimeout(function(){ b.textContent = old; }, 1200);
+  });
+
+  /* ===================== 판매 초안 생성 엔진 ===================== */
+  function splitList(raw, limit){
+    limit = limit || 6;
+    var parts = Array.isArray(raw) ? raw.map(String) : String(raw == null ? '' : raw).split(/[,/|·\n]+/);
+    var out = [];
+    parts.forEach(function(part){
+      part = String(part).replace(/\s+/g,' ').trim();
+      if(part && out.indexOf(part) < 0) out.push(part);
+    });
+    return out.slice(0, limit);
+  }
+
+  function trimEdges(s){ return String(s == null ? '' : s).replace(/^[\s\-·/,:;]+|[\s\-·/,:;]+$/g, ''); }
+
+  function titleOf(name, brand){
+    var text = String(name || '').replace(/\[[^\]]*\]|\([^)]*\)/g, ' ');
+    text = trimEdges(text.replace(/\s+/g,' '));
+    if(brand && text.indexOf(brand) === 0) text = trimEdges(text.slice(brand.length));
+    return text || String(name || '').trim();
+  }
+
+  var CORE_STOP = {
+    '백색':1,'흑색':1,'검정':1,'화이트':1,'블랙':1,'그레이':1,'회색':1,'아이보리':1,'색상':1,
+    '대형':1,'소형':1,'중형':1,'특대형':1,'미니':1,'세트':1,'정품':1,'무료':1,'공식':1,
+    '남성':1,'여성':1,'공용':1,'아동':1,'유아':1,'성인':1
+  };
+  var CORE_BROAD = {'타월':1,'수건':1,'세트':1,'용품':1,'상품':1,'제품':1,'물건':1,'매트':1,'박스':1,'팩':1,'커버':1};
+
+  function groupNum(v){
+    var s = String(Math.round(Number(v) || 0));
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function hangulLen(t){ var m = String(t||'').match(/[가-힣]/g); return m ? m.length : 0; }
+
+  function coreOf(title, keywords){
+    var toks = String(title || '').split(/\s+/).filter(Boolean);
+    if(!toks.length) return String(title || '').trim() || '상품';
+    var clean = toks.map(function(t){
+      return trimEdges(String(t).split(/[_(]/)[0]);
+    });
+    var i, j;
+    for(i = 0; i < (keywords || []).length; i++){
+      for(j = 0; j < clean.length; j++){
+        if(clean[j] === keywords[i] && hangulLen(clean[j]) >= 2) return clean[j];
+      }
+    }
+    var pairs = [];
+    clean.forEach(function(t, idx){ if(hangulLen(t) >= 2 && !CORE_STOP[t]) pairs.push([idx, t]); });
+    if(!pairs.length) clean.forEach(function(t, idx){ if(hangulLen(t) >= 2) pairs.push([idx, t]); });
+    if(pairs.length){
+      var last = pairs[pairs.length-1], idx = last[0], best = last[1];
+      if(CORE_BROAD[best]){
+        for(j = idx - 1; j >= 0; j--){
+          var prev = clean[j];
+          if(hangulLen(prev) >= 2 && !CORE_STOP[prev]) return (prev + ' ' + best).slice(0, 20);
+        }
+      }
+      return best;
+    }
+    return clean[clean.length-1] || toks[toks.length-1];
+  }
+
+  function limitJoin(parts, limit){
+    var out = '';
+    (parts || []).forEach(function(part){
+      part = String(part == null ? '' : part).replace(/\s+/g,' ').replace(/^[\s,·\-\/]+|[\s,·\-\/]+$/g,'');
+      if(!part) return;
+      if(out.indexOf(part) >= 0) return;
+      var cand = (out + ' ' + part).trim();
+      if(cand.length <= limit) out = cand;
+    });
+    if(!out) out = String((parts && parts[0]) || '').replace(/\s+/g,' ').trim().slice(0, limit);
+    return out.slice(0, limit).trim();
+  }
+
+  function buildTags(core, title, keywords){
+    var pool = [];
+    function add(text){
+      text = String(text == null ? '' : text).replace(/\s+/g,'').replace(/^[\s,·\-\/]+|[\s,·\-\/]+$/g,'');
+      if(/\d/.test(text)) return;
+      if(text.length >= 2 && text.length <= 20 && pool.indexOf(text) < 0) pool.push(text);
+    }
+    add(core);
+    if(core.indexOf(' ') >= 0){
+      add(core.replace(/ /g,''));
+      core.split(' ').forEach(add);
+    }
+    var squeezed = String(title||'').replace(/ /g,'');
+    if(squeezed.length <= 20) add(squeezed);
+    var titleToks = String(title||'').split(' ').filter(function(t){ return t.length >= 2; });
+    for(var i = 0; i < titleToks.length - 1; i++) add(titleToks[i] + titleToks[i+1]);
+    keywords.forEach(function(kw){
+      add(kw);
+      var toks = String(kw).split(' ').filter(Boolean);
+      for(var k = 0; k < toks.length - 1; k++) add(toks[k] + toks[k+1]);
+    });
+    keywords.forEach(function(kw){ add(kw + '추천'); });
+    add(core + '추천');
+    add(core + '후기');
+    if(pool.length < 10){ ['비교','사용법','종류','관리','보관','선물'].forEach(function(s){ add(core + s); }); }
+    if(pool.length < 10){
+      keywords.forEach(function(kw){ ['후기','비교'].forEach(function(s){ add(kw + s); }); });
+    }
+    return pool.slice(0, 10);
+  }
+
+  /* ---- 상품 성격 판별 ---- */
+  var CATEGORY_LABELS = {
+    vehicle: '차량·안전·공구',
+    carwash: '차량 세차·광택',
+    bath: '욕실·세탁·생활',
+    kitchen: '주방·수납·정리',
+    general: '일반 생활용품'
+  };
+  var CATEGORY_WORDS = {
+    vehicle: {
+      strong: ['세차','자동차','차량','타이어','와이퍼','범퍼','문콕','헤드라이트','번호판','전조등','실내등','공구','안전','보호구','렌치','드라이버','스패너','절연','앙카','볼트','너트','전동','잭','체인','스노우','반사','접착','본드','실리콘','컴파운드','광택','워셔','부동액','엔진오일','사이드미러','선바이저','트렁크','핸들'],
+      weak: ['테이프','스티커','장갑','후크','클립','케이블','타월','수건']
+    },
+    bath: {
+      strong: ['욕실','샤워','욕조','변기','배수구','하수구','거름망','세탁','빨래','세제','섬유유연제','걸레','청소','밀대','목욕','화장실','욕실화','슬리퍼','때수건','비누','디스펜서','수건걸이','휴지걸이','곰팡이'],
+      weak: ['타월','수건','브러시','솔','스펀지','물티슈']
+    },
+    kitchen: {
+      strong: ['주방','조리','냄비','프라이팬','후라이팬','도마','식기','그릇','컵','텀블러','수저','밀폐','용기','트레이','수납','정리함','서랍','선반','옷장','리빙박스','계량','전자레인지','에어프라이어','가스레인지','싱크대','후드','키친','찬장'],
+      weak: []
+    }
+  };
+
+  function normTxt(v){ return String(v == null ? '' : v).replace(/\s+/g,'').toLowerCase(); }
+
+  function detectCategory(name, keywords, features){
+    var texts = [normTxt(name), normTxt(keywords), normTxt(features)];
+    var strongW = [8, 5, 3], weakW = [3, 2, 1];
+    var best = 'general', bestScore = 0, bestHits = [];
+    Object.keys(CATEGORY_WORDS).forEach(function(cat){
+      var groups = CATEGORY_WORDS[cat];
+      var score = 0, hits = [];
+      groups.strong.forEach(function(word){
+        var w = normTxt(word);
+        if(!w) return;
+        var matched = false;
+        texts.forEach(function(text, i){ if(text.indexOf(w) >= 0){ score += strongW[i]; matched = true; } });
+        if(matched) hits.push(word);
+      });
+      groups.weak.forEach(function(word){
+        var w = normTxt(word);
+        if(!w) return;
+        texts.forEach(function(text, i){ if(text.indexOf(w) >= 0) score += weakW[i]; });
+      });
+      if(score > bestScore){ best = cat; bestScore = score; bestHits = hits; }
+    });
+    if(bestScore < 8) return ['general', []];
+    if(best === 'vehicle'){
+      var washText = normTxt(name + ' ' + keywords + ' ' + features);
+      var washWords = ['타월','수건','브러시','스펀지','미트','극세사','세차포','광택포'];
+      for(var i = 0; i < washWords.length; i++){
+        if(washText.indexOf(washWords[i]) >= 0) return ['carwash', bestHits.slice(0,4)];
+      }
+    }
+    return [best, bestHits.slice(0,4)];
+  }
+
+  function hasBatchim(word){
+    if(!word) return false;
+    var ch = word.slice(-1);
+    if(ch >= '가' && ch <= '힣') return (ch.charCodeAt(0) - 0xAC00) % 28 !== 0;
+    return false;
+  }
+  function josa(word, withB, withoutB){ return word + (hasBatchim(word) ? withB : withoutB); }
+
+  function catContent(cat, core, title, feat1, featJoin){
+    var coreEun = josa(core, '은', '는');
+    var coreEul = josa(core, '을', '를');
+    var coreI = josa(core, '이', '가');
+    var featI = feat1 ? josa(feat1, '이', '가') : '';
+    var sub = title + (featJoin ? ' · ' + featJoin : '');
+    var featLine = featJoin ? '특징은 ' + featJoin + '. ' : '';
+    var shipCheck = {
+      label: '배송',
+      text: '출고까지 걸리는 시간과 택배사를 적어 주세요. 예: 평균 [1~2일] 내 출고, [택배사] 배송.'
+    };
+
+    if(cat === 'vehicle'){
+      return {
+        hook: {
+          heading: core + ', 쓰는 자리와 재질부터 맞춰야 합니다',
+          sub: sub,
+          body: '같은 이름의 ' + coreI + ' 많을수록 확인할 것은 세 가지입니다. 어디에 쓰는지, 재질과 규격이 맞는지, 붙이거나 조일 때 무엇을 준비해야 하는지. ' +
+                coreEul + ' 차량·공구 작업에 쓴다면 이 세 가지가 결과를 가릅니다.'
+        },
+        points: [
+          {
+            title: coreEun + ' 쓰는 자리부터',
+            body: title + ' — 차량·공구 작업에 쓰는 제품입니다. ' + featLine +
+                  '어디에, 어떤 면에 쓰는지 첫 문장에 적으면 같은 제품을 찾던 사람이 바로 멈춥니다.',
+            tip: "예: '문콕 방지로 도어 가장자리에'처럼 붙이거나 조이는 자리를 한 줄로 적어 보세요."
+          },
+          {
+            title: '재질과 규격은 숫자로',
+            body: '재질과 폭·길이·두께(mm·m)를 표로 정리했습니다. 같은 이름의 제품과 비교할 수 있게 공급처 표기 그대로 숫자를 적어 주세요.',
+            tip: '채울 자리: [재질] [폭 mm] [길이 m] [두께 mm] [사용 온도] — 공급처 표기 그대로.'
+          },
+          {
+            title: '작업 전 준비와 보관',
+            body: '붙이는 제품은 표면의 먼지·유분을 먼저 닦아야 들뜨지 않고, 조이거나 끼우는 제품은 규격이 맞는지 먼저 확인해야 합니다. 남은 제품은 직사광선과 고온을 피해 보관하세요.',
+            tip: "예: '알코올로 기름기 제거 → 붙인 뒤 24시간 물·세차 금지'처럼 순서대로 짧게."
+          }
+        ],
+        for_who: [
+          coreEul + ' 처음 알아보는 분',
+          feat1 ? featI + ' 필요한 분' : '차량·공구 작업을 직접 하는 분',
+          '가격과 실용성을 함께 보는 분'
+        ],
+        checks: [
+          {label:'규격·구성', text:'폭·길이(mm·m)와 수량을 [ ]에 적고, 붙이거나 조일 면의 재질(도장·금속·플라스틱)을 함께 안내하세요.'},
+          shipCheck,
+          {label:'교환·반품', text:'수령 후 7일 이내 교환·반품 접수(단순 변심 시 왕복 배송비 구매자 부담). 개봉·부착 뒤에는 재판매가 어려워 교환이 제한될 수 있다는 점을 미리 적어 주세요.'}
+        ]
+      };
+    }
+
+    if(cat === 'carwash'){
+      return {
+        hook: {
+          heading: core + ', 물기와 광택은 관리에서 갈립니다',
+          sub: sub,
+          body: '세차용 타월·브러시는 같은 극세사라도 두께와 결에 따라 쓰는 단계가 다릅니다. ' +
+                coreEul + ' 고를 때는 재질과 크기, 그리고 쓴 뒤 어떻게 씻고 보관하는지가 수명을 가릅니다.'
+        },
+        points: [
+          {
+            title: coreEun + ' 쓰는 단계부터',
+            body: title + ' — 세차 마무리에 쓰는 제품입니다. ' + featLine +
+                  '물기 닦기·광택·유리용 가운데 어느 단계에 쓰는지 첫 문장에 적으면 찾는 사람이 바로 알아봅니다.',
+            tip: "예: '세차 후 물기를 한 번에 닦을 때'처럼 단계를 한 줄로 적어 보세요."
+          },
+          {
+            title: '크기와 재질은 숫자로',
+            body: '가로·세로(cm), 두께, 재질과 장수를 표로 정리했습니다. 같은 이름의 제품과 비교할 수 있게 공급처 표기 그대로 적어 주세요.',
+            tip: '채울 자리: [가로 cm] [세로 cm] [두께] [재질] [장수] — 공급처 표기 그대로.'
+          },
+          {
+            title: '씻고 보관하는 방법',
+            body: '극세사 제품은 기름기와 이물이 남으면 흡수가 떨어집니다. 단독 세탁 여부와 건조기 사용 가능 여부는 재질·공급처 안내를 그대로 옮겨 적으세요.',
+            tip: "예: '[단독 세탁] 미지근한 물 · [건조기] 사용 금지'처럼 공급처 표기 그대로."
+          }
+        ],
+        for_who: [
+          coreEul + ' 처음 사는 분',
+          feat1 ? featI + ' 필요한 분' : '세차를 직접 하는 분',
+          '세차 용품을 한 번에 맞추려는 분'
+        ],
+        checks: [
+          {label:'크기·구성', text:'가로·세로(cm)와 장수를 [ ]에 적고, 극세사·스웨이드처럼 재질을 함께 표기하세요.'},
+          shipCheck,
+          {label:'교환·반품', text:'수령 후 7일 이내 교환·반품 접수(단순 변심 시 왕복 배송비 구매자 부담). 개봉·사용 뒤에는 교환이 어려울 수 있다는 점을 미리 적어 주세요.'}
+        ]
+      };
+    }
+
+    if(cat === 'bath'){
+      return {
+        hook: {
+          heading: core + ', 매일 쓰는 물건이라 관리까지 봐야 합니다',
+          sub: sub,
+          body: '욕실·세탁용품은 물과 습기에 매일 닿습니다. ' +
+                coreEul + ' 고를 때는 놓을 자리의 치수, 재질, 그리고 쓴 뒤 어떻게 헹구고 말리는지가 만족도를 가릅니다.'
+        },
+        points: [
+          {
+            title: coreEun + ' 쓰는 자리부터',
+            body: title + ' — 욕실·세탁 공간에서 쓰는 제품입니다. ' + featLine +
+                  '어느 공간의 어떤 상황에서 쓰는지 첫 문장에 적으면 찾는 사람이 바로 알아봅니다.',
+            tip: "예: '샤워 후 배수구 머리카락 때문에'처럼 장면을 한 줄로 적어 보세요."
+          },
+          {
+            title: '치수와 재질은 숫자로',
+            body: '지름·높이·크기(mm)와 재질·색상을 표로 정리했습니다. 배수구·욕조처럼 끼우는 제품은 설치 치수를, 욕실화처럼 신는 제품은 발 길이 기준을 함께 적어야 반품이 줄어듭니다.',
+            tip: '채울 자리: [지름 mm] [높이 mm] [재질] [설치 방식] — 욕실화처럼 신는 제품은 발 길이도.'
+          },
+          {
+            title: '물기·곰팡이 관리까지',
+            body: '쓴 뒤 물기를 털어 말리는 방법과 씻는 주기를 미리 적어 두면 문의와 반품이 줄어듭니다. 재질(고무·EVA·실리콘·섬유)에 따라 씻는 방법이 다르니 공급처 표기를 그대로 옮겨 주세요.',
+            tip: "예: '사용 후 물로 헹구고 그늘에서 건조'처럼 재질에 맞게 한 줄로."
+          }
+        ],
+        for_who: [
+          coreEul + ' 처음 알아보는 분',
+          feat1 ? featI + ' 필요한 분' : '욕실·세탁 공간을 정리하려는 분',
+          '관리와 수명까지 따지는 분'
+        ],
+        checks: [
+          {label:'치수·설치', text:'놓을 곳의 치수(배수구 지름·선반 폭 등)나 발 길이 기준을 [ ]에 적고, 제품 크기를 함께 안내하세요.'},
+          shipCheck,
+          {label:'교환·반품', text:'수령 후 7일 이내 교환·반품 접수(단순 변심 시 왕복 배송비 구매자 부담). 사용 뒤에는 교환이 어려울 수 있으니 개봉·사용 전 확인 안내를 넣어 주세요.'}
+        ]
+      };
+    }
+
+    if(cat === 'kitchen'){
+      return {
+        hook: {
+          heading: core + ', 들어갈 자리를 재보면 답이 나옵니다',
+          sub: sub,
+          body: '주방·수납용품은 자리 치수에 맞지 않으면 쓸 수 없습니다. ' +
+                coreEul + ' 고를 때는 바깥 치수와 안쪽 치수, 겹쳐 쌓았을 때의 높이를 먼저 확인하세요.'
+        },
+        points: [
+          {
+            title: coreEun + ' 어디에 두는지부터',
+            body: title + ' — 주방·수납 공간에 맞춰 고른 구성입니다. ' + featLine +
+                  '어느 자리에 넣는지 첫 문장에 적으면 찾는 사람이 바로 알아봅니다.',
+            tip: "예: '싱크대 아래 서랍에'처럼 놓을 자리를 한 줄로 적어 보세요."
+          },
+          {
+            title: '치수는 안과 밖을 함께',
+            body: '바깥 치수와 안쪽 치수, 겹쳐 쌓았을 때 높이를 표로 정리했습니다. 문이나 서랍이 닫히는지까지 확인할 수 있게 숫자를 적어 주세요.',
+            tip: '채울 자리: [가로] [세로] [높이] [안쪽 치수] [재질] [최대 하중] — 공급처 표기 그대로.'
+          },
+          {
+            title: '씻고 보관하는 방법',
+            body: '식기·조리 도구는 씻은 뒤 물기를 말리는 방법과 전자레인지·식세기 사용 가능 여부가 중요합니다. 가능과 불가를 나눠서 적으면 문의가 줄어듭니다.',
+            tip: "예: '[식세기 사용 가능] / [전자레인지 사용 금지]'처럼 나눠서 적어 주세요."
+          }
+        ],
+        for_who: [
+          coreEul + ' 새로 들이는 분',
+          feat1 ? featI + ' 필요한 분' : '주방·수납 공간을 정리하려는 분',
+          '치수와 재질을 꼼꼼히 보는 분'
+        ],
+        checks: [
+          {label:'치수·설치', text:'놓을 자리의 가로·세로·높이를 재서 [ ]에 적고, 문이나 서랍이 닫히는지까지 확인할 수 있게 안내하세요.'},
+          shipCheck,
+          {label:'교환·반품', text:'수령 후 7일 이내 교환·반품 접수(단순 변심 시 왕복 배송비 구매자 부담). 조립·설치 뒤에는 교환이 제한될 수 있다는 점을 미리 적어 주세요.'}
+        ]
+      };
+    }
+
+    var solution = featJoin ? featJoin + '에 맞춰 고르면 실패가 적습니다.' : '쓰는 순간을 먼저 떠올리면 고르기가 쉬워집니다.';
+    return {
+      hook: {
+        heading: core + ', 고르는 기준부터 다릅니다',
+        sub: sub,
+        body: '같은 이름의 ' + coreI + ' 많을수록 확인할 것은 세 가지입니다. 쓰임새, 구성(수량·크기), 받은 뒤 관리. ' + solution
+      },
+      points: [
+        {
+          title: coreEun + ' 쓰임새부터',
+          body: title + ' — 매일 쓰는 생활용품입니다. ' + featLine +
+                '어떤 순간에 쓰는지 첫 문장에 적으면 읽는 사람이 자기 이야기로 받아들입니다.',
+          tip: "예: '아침에 5분 정리할 때'처럼 장면을 한 줄로 적어 보세요."
+        },
+        {
+          title: '구성과 스펙은 숫자로',
+          body: '수량·크기·재질·색상을 표로 정리했습니다. 같은 이름의 상품과 비교할 수 있게 실제 값을 적어 주세요.',
+          tip: '채울 자리: [수량] [크기] [재질] [색상] — 공급처 표기 그대로.'
+        },
+        {
+          title: '받은 뒤 관리까지 안내',
+          body: '보관·사용 시 주의사항과 교환 기준을 미리 적어 두면 문의와 반품이 줄어듭니다. 재질에 따라 관리 방법이 다르니 공급처 안내를 그대로 옮겨 주세요.',
+          tip: '예: 공급처가 안내한 보관·사용 방법을 한 줄로 짧게.'
+        }
+      ],
+      for_who: [
+        coreEul + ' 처음 알아보는 분',
+        feat1 ? featI + ' 필요한 분' : coreEul + ' 자주 쓰는 분',
+        '가격과 실용성을 함께 보는 분'
+      ],
+      checks: [
+        {label:'사이즈·구성', text:'실제 크기와 수량을 [ ]에 적고, 손에 쥐었을 때 기준(예: 손바닥 크기)을 함께 안내하세요.'},
+        shipCheck,
+        {label:'교환·반품', text:'수령 후 7일 이내 교환·반품 접수(단순 변심 시 왕복 배송비 구매자 부담). 제품 하자 시 판매자 부담.'}
+      ]
+    };
+  }
+
+  function buildListing(name, brand, keywords, market, price, features, forcedCat){
+    var title = titleOf(name, brand);
+    var rawKws = splitList(keywords).filter(function(k){ return k !== name; }).slice(0, 5);
+    var core = coreOf(title, rawKws);
+    var kws = rawKws;
+    var feats = splitList(features, 5);
+    var feat1 = feats.length ? feats[0] : '';
+    var featJoin = feats.slice(0, 3).join(' · ');
+    var priceTxt = price ? groupNum(price) + '원' : '';
+    var qtyMatch = String(name).match(/\[?\s*(\d+\s*(?:개|매|장|세트|팩|입))\s*\]?/);
+    var qty = qtyMatch ? qtyMatch[1].replace(/\s/g,'') : '';
+
+    var detected = detectCategory(name, keywords, features);
+    var cat = (forcedCat && forcedCat !== 'auto') ? forcedCat : detected[0];
+    var catLabel = CATEGORY_LABELS[cat] || CATEGORY_LABELS.general;
+    var content = catContent(cat, core, title, feat1, featJoin);
+
+    /* ---- 추천 SEO 상품명 3안 ---- */
+    var smartstore = limitJoin([brand, title, feat1, kws.length ? kws[0] : ''], 50);
+    var coupang = limitJoin([brand, title, kws.length ? kws[0] : '', kws.length > 1 ? kws[1] : '', qty, feat1, core], 100);
+    var util;
+    if(feats.length){
+      util = /(용|형|타입)$/.test(feat1) ? feat1 + ' ' + core : feat1 + '에 좋은 ' + core;
+    } else {
+      util = '매일 쓰기 좋은 ' + core;
+    }
+    var benefitName = limitJoin([brand, util], 50);
+
+    var names = [
+      {label:'스마트스토어 50자 이내', text:smartstore, limit:50, why:'검색어를 앞쪽에 두고 브랜드·특징을 뒤에 붙인 기본형입니다.'},
+      {label:'쿠팡 검색 최적화형', text:coupang, limit:100, why:'쿠팡은 100자까지 노출되므로 검색 키워드를 겹쳐 넣은 형태입니다.'},
+      {label:'실용·혜택 강조형', text:benefitName, limit:50, why:'쓰는 상황을 앞세워 목록에서 눈에 띄게 만든 형태입니다.'}
+    ];
+
+    var tags = buildTags(core, title, kws);
+
+    /* ---- 썸네일 문구 카피 3종 ---- */
+    var thumbnails = [
+      {label:'A · 문제 제기형', main:'아직도 ' + core + ' 아무거나 쓰세요?', sub:'고르는 기준 3가지'},
+      {label:'B · 혜택 강조형', main: feat1 ? feat1 + '까지 챙겼습니다' : core + ', 이걸로 정리', sub:'실사용 기준'},
+      {label:'C · 가격·실용형', main: priceTxt ? priceTxt + '부터' : '부담 없는 ' + core, sub: core + ' 입문'}
+    ];
+
+    var tips = [
+      "상세 문구는 상품 성격을 '" + catLabel + "' 기준으로 맞췄습니다. 다른 종류로 보이면 위 카테고리를 직접 고르거나 상품명에 용도(예: '차량용', '주방용')를 한 단어 더해 다시 만들어 보세요.",
+      '상품명·태그는 입력한 상품명과 키워드를 조합한 초안입니다. 검색량이 많은 표현이 있으면 그 단어로 바꿔 보세요.',
+      '목표 판매가는 20%+ 역산 탭에서 계산한 값을 그대로 넣으면 마진 계산과 판매가가 어긋나지 않습니다.',
+      '[ ] 자리는 실제 스펙으로 채워야 합니다. 비워 둔 채 올리면 문의와 반품이 늘어납니다.'
+    ];
+
+    return {
+      input: {
+        name:name, brand:brand, title:title, core:core, keywords:kws,
+        market:market, price:price, features:features,
+        category:cat, category_label:catLabel, category_auto: !forcedCat || forcedCat === 'auto'
+      },
+      names: names,
+      tags: tags,
+      tag_string: tags.join(','),
+      thumbnails: thumbnails,
+      hook: content.hook,
+      points: content.points,
+      for_who: content.for_who,
+      checks: content.checks,
+      tips: tips,
+      notice: 'KC 인증, 리뷰 수, 판매량, 수상 이력처럼 확인되지 않은 사실은 넣지 않은 초안입니다. 실제 스펙과 인증은 공급처 서류로 확인한 값만 적어 주세요.',
+      generated_at: nowLabel()
+    };
+  }
+
+  /* ---- 판매 초안 화면 ---- */
+  var listing = {
+    name: store.get('lst.name', '') || '',
+    brand: store.get('lst.brand', '') || '',
+    price: store.get('lst.price', '') === '' ? '' : store.get('lst.price', ''),
+    features: store.get('lst.features', '') || '',
+    market: store.get('lst.market', 'smartstore') || 'smartstore',
+    cat: store.get('lst.cat', 'auto') || 'auto',
+    kw: store.get('lst.kw', '') || '',
+    context: store.get('lst.context', '') || '',
+    result: null
+  };
+
+  var cpSeq = 0;
+  function copyArea(value, label){
+    cpSeq++;
+    var id = 'cp' + cpSeq;
+    return '<div class="copyhead"><span class="lbl">' + esc(label) + '</span>' +
+      '<button class="btn small ghost" type="button" data-copy="' + id + '">복사</button></div>' +
+      '<textarea class="copybox" id="' + id + '" readonly rows="2" style="width:100%;margin-top:7px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);font-size:12.5px;line-height:1.55;min-height:58px">' + esc(value) + '</textarea>';
+  }
+
+  function copyText(text, btn){
+    function done(){
+      var old = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      btn.classList.add('copied');
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove('copied'); }, 1600);
+    }
+    function fallback(){
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        done();
+      }catch(e){ btn.textContent = '길게 눌러 복사'; }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+  }
+
+  function bindCopy(root){
+    Array.prototype.forEach.call(root.querySelectorAll('button[data-copy]'), function(b){
+      b.addEventListener('click', function(){
+        var ta = document.getElementById(b.getAttribute('data-copy'));
+        if(!ta) return;
+        ta.focus(); ta.select();
+        copyText(ta.value, b);
+      });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('textarea.copybox'), function(ta){
+      ta.addEventListener('click', function(){
+        try{ ta.select(); ta.setSelectionRange(0, ta.value.length); }catch(e){}
+      });
+    });
+  }
+
+  function detailText(r){
+    var h = r.hook || {};
+    var d = '';
+    d += '[① 후킹 헤더]\n' + (h.heading || '') + '\n' + (h.sub || '') + '\n' + (h.body || '') + '\n\n';
+    d += '[② 핵심 셀링 포인트 3가지]\n';
+    (r.points || []).forEach(function(p, i){
+      d += (i + 1) + '. ' + (p.title || '') + '\n' + (p.body || '') + (p.tip ? '\n(작성 팁: ' + p.tip + ')' : '') + '\n';
+      if(i < (r.points.length - 1)) d += '\n';
+    });
+    d += '\n[③ 이런 분께 추천]\n' + (r.for_who || []).map(function(x){ return '- ' + x; }).join('\n') + '\n\n';
+    d += '[④ 구매 전 체크사항]\n' + (r.checks || []).map(function(c){ return '- ' + c.label + ': ' + c.text; }).join('\n');
+    return d;
+  }
+
+  function drawListing(r){
+    var box = $('#lst-result');
+    var inp = r.input || {};
+    var html = '';
+
+    html += '<div class="card">' +
+      '<h2>✨ ' + esc(inp.title || inp.name || '') + ' <span class="hint">' +
+        esc(inp.market === 'coupang' ? '쿠팡 10.8%' : '스마트스토어 5.8%') +
+        (inp.price ? ' · ' + won(inp.price) + '원' : '') + '</span></h2>' +
+      (inp.category_label ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">' +
+        '<span class="badge ok">상품 성격 · ' + esc(inp.category_label) + '</span>' +
+        '<span class="badge gray">' + (inp.category_auto ? '자동 판단' : '직접 선택') + '</span></div>' : '') +
+      '<div class="notice">' + esc(r.notice || '') + '</div>' +
+      '<div class="tiny" style="margin-top:6px">' + esc(r.generated_at || '') + ' 기준 초안 · 아래 문구는 그대로 올리기 전에 [ ] 자리를 실제 값으로 바꿔 주세요.</div>' +
+      '</div>';
+
+    /* 1) 상품명 3안 */
+    html += '<div class="card"><h2>추천 SEO 상품명 3안 <span class="hint">글자 수 제한</span></h2>';
+    (r.names || []).forEach(function(n){
+      var len = (n.text || '').length;
+      var over = n.limit && len > n.limit;
+      html += '<div class="lblock">' +
+        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
+          '<span class="cap" style="margin:0">' + esc(n.label) + '</span>' +
+          '<span class="badge ' + (over ? 'warn' : 'ok') + '" style="margin-left:auto">' + len + '/' + n.limit + '자</span>' +
+        '</div>' +
+        '<div class="lname">' + esc(n.text) + '</div>' +
+        '<div class="tiny" style="margin-top:4px">' + esc(n.why || '') + '</div>' +
+        copyArea(n.text, '복사용') +
+        '</div>';
+    });
+    html += '</div>';
+
+    /* 2) 태그 */
+    html += '<div class="card"><h2>검색 태그 10개 <span class="hint">' + (r.tags || []).length + '개</span></h2>' +
+      '<div class="chips">' + (r.tags || []).map(function(t){ return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</div>' +
+      copyArea(r.tag_string || '', '쉼표로 이어 붙인 문자열') +
+      '<div class="tiny" style="margin-top:6px">스마트스토어는 태그 10개까지, 쿠팡은 검색어 등록란에 한 줄씩 넣으면 됩니다.</div>' +
+      '</div>';
+
+    /* 3) 썸네일 카피 */
+    var thumbText = (r.thumbnails || []).map(function(t){
+      return t.label + '\n- 메인: ' + t.main + '\n- 서브: ' + t.sub;
+    }).join('\n\n');
+    html += '<div class="card"><h2>썸네일 문구 카피 3종</h2>' +
+      (r.thumbnails || []).map(function(t){
+        return '<div class="lblock">' +
+          '<div class="cap">' + esc(t.label) + '</div>' +
+          '<div class="main">' + esc(t.main) + '</div>' +
+          '<div class="sub">' + esc(t.sub) + '</div>' +
+          '</div>';
+      }).join('') +
+      copyArea(thumbText, '3종 한꺼번에') +
+      '</div>';
+
+    /* 4) 상세페이지 */
+    var pts = (r.points || []).map(function(p, i){
+      return '<div class="sect"><h3>' + (i + 1) + '. ' + esc(p.title) + '</h3>' +
+        '<p>' + esc(p.body) + '</p>' +
+        (p.tip ? '<div class="tip">작성 팁 · ' + esc(p.tip) + '</div>' : '') + '</div>';
+    }).join('');
+    html += '<div class="card"><h2>상세페이지 구성안 <span class="hint">섹션 4개</span></h2>' +
+      '<div class="sect"><h3>① 후킹 헤더 (고민 → 해결)</h3>' +
+        '<p><b>' + esc((r.hook || {}).heading || '') + '</b></p>' +
+        '<p>' + esc((r.hook || {}).sub || '') + '</p>' +
+        '<p>' + esc((r.hook || {}).body || '') + '</p></div>' +
+      '<div class="sect"><h3>② 핵심 셀링 포인트 3가지</h3>' + pts + '</div>' +
+      '<div class="sect"><h3>③ 이런 분께 추천</h3><ul>' + (r.for_who || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="sect"><h3>④ 구매 전 체크사항 (사이즈·배송·교환)</h3><ul>' +
+        (r.checks || []).map(function(c){ return '<li><b>' + esc(c.label) + '</b> — ' + esc(c.text) + '</li>'; }).join('') +
+      '</ul></div>' +
+      copyArea(detailText(r), '상세페이지 전체 복사용') +
+      '</div>';
+
+    /* 5) 팁 */
+    html += '<div class="card"><h2>쓸 때 체크할 것</h2><ul style="margin:0;padding-left:17px;font-size:12.5px;line-height:1.65">' +
+      (r.tips || []).map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') +
+      '</ul></div>';
+
+    box.innerHTML = html;
+    bindCopy(box);
+  }
+
+  function renderListingInputs(){
+    $('#lst-name').value = listing.name || '';
+    $('#lst-brand').value = listing.brand || '';
+    $('#lst-kw').value = listing.kw || '';
+    $('#lst-cat').value = listing.cat || 'auto';
+    $('#lst-price').value = (listing.price === '' || listing.price == null) ? '' : listing.price;
+    $('#lst-features').value = listing.features || '';
+    Array.prototype.forEach.call(document.querySelectorAll('#seg-lst-market button'), function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-market') === listing.market ? 'true' : 'false');
+    });
+    $('#lst-context').textContent = listing.context || '';
+    if(listing.result) drawListing(listing.result);
+  }
+
+  function generateListing(){
+    var name = ($('#lst-name').value || '').trim();
+    if(!name){
+      $('#lst-status').textContent = '상품명을 먼저 입력해 주세요.';
+      try{ $('#lst-name').focus(); }catch(e){}
+      return;
+    }
+    listing.name = name;
+    listing.brand = ($('#lst-brand').value || '').trim();
+    listing.kw = ($('#lst-kw').value || '').trim();
+    listing.features = ($('#lst-features').value || '').trim();
+    listing.cat = $('#lst-cat').value || 'auto';
+    listing.price = $('#lst-price').value === '' ? '' : num($('#lst-price').value);
+    store.set('lst.name', listing.name);
+    store.set('lst.brand', listing.brand);
+    store.set('lst.kw', listing.kw);
+    store.set('lst.features', listing.features);
+    store.set('lst.cat', listing.cat);
+    store.set('lst.price', listing.price);
+
+    var btn = $('#lst-go');
+    btn.disabled = true;
+    btn.textContent = '만드는 중…';
+    try{
+      var r = buildListing(
+        listing.name,
+        listing.brand,
+        listing.kw || listing.name,
+        listing.market,
+        listing.price || 0,
+        listing.features,
+        listing.cat
+      );
+      listing.result = r;
+      drawListing(r);
+      $('#lst-status').textContent = '완료 · ' + r.generated_at + ' · 각 항목의 복사 버튼을 누르면 클립보드에 담깁니다.';
+      try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){}
+    }catch(e){
+      $('#lst-status').textContent = '초안 생성 실패: ' + (e.message || '다시 시도해 주세요.');
+      $('#lst-result').innerHTML = '<div class="card"><div class="notice bad">초안을 만들지 못했습니다. 상품명을 조금 다르게 입력해 다시 시도해 주세요.</div></div>';
+    }
+    btn.disabled = false;
+    btn.textContent = '⚡ 원클릭 초안 생성';
+  }
+
+  function gotoListing(data, auto){
+    data = data || {};
+    listing.name = data.name || '';
+    listing.brand = data.brand || '';
+    listing.kw = data.keywords || '';
+    listing.price = data.price ? data.price : '';
+    listing.features = data.features || '';
+    listing.context = data.source ? ('넘어온 곳: ' + data.source) : '';
+    listing.result = null;
+    store.set('lst.name', listing.name);
+    store.set('lst.brand', listing.brand);
+    store.set('lst.kw', listing.kw);
+    store.set('lst.price', listing.price);
+    store.set('lst.features', listing.features);
+    store.set('lst.context', listing.context);
+    $('#lst-result').innerHTML = '<div class="card"><div class="empty"><span class="ico">✨</span>' +
+      (listing.name ? '잠시만 기다리면 자동으로 초안이 만들어집니다.' : '상품명을 입력하고 원클릭 초안 생성을 누르세요.') + '</div></div>';
+    setTab('listing');
+    renderListingInputs();
+    if(auto && listing.name) generateListing();
+  }
+
+  $('#lst-name').addEventListener('input', function(){ listing.name = this.value; store.set('lst.name', this.value); });
+  $('#lst-brand').addEventListener('input', function(){ listing.brand = this.value; store.set('lst.brand', this.value); });
+  $('#lst-kw').addEventListener('input', function(){ listing.kw = this.value; store.set('lst.kw', this.value); });
+  $('#lst-features').addEventListener('input', function(){ listing.features = this.value; store.set('lst.features', this.value); });
+  $('#lst-cat').addEventListener('change', function(){ listing.cat = this.value; store.set('lst.cat', this.value); });
+  $('#lst-price').addEventListener('input', function(){
+    listing.price = this.value === '' ? '' : num(this.value);
+    store.set('lst.price', listing.price);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#seg-lst-market button'), function(b){
+    b.addEventListener('click', function(){
+      listing.market = b.getAttribute('data-market');
+      store.set('lst.market', listing.market);
+      renderListingInputs();
+    });
+  });
+  $('#lst-go').addEventListener('click', generateListing);
+  $('#lst-clear').addEventListener('click', function(){
+    listing.name = ''; listing.brand = ''; listing.price = ''; listing.features = '';
+    listing.kw = ''; listing.context = ''; listing.result = null; listing.cat = 'auto';
+    ['lst.name','lst.brand','lst.price','lst.features','lst.kw','lst.context','lst.cat'].forEach(function(k){ store.set(k, ''); });
+    store.set('lst.cat', 'auto');
+    $('#lst-status').textContent = '비웠습니다. 상품명을 넣고 다시 만들어 보세요.';
+    renderListingInputs();
+    $('#lst-result').innerHTML = '<div class="card"><div class="empty"><span class="ico">✨</span>상품명을 넣고 <b>원클릭 초안 생성</b>을 누르면<br>상품명 3안 · 태그 10개 · 썸네일 카피 · 상세 구성이 여기에 나옵니다</div></div>';
+  });
+
+  /* ===================== boot ===================== */
+  var urlEl = $('#this-url');
+  if(urlEl) urlEl.textContent = location.hostname ? location.hostname + location.pathname : 'sourcing-analyzer.html';
+
+  renderCalc();
+  renderSaved();
+  renderListingInputs();
+  loadRec();
+
+  /* 다른 탭에 다녀와도 장부 유지 */
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible'){
+      candidates = store.get('candidates', candidates);
+      if(!Array.isArray(candidates)) candidates = [];
+      if(!$('#panel-saved').classList.contains('hidden')){ renderSaved(); renderRec(); }
+    }
+  });
+})();
+</script>
+</body>
+</html>
