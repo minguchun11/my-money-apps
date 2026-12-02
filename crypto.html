@@ -401,13 +401,13 @@
       <p class="sec-sub">레버리지를 포함해 예상 수익, 최대 손실, 손익비, 청산 위험을 미리 계산합니다.</p>
 
       <div class="panel">
-        <label class="field" style="margin-bottom:8px">
-          <span>투자금 단위</span>
-          <div class="seg" id="unitSeg">
+        <div class="field" style="margin-bottom:8px">
+          <span id="unitLbl">투자금 단위</span>
+          <div class="seg" id="unitSeg" role="group" aria-labelledby="unitLbl">
             <button type="button" data-unit="usdt" class="on">USDT</button>
             <button type="button" data-unit="krw">원 (KRW)</button>
           </div>
-        </label>
+        </div>
 
         <label class="field">
           <span>투자금 (증거금) <b id="capUnitLabel">(USDT)</b></span>
