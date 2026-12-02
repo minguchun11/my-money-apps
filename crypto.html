@@ -268,7 +268,7 @@
     <div class="logo">₿</div>
     <div>
       <h1>코인 조건 스캐너</h1>
-      <p>RSI · 이동평균 · 볼린저밴드로 과매도/과열만 골라보기</p>
+      <p>비트겟 USDT · RSI · 이동평균 · 볼린저밴드로 과매도/과열만 골라보기</p>
     </div>
     <a class="homebtn" href="./index.html" aria-label="전체 앱 홈">⌂</a>
   </div>
@@ -290,7 +290,7 @@
 
       <div class="statusbar">
         <span class="dot" id="srcBadge">불러오는 중</span>
-        <span id="updatedAt">업비트에서 시세를 가져오는 중…</span>
+        <span id="updatedAt">비트겟 USDT 시세를 가져오는 중…</span>
         <button class="btn ghost" id="btnRefresh" type="button">새로고침</button>
       </div>
 
@@ -333,8 +333,9 @@
       </p>
 
       <footer>
-        데이터: 업비트 공개 API · 지표는 브라우저에서 직접 계산 · 투자 자문이 아닙니다.<br>
-        계산에 수수료·슬리피지·펀딩비는 포함되지 않습니다.<br>
+        데이터: 비트겟(Bitget) 공개 API v2 · USDT 현물 시세 · 지표는 브라우저에서 직접 계산 · 투자 자문이 아닙니다.<br>
+        일봉은 비트겟 기준(UTC+8 자정 = 한국시간 01:00)이라 업비트 일봉과 하루 경계가 다릅니다.<br>
+        USDT 가격·환율 때문에 업비트 원화 가격과는 차이가 납니다. 계산에 수수료·슬리피지·펀딩비는 포함되지 않습니다.<br>
         브라우저 메뉴 → ‘홈 화면에 추가’를 누르면 앱처럼 바로 열 수 있습니다.
       </footer>
     </section>
@@ -344,35 +345,35 @@
       <h2 class="sec-title">수동 지표 분석</h2>
       <p class="sec-sub">
         실시간 조회가 막힌 환경(로컬 파일·CORS 차단·오프라인)에서도 직접 값을 넣어 같은 기준으로 판정합니다.
-        거래소 앱에 보이는 값(현재가·RSI·이동평균·볼린저 하단)을 그대로 옮겨 적으면 됩니다.
+        비트겟 앱에 보이는 값(USDT 현재가·RSI·이동평균·볼린저 하단)을 그대로 옮겨 적으면 됩니다.
       </p>
 
       <div class="panel">
         <label class="field">
-          <span>현재가 (원) <b>필수</b></span>
-          <div class="input-row"><input id="mPrice" type="number" inputmode="decimal" placeholder="예: 80287000" step="any"><span class="unit">원</span></div>
+          <span>현재가 (USDT) <b>필수</b></span>
+          <div class="input-row"><input id="mPrice" type="number" inputmode="decimal" placeholder="예: 59824.87" step="any"><span class="unit">USDT</span></div>
         </label>
         <label class="field">
           <span>RSI(14)</span>
-          <div class="input-row"><input id="mRsi" type="number" inputmode="decimal" placeholder="예: 24.1" step="any"><span class="unit">0–100</span></div>
+          <div class="input-row"><input id="mRsi" type="number" inputmode="decimal" placeholder="예: 35.6" step="any"><span class="unit">0–100</span></div>
         </label>
         <div class="grid2">
           <label class="field">
-            <span>20일선 (원)</span>
-            <div class="input-row"><input id="mMa20" type="number" inputmode="decimal" placeholder="예: 84000000" step="any"></div>
+            <span>20 이평선 (USDT)</span>
+            <div class="input-row"><input id="mMa20" type="number" inputmode="decimal" placeholder="예: 61773.36" step="any"></div>
           </label>
           <label class="field">
-            <span>60일선 (원)</span>
+            <span>60 이평선 (USDT)</span>
             <div class="input-row"><input id="mMa60" type="number" inputmode="decimal" placeholder="선택" step="any"></div>
           </label>
         </div>
         <div class="grid2">
           <label class="field">
-            <span>볼린저 하단 (원)</span>
+            <span>볼린저 하단 (USDT)</span>
             <div class="input-row"><input id="mLower" type="number" inputmode="decimal" placeholder="선택" step="any"></div>
           </label>
           <label class="field">
-            <span>볼린저 상단 (원)</span>
+            <span>볼린저 상단 (USDT)</span>
             <div class="input-row"><input id="mUpper" type="number" inputmode="decimal" placeholder="선택" step="any"></div>
           </label>
         </div>
@@ -400,21 +401,37 @@
       <p class="sec-sub">레버리지를 포함해 예상 수익, 최대 손실, 손익비, 청산 위험을 미리 계산합니다.</p>
 
       <div class="panel">
-        <label class="field">
-          <span>투자금 (증거금)</span>
-          <div class="input-row"><input id="inCapital" type="number" inputmode="numeric" value="1000000" step="10000" min="0"><span class="unit">원</span></div>
+        <label class="field" style="margin-bottom:8px">
+          <span>투자금 단위</span>
+          <div class="seg" id="unitSeg">
+            <button type="button" data-unit="usdt" class="on">USDT</button>
+            <button type="button" data-unit="krw">원 (KRW)</button>
+          </div>
         </label>
-        <div class="quick" id="capitalQuick">
-          <button type="button" data-cap="300000">30만</button>
-          <button type="button" data-cap="500000">50만</button>
-          <button type="button" data-cap="1000000">100만</button>
-          <button type="button" data-cap="3000000">300만</button>
-          <button type="button" data-cap="5000000">500만</button>
-        </div>
 
         <label class="field">
-          <span>진입가 <b>(스캔 탭 카드의 ‘계산기에 넣기’로 채울 수 있음)</b></span>
-          <div class="input-row"><input id="inEntry" type="number" inputmode="decimal" placeholder="예: 80287000" step="any" min="0"><span class="unit">원</span></div>
+          <span>투자금 (증거금) <b id="capUnitLabel">(USDT)</b></span>
+          <div class="input-row"><input id="inCapital" type="number" inputmode="decimal" value="1000" step="any" min="0"><span class="unit" id="capUnit">USDT</span></div>
+        </label>
+        <div class="quick" id="capitalQuick">
+          <button type="button" data-cap="100">100</button>
+          <button type="button" data-cap="500">500</button>
+          <button type="button" data-cap="1000">1,000</button>
+          <button type="button" data-cap="3000">3,000</button>
+          <button type="button" data-cap="5000">5,000</button>
+        </div>
+        <div class="quick" id="capitalQuickKrw" hidden>
+          <button type="button" data-cap="100000">10만원</button>
+          <button type="button" data-cap="300000">30만원</button>
+          <button type="button" data-cap="500000">50만원</button>
+          <button type="button" data-cap="1000000">100만원</button>
+          <button type="button" data-cap="3000000">300만원</button>
+        </div>
+        <div class="hint" id="capNote" style="margin:-6px 0 12px"></div>
+
+        <label class="field">
+          <span>진입가 (USDT) <b>(스캔 탭 카드의 ‘계산기에 넣기’로 채울 수 있음)</b></span>
+          <div class="input-row"><input id="inEntry" type="number" inputmode="decimal" placeholder="예: 59824.87" step="any" min="0"><span class="unit">USDT</span></div>
         </label>
 
         <div class="grid2">
@@ -432,6 +449,11 @@
           <span>레버리지 <b id="levLabel">1x</b></span>
           <input id="inLev" type="range" min="1" max="10" step="1" value="1">
           <div class="scale-row"><span>1x</span><span>3x</span><span>5x</span><span>7x</span><span>10x</span></div>
+        </label>
+
+        <label class="field" style="margin-bottom:0">
+          <span>환율 — 1 USDT <b id="fxSrc">업비트 KRW-USDT 실시간</b></span>
+          <div class="input-row"><input id="fxRate" type="number" inputmode="decimal" placeholder="자동" step="0.1" min="0"><span class="unit">원</span></div>
         </label>
       </div>
 
@@ -474,22 +496,25 @@
 <script id="core-script">
 'use strict';
 
-var SAMPLE = {"as_of":"2026-12-02 09:00 KST","coins":{"BTC":{"name":"비트코인","price":80287000.0,"change":-0.024,"high":80626000.0,"low":80225000.0,"closes":[109165000.0,109830000.0,111004000.0,107744000.0,108746000.0,108031000.0,108304000.0,107005000.0,106400000.0,110926000.0,109126000.0,108998000.0,109407000.0,107714000.0,106367000.0,106402000.0,104712000.0,105188000.0,105083000.0,104523000.0,105685000.0,102989000.0,104852000.0,105396000.0,110641000.0,110917000.0,111156000.0,117123000.0,115650000.0,115908000.0,115122000.0,113657000.0,114855000.0,114450000.0,113497000.0,113587000.0,113740000.0,115657000.0,115050000.0,115183000.0,116868000.0,115998000.0,115969000.0,113548000.0,112360000.0,113001000.0,113082000.0,113364000.0,110863000.0,112593000.0,110338000.0,110883000.0,110276000.0,110137000.0,110525000.0,110199000.0,110377000.0,111977000.0,108903000.0,108879000.0,108517000.0,107210000.0,106911000.0,107809000.0,108982000.0,105354000.0,104166000.0,104475000.0,104850000.0,103650000.0,104312000.0,108327000.0,103257000.0,103381000.0,103700000.0,102460000.0,102254000.0,100215000.0,100338000.0,96590000.0,93226000.0,88858000.0,89949000.0,88529000.0,88341000.0,85820000.0,84250000.0,81134000.0,82600000.0,83560000.0,83726000.0,81441000.0,82005000.0,82226000.0,81240000.0,80795000.0,81460000.0,80235000.0,80306000.0,80287000.0]},"ETH":{"name":"이더리움","price":2231000.0,"change":-0.313,"high":2244000.0,"low":2230000.0,"closes":[3394000.0,3484000.0,3471000.0,3380000.0,3416000.0,3361000.0,3399000.0,3345000.0,3293000.0,3423000.0,3364000.0,3387000.0,3423000.0,3390000.0,3368000.0,3353000.0,3332000.0,3431000.0,3436000.0,3372000.0,3397000.0,3266000.0,3324000.0,3372000.0,3571000.0,3596000.0,3619000.0,3756000.0,3695000.0,3686000.0,3669000.0,3642000.0,3670000.0,3640000.0,3652000.0,3637000.0,3652000.0,3689000.0,3633000.0,3651000.0,3684000.0,3665000.0,3655000.0,3510000.0,3403000.0,3405000.0,3416000.0,3434000.0,3315000.0,3381000.0,3272000.0,3297000.0,3277000.0,3249000.0,3248000.0,3238000.0,3259000.0,3291000.0,3196000.0,3202000.0,3167000.0,3119000.0,3100000.0,3133000.0,3162000.0,3044000.0,3021000.0,3038000.0,3045000.0,3038000.0,3065000.0,3263000.0,3038000.0,3053000.0,3061000.0,2916000.0,2898000.0,2789000.0,2788000.0,2732000.0,2631000.0,2449000.0,2526000.0,2482000.0,2480000.0,2416000.0,2390000.0,2237000.0,2314000.0,2352000.0,2336000.0,2287000.0,2298000.0,2293000.0,2257000.0,2242000.0,2248000.0,2242000.0,2238000.0,2231000.0]},"SOL":{"name":"솔라나","price":97100.0,"change":-0.512,"high":97750.0,"low":97050.0,"closes":[134300.0,141800.0,150800.0,144400.0,146900.0,141300.0,142000.0,138300.0,138200.0,141900.0,139700.0,140800.0,144900.0,141300.0,140000.0,138000.0,134900.0,139600.0,138500.0,135200.0,138400.0,131800.0,135700.0,140000.0,154000.0,151500.0,152100.0,160900.0,159000.0,157800.0,159600.0,165000.0,165300.0,165300.0,161400.0,161700.0,160700.0,161500.0,161400.0,162700.0,164200.0,163300.0,163500.0,158600.0,150600.0,149500.0,150100.0,150500.0,143300.0,144600.0,140900.0,142200.0,141200.0,139800.0,140200.0,141200.0,141500.0,142300.0,138800.0,137900.0,137300.0,135600.0,134700.0,135100.0,137200.0,129300.0,129700.0,128500.0,126500.0,124100.0,125100.0,128600.0,121400.0,122900.0,122700.0,118400.0,117700.0,113200.0,112900.0,110600.0,106700.0,97350.0,100200.0,97700.0,102200.0,100200.0,99450.0,94850.0,96500.0,96450.0,98400.0,94900.0,95600.0,96400.0,97100.0,95950.0,96800.0,97800.0,97600.0,97100.0]},"XRP":{"name":"리플","price":1268.0,"change":-0.471,"high":1278.0,"low":1268.0,"closes":[1993.0,1976.0,2010.0,1917.0,1941.0,1888.0,1900.0,1868.0,1859.0,1979.0,1915.0,1927.0,1936.0,1901.0,1920.0,1896.0,1825.0,1847.0,1858.0,1825.0,1922.0,1749.0,1788.0,1787.0,1907.0,1926.0,1930.0,2078.0,2108.0,2061.0,2093.0,2120.0,2080.0,2054.0,2031.0,2024.0,2028.0,2038.0,2019.0,2020.0,2055.0,2040.0,2029.0,1939.0,1897.0,1909.0,1913.0,1909.0,1817.0,1849.0,1800.0,1802.0,1773.0,1750.0,1759.0,1752.0,1775.0,1816.0,1752.0,1737.0,1744.0,1734.0,1745.0,1773.0,1776.0,1674.0,1691.0,1685.0,1675.0,1685.0,1721.0,1757.0,1639.0,1608.0,1592.0,1526.0,1492.0,1436.0,1426.0,1407.0,1379.0,1266.0,1341.0,1304.0,1336.0,1317.0,1306.0,1254.0,1278.0,1266.0,1285.0,1259.0,1273.0,1280.0,1286.0,1278.0,1275.0,1269.0,1274.0,1268.0]},"DOGE":{"name":"도지코인","price":78.7,"change":-0.38,"high":79.3,"low":78.5,"closes":[120.0,122.0,124.0,119.0,119.0,115.0,115.0,113.0,113.0,120.0,117.0,123.0,124.0,124.0,122.0,118.0,114.0,115.0,115.0,113.0,114.0,110.0,112.0,113.0,120.0,120.0,119.0,134.0,135.0,128.0,131.0,134.0,131.0,131.0,127.0,127.0,128.0,129.0,127.0,127.0,130.0,130.0,128.0,122.0,116.0,117.0,117.0,117.0,112.0,115.0,111.0,110.0,110.0,107.0,108.0,107.0,109.0,110.0,106.0,106.0,105.0,103.0,103.0,106.0,106.0,102.0,103.0,102.0,102.0,101.0,102.0,104.0,96.7,98.7,97.9,94.5,95.0,92.5,91.5,89.9,88.1,79.4,82.4,80.3,81.8,80.0,79.2,74.9,75.9,75.5,77.1,75.3,76.0,76.7,78.3,77.2,78.0,80.0,79.0,78.7]}}};
+/* 저장 샘플 폴백 — 2026-12-02 비트겟(Bitget) USDT 현물 실제 시세·캔들에서 뽑은 값 */
+var SAMPLE = {"as_of":"2026-12-02 12:15 KST","source":"Bitget USDT 현물","coins":{"BTC":{"name":"비트코인","price":59824.87,"change":-0.97,"high":61493.17,"low":59555.0,"d":[79500.0,78010.0,80303.7,78325.01,77860.0,78821.91,78575.0,77912.4,77287.98,81340.0,79423.77,79804.0,79720.22,78825.0,78900.28,78601.73,77251.36,77732.0,77384.01,77130.0,78575.89,76512.03,75790.01,76784.99,80729.99,81642.22,80910.01,85927.95,86410.04,84003.23,84422.33,83812.27,84161.83,84479.79,83372.56,83083.78,84137.24,84163.29,85329.91,84867.58,85244.18,85265.09,85721.0,83459.15,81037.83,82881.0,83055.14,83907.92,82725.68,83434.51,81645.93,82413.03,81354.07,81350.4,81177.43,81938.87,82614.98,84545.78,81682.51,81688.0,79805.97,80634.21,80428.23,80561.42,80555.74,81767.08,77613.55,77592.78,77969.61,77509.51,77689.92,80292.05,76047.01,75864.72,75766.32,76065.61,75534.71,73214.08,73993.98,71722.63,68899.9,65747.56,64753.86,64472.08,64112.35,63131.83,63104.71,59482.16,59929.19,60890.72,62900.01,59723.49,58342.87,60626.77,60116.05,59496.26,59982.02,58898.15,61032.34,59824.87],"h":[61421.37,61773.1,61711.68,61665.63,61730.77,61622.86,61665.84,61663.01,61633.8,61466.43,59209.8,60116.05,59958.93,59937.45,59914.96,59914.77,59805.99,59800.21,59746.48,59928.42,59898.52,60188.03,59966.4,60027.61,59996.76,59736.77,59753.56,59836.0,59571.28,59590.98,59251.42,59238.88,59208.75,59104.89,59320.24,59496.26,59587.0,59405.31,59484.58,59344.48,59314.39,59291.84,59415.76,59372.64,59243.97,59234.54,59346.6,59291.73,59326.33,59576.79,59468.29,59378.14,58726.42,58644.0,58515.62,59084.14,58960.01,59674.44,59927.61,59982.02,60112.0,60059.7,60634.0,60457.15,60237.91,59504.66,59405.46,60011.05,60189.96,59922.53,60414.76,60436.06,60332.19,60110.87,60081.41,59706.0,59562.95,59275.25,59697.21,59385.58,59610.72,59182.22,59105.99,58898.15,58945.36,58920.01,58290.26,58103.23,58320.33,59011.91,59334.99,59609.79,59527.33,59396.03,60220.0,60563.51,60547.36,60451.8,60581.8,60695.78,60897.87,60954.01,61300.01,61220.31,61214.04,60653.23,61086.79,61032.34,60716.11,60502.44,60764.04,60659.41,60492.67,60399.62,59871.0,59707.27,59865.26,59713.26,59793.64,59824.87]},"ETH":{"name":"이더리움","price":1664.88,"change":-2.094,"high":1725.93,"low":1649.48,"d":[2482.92,2449.92,2521.53,2471.95,2444.73,2480.45,2467.6,2448.9,2391.12,2516.59,2452.24,2459.99,2479.81,2470.01,2498.69,2490.36,2441.53,2559.3,2535.03,2490.95,2508.61,2424.57,2392.91,2470.36,2584.21,2641.2,2612.87,2755.41,2743.87,2656.29,2683.63,2687.09,2692.89,2689.94,2678.09,2674.14,2683.72,2682.54,2697.52,2681.7,2698.5,2697.11,2701.91,2570.99,2435.41,2489.0,2511.92,2535.63,2530.47,2516.47,2429.81,2440.7,2431.45,2410.71,2379.73,2394.46,2441.14,2512.15,2398.87,2407.73,2306.33,2344.41,2328.27,2347.06,2334.98,2368.89,2226.83,2250.56,2266.77,2273.4,2299.41,2426.03,2252.4,2230.97,2237.23,2242.0,2147.62,2023.64,2075.19,2009.11,1935.03,1841.47,1810.81,1820.07,1785.63,1768.67,1782.02,1655.42,1684.41,1718.43,1773.97,1677.9,1648.65,1692.56,1672.35,1651.1,1659.99,1634.52,1699.49,1664.88],"h":[1732.15,1741.81,1734.57,1735.42,1731.43,1728.5,1730.11,1724.26,1725.36,1724.25,1654.61,1672.35,1669.66,1672.1,1671.57,1671.35,1667.61,1663.81,1656.86,1662.54,1661.68,1669.69,1664.64,1666.11,1663.24,1656.52,1657.69,1658.3,1652.79,1653.28,1646.75,1648.56,1647.0,1641.35,1647.87,1651.1,1653.8,1645.42,1648.81,1647.17,1646.7,1643.89,1647.53,1647.45,1642.51,1642.4,1645.86,1643.5,1643.38,1651.98,1650.07,1648.69,1625.83,1621.56,1615.94,1638.32,1634.25,1654.27,1657.97,1659.99,1664.84,1657.76,1672.19,1668.94,1665.59,1642.81,1639.47,1656.27,1662.1,1654.11,1671.99,1675.18,1679.23,1674.12,1673.46,1664.36,1658.57,1649.3,1665.64,1656.2,1659.61,1639.59,1639.81,1634.52,1635.78,1645.1,1628.9,1622.99,1630.7,1647.03,1660.68,1665.49,1662.88,1658.71,1689.42,1706.28,1700.25,1698.09,1698.2,1704.42,1703.1,1703.7,1711.29,1709.4,1716.73,1703.97,1708.64,1699.49,1686.73,1681.66,1689.88,1689.38,1686.36,1680.98,1663.47,1663.43,1665.6,1661.18,1663.43,1664.88]},"SOL":{"name":"솔라나","price":72.36,"change":-2.124,"high":74.25,"low":72.08,"d":[98.39,95.94,107.17,105.26,105.03,106.3,102.87,102.05,99.33,105.18,101.45,102.93,105.76,103.26,104.32,103.09,99.73,101.61,102.05,100.24,101.98,99.39,97.1,101.31,111.15,111.64,108.8,117.94,117.38,113.87,116.3,120.11,121.88,121.75,118.73,118.24,119.32,117.36,119.97,119.71,121.57,119.35,120.51,116.77,108.59,109.74,110.51,111.97,108.92,107.4,103.89,106.09,103.8,103.63,102.22,104.12,105.88,108.48,104.61,104.78,99.78,101.63,101.9,100.97,101.06,102.7,94.9,95.94,94.79,93.54,93.76,96.7,90.21,90.76,89.56,89.72,87.93,82.3,84.84,81.71,80.04,73.9,71.23,70.78,72.47,73.48,73.57,68.38,70.42,70.34,75.67,69.06,67.73,71.05,72.15,70.7,72.08,70.73,73.45,72.36],"h":[72.76,73.11,73.05,73.3,73.36,73.6,73.4,73.16,73.18,73.41,70.9,72.15,72.03,72.09,71.97,72.05,71.98,71.96,71.53,71.67,71.72,72.16,71.71,71.72,71.6,71.22,71.43,71.27,71.01,71.08,70.75,70.96,70.89,70.28,70.59,70.7,70.77,70.3,70.49,70.56,70.48,70.3,70.62,70.53,70.27,70.48,70.48,70.36,70.39,70.9,70.76,70.74,69.79,69.62,69.43,70.49,70.62,71.65,71.93,72.08,72.2,72.03,72.58,72.27,71.95,70.75,70.52,71.39,71.49,71.3,71.85,72.0,71.94,71.84,72.05,71.75,71.63,71.26,71.74,71.03,71.44,70.64,70.83,70.73,70.91,71.0,70.44,70.32,70.72,71.46,71.98,72.54,72.25,72.15,73.63,73.9,73.53,73.44,73.11,73.17,73.31,73.46,73.7,73.64,73.94,73.25,73.6,73.45,73.28,73.09,73.7,73.7,73.64,73.26,72.49,72.48,72.6,72.22,72.34,72.36]},"XRP":{"name":"리플","price":0.9461,"change":-1.242,"high":0.9641,"low":0.9422,"d":[1.4788,1.3721,1.466,1.4035,1.3932,1.3985,1.3727,1.378,1.3369,1.4648,1.3991,1.4124,1.4113,1.3838,1.4345,1.4175,1.3565,1.3744,1.3724,1.3437,1.4035,1.3898,1.2663,1.3076,1.385,1.4308,1.3911,1.4951,1.5718,1.5063,1.515,1.5765,1.5524,1.5164,1.495,1.5179,1.5055,1.4871,1.507,1.4898,1.5047,1.4925,1.5026,1.4348,1.347,1.3827,1.4083,1.4252,1.3774,1.3704,1.3273,1.339,1.309,1.2932,1.2738,1.2985,1.3223,1.3808,1.3221,1.3133,1.2684,1.3002,1.2971,1.3211,1.3118,1.31,1.2551,1.2527,1.25,1.249,1.2805,1.3159,1.2454,1.1879,1.1586,1.1564,1.1146,1.0424,1.0723,1.0272,1.021,0.9718,0.958,0.9528,0.9612,0.9768,0.9697,0.9106,0.924,0.9248,0.9926,0.9141,0.9029,0.9477,0.9525,0.9421,0.9454,0.9277,0.9568,0.9461],"h":[0.9602,0.9705,0.9725,0.9788,0.9765,0.9787,0.9808,0.9761,0.974,0.9692,0.9388,0.9525,0.9492,0.9492,0.9505,0.951,0.9493,0.9489,0.9454,0.9491,0.9498,0.9541,0.9501,0.9503,0.949,0.9464,0.9459,0.9453,0.9401,0.9413,0.9381,0.9399,0.9406,0.9349,0.9404,0.9421,0.9412,0.9366,0.9385,0.9381,0.9375,0.9378,0.9404,0.94,0.9378,0.9383,0.9378,0.9352,0.9331,0.9358,0.9331,0.9315,0.9208,0.9203,0.9168,0.927,0.9259,0.9418,0.9447,0.9454,0.9479,0.9452,0.9501,0.9484,0.9447,0.9327,0.9296,0.9396,0.9411,0.9353,0.9431,0.9441,0.9439,0.9429,0.9479,0.9438,0.9405,0.9344,0.9435,0.9366,0.9424,0.9331,0.9325,0.9277,0.9294,0.9297,0.9246,0.9239,0.9269,0.9344,0.9413,0.943,0.9401,0.9384,0.953,0.9568,0.9517,0.9519,0.9518,0.9552,0.9541,0.9584,0.9612,0.9563,0.9564,0.9518,0.956,0.9568,0.9519,0.9525,0.9574,0.9581,0.9609,0.958,0.9478,0.9473,0.9489,0.9431,0.9459,0.9461]},"DOGE":{"name":"도지코인","price":0.05885,"change":-2.872,"high":0.06059,"low":0.05811,"d":[0.08922,0.08453,0.08868,0.0859,0.08516,0.08534,0.08281,0.08271,0.08168,0.08921,0.08441,0.0876,0.08898,0.08897,0.09066,0.08893,0.08374,0.08499,0.0851,0.0835,0.08405,0.08168,0.07903,0.08198,0.0875,0.08892,0.08583,0.09732,0.09999,0.09278,0.09565,0.09736,0.09863,0.09691,0.09335,0.09374,0.09537,0.09429,0.09513,0.09312,0.0942,0.09457,0.09541,0.08885,0.0827,0.08465,0.08622,0.08725,0.08502,0.08421,0.08202,0.08146,0.08039,0.07928,0.07752,0.07906,0.08062,0.08347,0.07918,0.08019,0.07573,0.07724,0.07777,0.07818,0.07933,0.08063,0.07585,0.07569,0.07568,0.07509,0.07552,0.07731,0.07183,0.07313,0.07162,0.07138,0.07084,0.06764,0.06906,0.0656,0.06528,0.06112,0.05856,0.05873,0.0584,0.05874,0.05857,0.05382,0.05517,0.05528,0.0588,0.05459,0.05345,0.05665,0.05776,0.05647,0.05795,0.05751,0.05929,0.05885],"h":[0.05768,0.05811,0.05811,0.05821,0.05823,0.05849,0.05859,0.05888,0.05867,0.05901,0.05671,0.05776,0.05758,0.05793,0.05773,0.05776,0.05776,0.05756,0.05751,0.05774,0.05779,0.05801,0.05766,0.05774,0.05732,0.05686,0.057,0.05699,0.05685,0.05677,0.05669,0.05675,0.05666,0.05633,0.0566,0.05647,0.05646,0.05634,0.05643,0.05637,0.05651,0.05652,0.0568,0.05676,0.05638,0.05651,0.05645,0.05633,0.05629,0.05665,0.05651,0.05647,0.05593,0.05579,0.05564,0.05614,0.05627,0.05743,0.05783,0.05795,0.05807,0.05783,0.05826,0.05806,0.05786,0.05687,0.05662,0.0575,0.05749,0.05726,0.05775,0.05781,0.05768,0.05763,0.0579,0.05796,0.05762,0.05774,0.05844,0.05799,0.05827,0.05793,0.058,0.05751,0.05791,0.05828,0.05777,0.05749,0.05784,0.05831,0.059,0.05931,0.05922,0.05917,0.0604,0.06039,0.05999,0.0595,0.05926,0.05932,0.05911,0.05916,0.05927,0.05935,0.05953,0.05904,0.05919,0.05929,0.05912,0.05902,0.05925,0.05928,0.05933,0.059,0.0586,0.05871,0.05875,0.05848,0.05885,0.05885]}}};
 
 var COINS = [
-  { sym: 'BTC',  name: '비트코인', mark: '₿' },
-  { sym: 'ETH',  name: '이더리움', mark: 'Ξ' },
-  { sym: 'SOL',  name: '솔라나',   mark: '◎' },
-  { sym: 'XRP',  name: '리플',     mark: '✕' },
-  { sym: 'DOGE', name: '도지코인', mark: 'Ð' }
+  { sym: 'BTC',  name: '비트코인', mark: '₿', dp: 2 },
+  { sym: 'ETH',  name: '이더리움', mark: 'Ξ', dp: 2 },
+  { sym: 'SOL',  name: '솔라나',   mark: '◎', dp: 2 },
+  { sym: 'XRP',  name: '리플',     mark: '✕', dp: 4 },
+  { sym: 'DOGE', name: '도지코인', mark: 'Ð', dp: 4 }
 ];
 
+/* 비트겟 공개 API v2 (현물) — 브라우저 CORS 허용(access-control-allow-origin: *) */
+var API_BASE = 'https://api.bitget.com/api/v2/spot/market';
+
 var TF = {
-  day: { key: 'day', label: '일봉',   unit: '일', count: 100, path: '/v1/candles/days?market=KRW-' },
-  m60: { key: 'm60', label: '60분봉', unit: '봉', count: 200, path: '/v1/candles/minutes/60?market=KRW-' }
+  day: { key: 'day', label: '일봉',   unit: '일', count: 100, gran: '1day' },
+  m60: { key: 'm60', label: '60분봉', unit: '봉', count: 200, gran: '1h' }
 };
 
-var API_BASE = 'https://api.upbit.com';
 var STATE_LABEL = { buy: '매수 관심', wait: '관망', hot: '과열 주의', mixed: '혼합 신호' };
 var STATE_RANK  = { buy: 0, mixed: 1, wait: 2, hot: 3 };
 
@@ -589,7 +614,7 @@ function classify(m) {
   return { state: state, label: STATE_LABEL[state], buy: buy, hot: hot };
 }
 
-/* 포지션 계산기: 손익비·청산 위험 */
+/* 포지션 계산기: 손익비·청산 위험 — 금액 단위는 호출하는 쪽에서 맞춘다(USDT 기준) */
 function calcPosition(o) {
   o = o || {};
   var capital = o.capital, entry = o.entry, takePct = o.takePct, stopPct = o.stopPct;
@@ -608,7 +633,7 @@ function calcPosition(o) {
   var cappedLoss = Math.min(loss, capital);
   var capped = loss >= capital;
   var rr = takePct / stopPct;
-  var fee = notional * 0.001;                     /* 왕복 0.1% 가정 */
+  var fee = notional * 0.001;                     /* 왕복 0.1% 가정 (비트겟 현물 기본 수수료) */
   var liqPrice = lev > 1 ? entry * (1 - 1 / lev + mmr) : null;
   var stopSafe = liqPrice === null ? true : stopPrice > liqPrice;
   var liqBufferPct = liqPrice === null ? null : (stopPrice / liqPrice - 1) * 100;
@@ -658,15 +683,24 @@ var sma = Core.sma, stdev = Core.stdev, rsi = Core.rsi, bollinger = Core.bolling
 var analyzeSeries = Core.analyzeSeries, classify = Core.classify, calcPosition = Core.calcPosition;
 var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
 
+var DEFAULTS = { tf: 'day', filter: 'all', sort: 'interest', unit: 'usdt', capital: '1000', entry: '', take: '6', stop: '3', lev: '1', fx: '' };
+
+var DP = {};
+COINS.forEach(function (c) { DP[c.sym] = c.dp; });
+
 (function () {
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
-  var LS_KEY = 'cryptoScanner.v2';
+  var LS_KEY = 'cryptoScanner.v3';
+  var FX_DEFAULT = 1342;            /* 2026-12-02 업비트 KRW-USDT 실시간 값 — 조회 실패 시에만 사용 */
+  var FX_URL = 'https://api.upbit.com/v1/ticker?markets=KRW-USDT';
+
   var state = {
-    tf: 'day', filter: 'all', sort: 'interest',
+    tf: DEFAULTS.tf, filter: DEFAULTS.filter, sort: DEFAULTS.sort,
     mode: 'loading', data: {}, updatedAt: null, view: 'scan', reqId: 0,
-    calc: { capital: '1000000', entry: '', take: '6', stop: '3', lev: '1' }
+    fx: FX_DEFAULT, fxSource: '기본값(고정)', fxUser: false,
+    calc: { unit: DEFAULTS.unit, capital: DEFAULTS.capital, entry: DEFAULTS.entry, take: DEFAULTS.take, stop: DEFAULTS.stop, lev: DEFAULTS.lev }
   };
   var cardEls = {};
   var timer = null;
@@ -676,10 +710,15 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
     if (n === null || n === undefined || !isFinite(n)) return '—';
     return n.toLocaleString('ko-KR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
   }
-  function fmtPrice(p) {
+  function fmtPrice(p, dp) {
     if (p === null || p === undefined || !isFinite(p)) return '—';
-    var d = p >= 1000 ? 0 : (p >= 100 ? 1 : (p >= 1 ? 2 : 4));
-    return fmtNum(p, d) + '원';
+    var d = (dp === undefined || dp === null) ? (p >= 100 ? 2 : 4) : dp;
+    return fmtNum(p, d) + ' USDT';
+  }
+  function fmtUsdt(n, d) {
+    if (n === null || n === undefined || !isFinite(n)) return '—';
+    var dd = (d === undefined || d === null) ? (Math.abs(n) >= 1000 ? 2 : (Math.abs(n) >= 1 ? 2 : 4)) : d;
+    return fmtNum(n, dd) + ' USDT';
   }
   function fmtKrw(n) {
     if (n === null || n === undefined || !isFinite(n)) return '—';
@@ -699,7 +738,7 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
   }
   function fmtQty(q) {
     if (q === null || q === undefined || !isFinite(q)) return '—';
-    if (q >= 1000) return fmtNum(q, 0);
+    if (q >= 1000) return fmtNum(q, 2);
     return q.toLocaleString('ko-KR', { maximumSignificantDigits: 6 });
   }
   function signClass(v) {
@@ -708,12 +747,17 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function el(tag, cls) { var n = document.createElement(tag); if (cls) n.className = cls; return n; }
+  function krwOf(usdt) { return isPosNum(state.fx) ? usdt * state.fx : null; }
+  function krwNote(usdt) {
+    var k = krwOf(usdt);
+    return k === null ? '' : '약 ' + fmtKrw(k);
+  }
 
   /* ---------- storage ---------- */
   function saveState() {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify({
-        tf: state.tf, filter: state.filter, sort: state.sort, calc: state.calc
+        tf: state.tf, filter: state.filter, sort: state.sort, calc: state.calc, fx: state.fx
       }));
     } catch (e) { /* file:// 등 저장 차단 환경 무시 */ }
   }
@@ -726,10 +770,13 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
         if (j.tf === 'day' || j.tf === 'm60') state.tf = j.tf;
         if (typeof j.filter === 'string') state.filter = j.filter;
         if (typeof j.sort === 'string') state.sort = j.sort;
+        var f = Number(j.fx);
+        if (isPosNum(f)) { state.fx = f; state.fxUser = true; }
         if (j.calc && typeof j.calc === 'object') {
-          ['capital', 'entry', 'take', 'stop', 'lev'].forEach(function (k) {
+          ['unit', 'capital', 'entry', 'take', 'stop', 'lev'].forEach(function (k) {
             if (j.calc[k] !== undefined && j.calc[k] !== null) state.calc[k] = String(j.calc[k]);
           });
+          if (state.calc.unit !== 'krw') state.calc.unit = 'usdt';
         }
       }
     } catch (e) { /* ignore */ }
@@ -743,7 +790,7 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
         '<article class="card" data-coin="' + c.sym + '" data-state="wait">' +
           '<div class="card-head">' +
             '<div class="sym"><span class="mark">' + c.mark + '</span>' +
-              '<div class="sym-txt"><b>' + c.sym + '</b><span>' + c.name + ' / KRW</span></div>' +
+              '<div class="sym-txt"><b>' + c.sym + '</b><span>' + c.name + ' / USDT</span></div>' +
             '</div>' +
             '<div class="price-wrap"><b data-f="price">—</b><span data-f="change">—</span></div>' +
           '</div>' +
@@ -820,6 +867,7 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
   function paintCard(c) {
     var els = cardEls[c.sym];
     var d = state.data[c.sym];
+    var dp = DP[c.sym];
     if (!els) return;
     if (!d) {
       els.root.setAttribute('data-state', 'wait');
@@ -835,7 +883,7 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
     }
     var m = d.metrics;
     els.root.setAttribute('data-state', m.cls.state);
-    els.price.textContent = fmtPrice(d.price);
+    els.price.textContent = fmtPrice(d.price, dp);
     els.change.textContent = (d.change === null || d.change === undefined ? '—' : fmtPct(d.change, 2) + ' (24h)');
     els.change.className = signClass(d.change);
     els.badges.innerHTML = badgeHtml(m.cls.state, m.cls.buy, m.cls.hot);
@@ -857,16 +905,16 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
     els.bbl.textContent = fmtPct(m.distLower, 2);
     els.bbl.className = signClass(m.distLower);
 
-    els.bbu.textContent = fmtPrice(m.bbUpper);
-    els.bbLower.textContent = fmtPrice(m.bbLower);
-    els.ma20v.textContent = fmtPrice(m.ma20);
-    els.ma60v.textContent = fmtPrice(m.ma60);
+    els.bbu.textContent = fmtPrice(m.bbUpper, dp);
+    els.bbLower.textContent = fmtPrice(m.bbLower, dp);
+    els.ma20v.textContent = fmtPrice(m.ma20, dp);
+    els.ma60v.textContent = fmtPrice(m.ma60, dp);
     els.pb.textContent = m.percentB === null ? '—' : m.percentB.toFixed(3);
     els.bbw.textContent = (m.bbWidth === null ? '—' : m.bbWidth.toFixed(1) + '%');
-    els.high.textContent = fmtPrice(d.high);
-    els.low.textContent = fmtPrice(d.low);
+    els.high.textContent = fmtPrice(d.high, dp);
+    els.low.textContent = fmtPrice(d.low, dp);
     els.basis.textContent = TF[state.tf].label + ' ' + (d.closes ? d.closes.length : 0) + '개';
-    els.src.textContent = d.sample ? '저장 샘플' : (d.stale ? '부분 샘플' : '업비트 실시간');
+    els.src.textContent = d.sample ? '저장 샘플' : (d.stale ? '부분 샘플' : '비트겟 USDT');
 
     drawSpark(els.spark, d.closes, d.change);
   }
@@ -1043,17 +1091,64 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
     });
   }
 
-  function sampleEntry(sym, why) {
-    var s = SAMPLE.coins[sym];
+  /* 비트겟 응답은 {code:'00000', data:[...]} 형태 — 코드가 다르면 실패로 본다 */
+  function fetchBitget(url, timeoutMs) {
+    return fetchJSON(url, timeoutMs).then(function (j) {
+      if (!j || j.code !== '00000' || !Array.isArray(j.data)) {
+        throw new Error('bitget ' + (j && j.code) + ' ' + (j && j.msg));
+      }
+      return j.data;
+    });
+  }
+
+  function numOrNull(v) {
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+
+  /* 티커 1건 → {price, change(%), high, low} */
+  function tickerOf(data) {
+    var t = data && data[0];
+    if (!t) return null;
+    var price = numOrNull(t.lastPr);
+    if (!isPosNum(price)) return null;
+    var ch = numOrNull(t.change24h);
     return {
-      price: s.price, change: s.change, high: s.high, low: s.low,
-      closes: s.closes.slice(), sample: true, stale: why === 'partial',
-      metrics: analyzeSeries(s.closes, s.price)
+      price: price,
+      change: ch === null ? null : ch * 100,
+      high: numOrNull(t.high24h),
+      low: numOrNull(t.low24h)
     };
   }
 
+  /* 캔들 배열 [ts, open, high, low, close, ...] → 종가 배열(오래된 순) */
+  function closesOf(rows) {
+    if (!Array.isArray(rows) || rows.length < 21) return null;
+    var asc = rows;
+    if (Number(asc[0][0]) > Number(asc[asc.length - 1][0])) asc = asc.slice().reverse();
+    var out = [];
+    for (var i = 0; i < asc.length; i++) {
+      var v = Number(asc[i][4]);
+      if (isFinite(v) && v > 0) out.push(v);
+    }
+    return out.length >= 21 ? out : null;
+  }
+
+  function sampleSeries(sym) {
+    var s = SAMPLE.coins[sym];
+    return (state.tf === 'm60' ? s.h : s.d).slice();
+  }
+
   function applySample(message) {
-    COINS.forEach(function (c) { state.data[c.sym] = sampleEntry(c.sym, 'sample'); });
+    COINS.forEach(function (c) {
+      var s = SAMPLE.coins[c.sym];
+      var series = sampleSeries(c.sym);
+      state.data[c.sym] = {
+        price: s.price, change: s.change, high: s.high, low: s.low,
+        closes: series, sample: true, stale: false,
+        metrics: analyzeSeries(series, s.price)
+      };
+    });
     state.mode = 'sample';
     state.updatedAt = new Date();
     setStatus('sample', '저장 샘플');
@@ -1061,7 +1156,7 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
     var n = $('#fallbackNotice');
     n.hidden = false;
     n.innerHTML = '<span>⚠️</span><div>' + message + '<br>아래 수치는 ' + SAMPLE.as_of +
-      ' 기준 저장 샘플이고, <b>수동 분석</b> 탭에서 직접 값을 넣어 계산할 수도 있습니다.</div>';
+      ' 비트겟 USDT 기준 저장 샘플이고, <b>수동 분석</b> 탭에서 직접 값을 넣어 계산할 수도 있습니다.</div>';
     renderAll();
   }
 
@@ -1073,64 +1168,62 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
     btn.textContent = '조회 중…';
     if (!state.updatedAt) setStatus('', '불러오는 중');
 
-    var markets = COINS.map(function (c) { return 'KRW-' + c.sym; }).join(',');
-    var jobs = [fetchJSON(API_BASE + '/v1/ticker?markets=' + markets, 9000)].concat(
-      COINS.map(function (c) {
-        return fetchJSON(API_BASE + tf.path + c.sym + '&count=' + tf.count, 9000);
-      })
-    );
+    var jobs = [];
+    COINS.forEach(function (c) {
+      jobs.push(fetchBitget(API_BASE + '/tickers?symbol=' + c.sym + 'USDT', 9000));
+    });
+    COINS.forEach(function (c) {
+      jobs.push(fetchBitget(API_BASE + '/candles?symbol=' + c.sym + 'USDT&granularity=' + tf.gran + '&limit=' + tf.count, 9000));
+    });
+
+    var half = COINS.length;
 
     Promise.allSettled(jobs).then(function (res) {
       if (myId !== state.reqId) return;
-      var tickRes = res[0];
-      var candleRes = res.slice(1);
-      var tickerOk = tickRes.status === 'fulfilled' && Array.isArray(tickRes.value);
-      var anyCandles = candleRes.some(function (r) {
-        return r.status === 'fulfilled' && Array.isArray(r.value) && r.value.length >= 20;
-      });
 
-      if (!tickerOk && !anyCandles) {
+      var anyTicker = false, anyCandles = false;
+      for (var i = 0; i < half; i++) {
+        if (res[i].status === 'fulfilled' && tickerOf(res[i].value)) anyTicker = true;
+        if (res[half + i].status === 'fulfilled' && closesOf(res[half + i].value)) anyCandles = true;
+      }
+
+      if (!anyTicker && !anyCandles) {
         applySample('실시간 조회가 차단된 환경입니다(네트워크·CORS·로컬 파일).');
         finishLoad();
         return;
       }
 
-      var tmap = {};
-      if (tickerOk) {
-        tickRes.value.forEach(function (t) {
-          if (t && t.market) tmap[t.market.split('-')[1]] = t;
-        });
-      }
       var usedSample = false;
 
       COINS.forEach(function (c, i) {
-        var r = candleRes[i];
-        var closes = null;
-        if (r.status === 'fulfilled' && Array.isArray(r.value) && r.value.length >= 20) {
-          closes = r.value.slice().reverse().map(function (x) { return x.trade_price; });
-        }
-        var t = tmap[c.sym];
+        var t = res[i].status === 'fulfilled' ? tickerOf(res[i].value) : null;
+        var closes = res[half + i].status === 'fulfilled' ? closesOf(res[half + i].value) : null;
+        var s = SAMPLE.coins[c.sym];
+
         if (!closes) {
           usedSample = true;
-          var s = SAMPLE.coins[c.sym];
+          var series = sampleSeries(c.sym);
+          var px = (t && isPosNum(t.price)) ? t.price : s.price;
           state.data[c.sym] = {
-            price: t ? t.trade_price : s.price,
-            change: t ? t.signed_change_rate * 100 : s.change,
-            high: t ? t.high_price : s.high,
-            low: t ? t.low_price : s.low,
-            closes: s.closes.slice(), sample: false, stale: true,
-            metrics: analyzeSeries(s.closes, t ? t.trade_price : s.price)
+            price: px,
+            change: (t && t.change !== null) ? t.change : s.change,
+            high: (t && isPosNum(t.high)) ? t.high : s.high,
+            low: (t && isPosNum(t.low)) ? t.low : s.low,
+            closes: series, sample: false, stale: true,
+            metrics: analyzeSeries(series, px)
           };
           return;
         }
-        var price = t ? t.trade_price : closes[closes.length - 1];
+
+        var price = (t && isPosNum(t.price)) ? t.price : closes[closes.length - 1];
         var change;
-        if (t) change = t.signed_change_rate * 100;
+        if (t && t.change !== null) change = t.change;
         else change = closes.length > 1 ? (closes[closes.length - 1] / closes[closes.length - 2] - 1) * 100 : null;
+
         state.data[c.sym] = {
           price: price, change: change,
-          high: t ? t.high_price : null,
-          low: t ? t.low_price : null,
+          high: (t && isPosNum(t.high)) ? t.high : null,
+          low: (t && isPosNum(t.low)) ? t.low : null,
           closes: closes, sample: false, stale: false,
           metrics: analyzeSeries(closes, price)
         };
@@ -1146,7 +1239,7 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
         n.innerHTML = '<span>⚠️</span><div>일부 종목의 봉 데이터를 받지 못해 <b>저장된 샘플</b>로 계산했습니다. ' +
           '해당 카드의 ‘데이터’ 항목에 표시됩니다.</div>';
       } else {
-        setStatus('live', '업비트 실시간');
+        setStatus('live', '비트겟 USDT 실시간');
         $('#updatedAt').textContent = timeText(state.updatedAt) + ' 기준 · 60초마다 자동 갱신';
         $('#fallbackNotice').hidden = true;
       }
@@ -1172,6 +1265,39 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
     btn.textContent = '새로고침';
   }
 
+  /* ---------- USDT/KRW 환율 ---------- */
+  function fxLabel() {
+    var n = $('#fxSrc');
+    if (n) n.textContent = state.fxSource;
+  }
+
+  function applyFxToInput() {
+    var inp = $('#fxRate');
+    if (!inp) return;
+    if (!state.fxUser) inp.value = isPosNum(state.fx) ? String(state.fx) : '';
+  }
+
+  function loadFx() {
+    fetchJSON(FX_URL, 6000).then(function (j) {
+      var t = Array.isArray(j) ? j[0] : null;
+      var r = t ? Number(t.trade_price) : NaN;
+      if (!isPosNum(r)) throw new Error('bad fx');
+      state.fx = Math.round(r * 10) / 10;
+      if (!state.fxUser) {
+        state.fxSource = '업비트 KRW-USDT 실시간';
+        applyFxToInput();
+        saveState();
+      }
+      fxLabel();
+      computeCalc();
+    }).catch(function () {
+      if (!state.fxUser) state.fxSource = '기본값(고정)';
+      fxLabel();
+      applyFxToInput();
+      computeCalc();
+    });
+  }
+
   /* ---------- manual analysis ---------- */
   function numOf(sel) {
     var n = $(sel);
@@ -1194,7 +1320,7 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
     var btn = $('#btnManualCalc');
 
     if (!price) {
-      box.innerHTML = '<div style="color:#93a3b8;font-size:12.5px">현재가를 입력하면 판정이 표시됩니다.</div>';
+      box.innerHTML = '<div style="color:#93a3b8;font-size:12.5px">현재가(USDT)를 입력하면 판정이 표시됩니다.</div>';
       btn.disabled = true;
       hint.hidden = true;
       return;
@@ -1238,13 +1364,13 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
 
   function fillManualExample() {
     var s = SAMPLE.coins.BTC;
-    var m = analyzeSeries(s.closes, s.price);
+    var m = analyzeSeries(s.d, s.price);
     $('#mPrice').value = String(s.price);
     $('#mRsi').value = m.rsi.toFixed(1);
-    $('#mMa20').value = String(Math.round(m.ma20));
-    $('#mMa60').value = String(Math.round(m.ma60));
-    $('#mLower').value = String(Math.round(m.bbLower));
-    $('#mUpper').value = String(Math.round(m.bbUpper));
+    $('#mMa20').value = m.ma20 >= 100 ? String(Math.round(m.ma20 * 100) / 100) : String(Math.round(m.ma20 * 10000) / 10000);
+    $('#mMa60').value = m.ma60 >= 100 ? String(Math.round(m.ma60 * 100) / 100) : String(Math.round(m.ma60 * 10000) / 10000);
+    $('#mLower').value = m.bbLower >= 100 ? String(Math.round(m.bbLower * 100) / 100) : String(Math.round(m.bbLower * 10000) / 10000);
+    $('#mUpper').value = m.bbUpper >= 100 ? String(Math.round(m.bbUpper * 100) / 100) : String(Math.round(m.bbUpper * 10000) / 10000);
     analyzeManual();
   }
 
@@ -1253,15 +1379,28 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
     analyzeManual();
   }
 
-  /* ---------- position calculator ---------- */
+  /* ---------- position calculator (기준 단위 USDT) ---------- */
   function numFrom(sel) {
     var v = Number(String($(sel).value || '').replace(/,/g, ''));
     return isFinite(v) ? v : NaN;
   }
 
+  function currentFx() {
+    var f = numFrom('#fxRate');
+    return isPosNum(f) ? f : (isPosNum(state.fx) ? state.fx : null);
+  }
+
   function readCalc() {
+    var unit = state.calc.unit;
+    var raw = numFrom('#inCapital');
+    var fx = currentFx();
+    var capital = raw;
+    if (unit === 'krw') capital = (fx ? raw / fx : NaN);
     return {
-      capital: numFrom('#inCapital'),
+      unit: unit,
+      fx: fx,
+      capitalUsdt: capital,
+      capitalRaw: raw,
       entry: numFrom('#inEntry'),
       takePct: numFrom('#inTake'),
       stopPct: numFrom('#inStop'),
@@ -1269,18 +1408,44 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
     };
   }
 
+  function syncUnitUi() {
+    var unit = state.calc.unit;
+    $$('#unitSeg button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-unit') === unit);
+    });
+    var cu = $('#capUnit'), cl = $('#capUnitLabel');
+    if (cu) cu.textContent = unit === 'usdt' ? 'USDT' : '원';
+    if (cl) cl.textContent = unit === 'usdt' ? '(USDT)' : '(원)';
+    var q1 = $('#capitalQuick'), q2 = $('#capitalQuickKrw');
+    if (q1) q1.hidden = unit !== 'usdt';
+    if (q2) q2.hidden = unit !== 'krw';
+  }
+
   function computeCalc() {
     var inp = readCalc();
+    var fx = inp.fx;
     $('#levLabel').textContent = (inp.lev || 1) + 'x';
 
     var setV = function (id, text, cls) {
       var n = $(id);
-      n.textContent = text;
+      n.textContent = '';
+      n.innerHTML = text;
       n.className = 'v ' + (cls || '');
     };
     var warn = $('#calcWarn');
+    var capNote = $('#capNote');
 
-    if (!isPosNum(inp.capital) || !isPosNum(inp.entry) || !isPosNum(inp.takePct) || !isPosNum(inp.stopPct)) {
+    if (capNote) {
+      if (isPosNum(inp.capitalUsdt) && fx) {
+        capNote.textContent = inp.unit === 'krw'
+          ? '≈ ' + fmtUsdt(inp.capitalUsdt) + ' (1 USDT = ' + fmtNum(fx, fx % 1 ? 1 : 0) + '원 기준)'
+          : '≈ ' + fmtKrw(inp.capitalUsdt * fx) + ' (1 USDT = ' + fmtNum(fx, fx % 1 ? 1 : 0) + '원 기준)';
+      } else {
+        capNote.textContent = '';
+      }
+    }
+
+    if (!isPosNum(inp.capitalUsdt) || !isPosNum(inp.entry) || !isPosNum(inp.takePct) || !isPosNum(inp.stopPct)) {
       ['#rPos', '#rQty', '#rTake', '#rStop', '#rProfit', '#rLoss', '#rRR', '#rLiq', '#rBuffer', '#rFee'].forEach(function (id) {
         setV(id, '—', '');
       });
@@ -1288,15 +1453,24 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
       return;
     }
 
-    var r = calcPosition(inp);
+    var r = calcPosition({
+      capital: inp.capitalUsdt, entry: inp.entry,
+      takePct: inp.takePct, stopPct: inp.stopPct, lev: inp.lev
+    });
     if (!r.valid) { warn.hidden = true; return; }
 
-    setV('#rPos', fmtKrw(r.notional) + (r.notional >= 100000000 ? ' <small>' + fmtCompact(r.notional) + '</small>' : ''), '');
+    var kPos = krwNote(r.notional);
+    var kProfit = krwNote(r.profit);
+    var kLoss = krwNote(r.cappedLoss);
+    var kFee = krwNote(r.fee);
+
+    setV('#rPos', fmtUsdt(r.notional) + (kPos ? ' <small>' + kPos + '</small>' : ''), '');
     setV('#rQty', fmtQty(r.qty) + ' 개', '');
     setV('#rTake', fmtPrice(r.takePrice) + ' <small>+' + inp.takePct + '%</small>', 'blue');
     setV('#rStop', fmtPrice(r.stopPrice) + ' <small>−' + inp.stopPct + '%</small>', 'blue');
-    setV('#rProfit', fmtKrw(r.profit) + ' <small>투자금 +' + (r.profit / r.capital * 100).toFixed(1) + '%</small>', 'green');
-    setV('#rLoss', fmtKrw(r.cappedLoss) + ' <small>' + (r.capped ? '원금 전액 손실' : '투자금 −' + r.lossPctOfCapital.toFixed(1) + '%') + '</small>', 'red');
+    setV('#rProfit', fmtUsdt(r.profit) + ' <small>' + (kProfit ? kProfit + ' · ' : '') + '투자금 +' + (r.profit / r.capital * 100).toFixed(1) + '%</small>', 'green');
+    setV('#rLoss', fmtUsdt(r.cappedLoss) + ' <small>' + (kLoss ? kLoss + ' · ' : '') +
+      (r.capped ? '원금 전액 손실' : '투자금 −' + r.lossPctOfCapital.toFixed(1) + '%') + '</small>', 'red');
     setV('#rRR', '1 : ' + r.rr.toFixed(2) + ' <small>' + (r.rr >= 2 ? '양호 (2 이상)' : (r.rr >= 1 ? '보통' : '불리 (1 미만)')) + '</small>',
       r.rr >= 2 ? 'green' : (r.rr >= 1 ? '' : 'red'));
     if (r.liqPrice === null) {
@@ -1307,7 +1481,7 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
       setV('#rBuffer', (r.stopSafe ? '여유 ' + r.liqBufferPct.toFixed(1) + '%p' : '⚠ 손절 전 청산 위험') +
         ' <small>청산까지 ' + ((1 - r.liqPrice / r.entry) * 100).toFixed(1) + '%</small>', r.stopSafe ? 'green' : 'red');
     }
-    setV('#rFee', fmtKrw(r.fee) + ' (왕복 0.1% 가정, 손익 미포함)', '');
+    setV('#rFee', fmtUsdt(r.fee, 2) + ' (왕복 0.1% 가정, 손익 미포함)' + (kFee ? ' <small>' + kFee + '</small>' : ''), '');
 
     var warns = [];
     if (r.capped) {
@@ -1338,10 +1512,12 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
     $('#inTake').value = state.calc.take;
     $('#inStop').value = state.calc.stop;
     $('#inLev').value = state.calc.lev;
+    syncUnitUi();
   }
 
   function captureCalc() {
     state.calc = {
+      unit: state.calc.unit,
       capital: $('#inCapital').value,
       entry: $('#inEntry').value,
       take: $('#inTake').value,
@@ -1356,8 +1532,9 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
     var d = state.data[sym];
     if (!d) return;
     state.calc.entry = String(d.price);
-    if (!state.calc.take) state.calc.take = '6';
-    if (!state.calc.stop) state.calc.stop = '3';
+    if (!state.calc.capital) state.calc.capital = DEFAULTS.capital;
+    if (!state.calc.take) state.calc.take = DEFAULTS.take;
+    if (!state.calc.stop) state.calc.stop = DEFAULTS.stop;
     syncCalcInputs();
     saveState();
     computeCalc();
@@ -1438,11 +1615,44 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
     $('#inLev').addEventListener('input', captureCalc);
     $('#inLev').addEventListener('change', captureCalc);
 
-    $('#capitalQuick').addEventListener('click', function (e) {
-      var b = e.target.closest ? e.target.closest('[data-cap]') : null;
+    /* 투자금 단위 전환 — 금액은 같은 값이 되도록 환산해서 옮긴다 */
+    $('#unitSeg').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-unit]') : null;
       if (!b) return;
-      $('#inCapital').value = b.getAttribute('data-cap');
-      captureCalc();
+      var unit = b.getAttribute('data-unit');
+      if (unit === state.calc.unit) return;
+      var fx = currentFx();
+      var cur = numFrom('#inCapital');
+      if (isPosNum(cur) && fx) {
+        var conv = unit === 'krw' ? Math.round(cur * fx) : Math.round(cur / fx * 100) / 100;
+        state.calc.capital = String(conv);
+        $('#inCapital').value = state.calc.capital;
+      }
+      state.calc.unit = unit;
+      syncUnitUi();
+      saveState();
+      computeCalc();
+    });
+
+    ['#capitalQuick', '#capitalQuickKrw'].forEach(function (sel) {
+      var box = $(sel);
+      if (!box) return;
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('[data-cap]') : null;
+        if (!b) return;
+        $('#inCapital').value = b.getAttribute('data-cap');
+        captureCalc();
+      });
+    });
+
+    $('#fxRate').addEventListener('input', function () {
+      state.fxUser = true;
+      state.fxSource = '직접 입력';
+      var v = numFrom('#fxRate');
+      if (isPosNum(v)) state.fx = v;
+      fxLabel();
+      saveState();
+      computeCalc();
     });
 
     ['#mPrice', '#mRsi', '#mMa20', '#mMa60', '#mLower', '#mUpper'].forEach(function (s) {
@@ -1454,9 +1664,9 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
     $('#btnManualCalc').addEventListener('click', function () {
       var price = numOf('#mPrice');
       if (!price) return;
-      if (!state.calc.capital) state.calc.capital = '1000000';
-      if (!state.calc.take) state.calc.take = '6';
-      if (!state.calc.stop) state.calc.stop = '3';
+      if (!state.calc.capital) state.calc.capital = DEFAULTS.capital;
+      if (!state.calc.take) state.calc.take = DEFAULTS.take;
+      if (!state.calc.stop) state.calc.stop = DEFAULTS.stop;
       state.calc.entry = String(price);
       syncCalcInputs();
       saveState();
@@ -1491,11 +1701,14 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
     }
     buildCards();
     syncCalcInputs();
+    applyFxToInput();
+    fxLabel();
     bindEvents();
     computeCalc();
     renderAll();
     switchView('scan');
     loadData();
+    loadFx();
     startAutoRefresh();
     analyzeManual();
   }
@@ -1509,7 +1722,8 @@ var rsiReading = Core.rsiReading, isPosNum = Core.isPosNum;
   /* 테스트용 노출 */
   window.__app = {
     state: state, loadData: loadData, computeCalc: computeCalc, analyzeManual: analyzeManual,
-    switchView: switchView, renderList: renderList, prefillCalc: prefillCalc, applySample: applySample
+    switchView: switchView, renderList: renderList, prefillCalc: prefillCalc, applySample: applySample,
+    loadFx: loadFx, readCalc: readCalc, cardEls: cardEls
   };
 })();
 </script>

@@ -5,7 +5,7 @@
 - **홈(런처)**: `index.html`
 - 🏠 **부동산 급매·경매 스캐너**: `realestate.html`
 - 🛒 **소싱 마진 파인더**: `sourcing.html`
-- ₿ **코인 조건 스캐너**: `crypto.html` (업비트 공개 API, 60초 자동 갱신)
+- ₿ **코인 조건 스캐너**: `crypto.html` (비트겟 Bitget 공개 API v2 · USDT 현물, 60초 자동 갱신)
 
 ## 데이터는 JSON으로 분리되어 있습니다
 
@@ -23,6 +23,22 @@
 
 받아 온 목록과 `updated_at`을 즉시 화면에 반영하고 `최신 목록을 불러왔습니다 (N건)` 토스트를 띄웁니다.
 네트워크가 없거나 파일이 없으면 각 HTML에 내장된 목록(fallback)으로 그대로 동작합니다.
+
+## 코인 스캐너 데이터 (비트겟 USDT)
+
+브라우저에서 바로 호출합니다. `api.bitget.com`이 `Access-Control-Allow-Origin: *`를 내려주기 때문에 프록시가 필요 없습니다.
+
+| 용도 | 주소 |
+| --- | --- |
+| 현물 티커 | `https://api.bitget.com/api/v2/spot/market/tickers?symbol=BTCUSDT` |
+| 일봉 (100개) | `https://api.bitget.com/api/v2/spot/market/candles?symbol=BTCUSDT&granularity=1day&limit=100` |
+| 60분봉 (200개) | `https://api.bitget.com/api/v2/spot/market/candles?symbol=BTCUSDT&granularity=1h&limit=200` |
+| 환율 (1 USDT → 원) | `https://api.upbit.com/v1/ticker?markets=KRW-USDT` |
+
+- 종목: BTCUSDT · ETHUSDT · SOLUSDT · XRPUSDT · DOGEUSDT
+- 응답은 `{code:"00000", data:[...]}`이고, 캔들 배열은 `[시각, 시가, 고가, 저가, 종가, …]` · 오래된 봉이 앞입니다.
+- 비트겟 일봉은 UTC+8 자정(한국시간 01:00)에서 시작하므로 업비트 일봉과 하루 경계가 다릅니다.
+- 통신이 막히면 `crypto.html` 안의 저장 샘플(2026-12-02 비트겟 실제 시세)로 계산하고 화면에 **저장 샘플** 배지를 달아 알려 줍니다.
 
 ## 데이터 갱신 방법
 
