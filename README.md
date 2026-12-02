@@ -6,6 +6,7 @@
 - 🏠 **부동산 급매·경매 스캐너**: `realestate.html`
 - 🛒 **소싱 마진 파인더**: `sourcing.html`
 - ₿ **코인 조건 스캐너**: `crypto.html` (비트겟 Bitget 공개 API v2 · USDT 현물, 60초 자동 갱신)
+- 🚀 **알트 급등·급락 스캐너**: `altcoin.html` (비트겟 USDT-M 선물 · 24h 급등락 TOP 20 · 15분/1시간 RSI · 30초 순간 급변동 · 롱/숏 청산가 계산기)
 
 ## 데이터는 JSON으로 분리되어 있습니다
 
@@ -38,6 +39,19 @@
 - 종목: BTCUSDT · ETHUSDT · SOLUSDT · XRPUSDT · DOGEUSDT
 - 응답은 `{code:"00000", data:[...]}`이고, 캔들 배열은 `[시각, 시가, 고가, 저가, 종가, …]` · 오래된 봉이 앞입니다.
 - 비트겟 일봉은 UTC+8 자정(한국시간 01:00)에서 시작하므로 업비트 일봉과 하루 경계가 다릅니다.
+
+## 알트 급등·급락 스캐너 데이터 (비트겟 USDT-M 선물)
+
+| 용도 | 주소 |
+| --- | --- |
+| 전체 선물 티커 (902종목) | `https://api.bitget.com/api/v2/mix/market/tickers?productType=USDT-FUTURES` |
+| 계약 정보 (가격 자릿수·taker 수수료·펀딩 주기·`isRwa`) | `https://api.bitget.com/api/v2/mix/market/contracts?productType=USDT-FUTURES` |
+| 15분봉 (RSI 100개) | `https://api.bitget.com/api/v2/mix/market/candles?symbol=BTCUSDT&productType=USDT-FUTURES&granularity=15m&limit=100` |
+| 1시간봉 (RSI 100개) | `https://api.bitget.com/api/v2/mix/market/candles?symbol=BTCUSDT&productType=USDT-FUTURES&granularity=1H&limit=100` |
+
+- 티커 필드: `lastPr`(현재가) · `change24h`(비율) · `usdtVolume`(24h 거래대금) · `fundingRate` · `high24h` · `low24h` · `holdingAmount`(미결제약정, 코인 수) · `markPrice`
+- `isRwa: "YES"`는 주식·원자재 토큰화 상품(TSLA·NVDA·XAU 등)입니다. 앱의 **코인만 보기**가 이 값을 걸러 냅니다.
+- 캔들 배열은 `[시각, 시가, 고가, 저가, 종가, 거래량, 거래대금]`, 오래된 봉이 앞입니다. RSI(14)는 브라우저에서 직접 계산합니다.
 - 통신이 막히면 `crypto.html` 안의 저장 샘플(2026-12-02 비트겟 실제 시세)로 계산하고 화면에 **저장 샘플** 배지를 달아 알려 줍니다.
 
 ## 데이터 갱신 방법
