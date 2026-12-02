@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="경환 님 전용 부동산 급매·유찰 경매 스캐너와 실투자금·방공제·수익률 계산기">
+<title>급매·경매 스캐너 | 부동산</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="급매·경매">
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#0f172a; --sub:#64748b; --line:#e2e8f0;
+    --brand:#1d4ed8; --brand-dark:#1e3a8a;
+    --good:#059669; --good-bg:#ecfdf5;
+    --auc:#7c3aed; --auc-bg:#f5f3ff;
+    --ten:#c2410c; --ten-bg:#fff7ed;
+    --danger:#dc2626; --danger-bg:#fef2f2;
+    --amber:#b45309; --amber-bg:#fffbeb;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    font-size:16px;line-height:1.45;
+    padding-bottom:calc(78px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:620px;margin:0 auto;padding:0 14px}
+  header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#0f172a 0%,#1e293b 100%);color:#fff;padding:14px 0 12px;box-shadow:0 2px 10px rgba(15,23,42,.18)}
+  header .wrap{display:flex;align-items:center;gap:10px}
+  .logo{width:38px;height:38px;border-radius:11px;background:#1d4ed8;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto}
+  h1{font-size:18px;margin:0;font-weight:800;letter-spacing:-.02em}
+  .sub{font-size:12px;color:#93a4bd;margin-top:2px}
+  main{padding-top:12px}
+
+  /* 요약 */
+  .summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:4px 0 12px}
+  .sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+  .sum .k{font-size:11.5px;color:var(--sub);font-weight:600}
+  .sum .v{font-size:19px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+  .sum .v.good{color:var(--good)}
+  .sumnote{font-size:11.5px;color:var(--sub);text-align:center;margin:-4px 0 12px}
+
+  /* 안내문 */
+  .notice{background:var(--amber-bg);border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin-bottom:12px}
+  .notice b{font-weight:800}
+
+  /* 필터 */
+  .filterbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin-bottom:10px}
+  .flabel{font-size:12px;font-weight:800;color:var(--sub);margin:6px 0 6px;letter-spacing:.01em}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    appearance:none;border:1px solid var(--line);background:#fff;color:#334155;
+    font-size:13.5px;font-weight:700;padding:8px 12px;border-radius:999px;min-height:38px;
+    font-family:inherit;cursor:pointer
+  }
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 2px 6px rgba(29,78,216,.25)}
+  .row2{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px}
+  .row2 .flabel{margin:0}
+  select, input[type="text"], input[type="number"], input[type="url"], textarea{
+    font-family:inherit;font-size:16px;color:var(--ink);
+    border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;background:#fff;width:100%;
+    min-height:44px
+  }
+  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#64748b 50%),linear-gradient(135deg,#64748b 50%,transparent 50%);background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
+  input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  input[type="number"]{-moz-appearance:textfield}
+  .sortSel{max-width:190px}
+
+  /* 카드 */
+  .listhead{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 4px}
+  .listhead .t{font-size:15px;font-weight:800}
+  .listhead .c{font-size:12.5px;color:var(--sub)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .card.risk{border-color:#fecaca;background:linear-gradient(180deg,#fff 60%,#fff5f5 100%)}
+  .ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .ctop>div:first-child{flex:1;min-width:0}
+  .cname{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+  .caddr{font-size:12px;color:var(--sub);margin-top:3px}
+  .badges{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;flex:0 0 auto}
+  .badge{font-size:11px;font-weight:800;padding:4px 8px;border-radius:7px;white-space:nowrap;letter-spacing:-.01em}
+  .badge.deal{background:var(--good-bg);color:var(--good);border:1px solid #a7f3d0}
+  .badge.auction{background:var(--auc-bg);color:var(--auc);border:1px solid #ddd6fe}
+  .badge.tenant{background:var(--ten-bg);color:var(--ten);border:1px solid #fed7aa}
+  .badge.mine{background:#eff6ff;color:var(--brand);border:1px solid #bfdbfe}
+  .badge.riskb{background:var(--danger-bg);color:var(--danger);border:1px solid #fecaca}
+
+  .priceline{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
+  .plabel{font-size:11.5px;color:var(--sub);font-weight:700}
+  .price{font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.15}
+  .price small{font-size:14px;font-weight:800;margin-left:2px}
+  .refp{font-size:13px;color:#475569;text-align:right;line-height:1.35}
+  .refp b{font-size:15px;color:var(--ink)}
+  .reflabel{font-size:11px;color:var(--sub)}
+  .disc{
+    display:inline-flex;align-items:center;gap:4px;background:var(--good);color:#fff;
+    font-size:15px;font-weight:900;padding:4px 9px;border-radius:9px;letter-spacing:-.02em
+  }
+  .disc.neg{background:#64748b}
+  .disc.zero{background:#94a3b8}
+
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+  .m{background:#f8fafc;border-radius:10px;padding:8px 10px;min-width:0}
+  .m .k{font-size:11px;color:var(--sub);font-weight:700}
+  .m .v{font-size:14px;font-weight:800;margin-top:1px;letter-spacing:-.01em;word-break:break-all}
+  .m .v small{font-size:11px;font-weight:600;color:var(--sub);display:block;margin-top:1px;line-height:1.35}
+  .yield .v{color:var(--good);font-size:16px}
+
+  .auc{margin-top:10px;background:var(--auc-bg);border:1px solid #ede9fe;border-radius:10px;padding:9px 11px;font-size:12.5px;color:#4c1d95;line-height:1.5}
+  .auc b{font-weight:800}
+  .auc .dt{font-weight:900}
+  .dday{display:inline-block;background:var(--auc);color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:6px;margin-left:4px;vertical-align:1px}
+  .dday.past{background:#94a3b8}
+  .warn{margin-top:9px;background:var(--danger-bg);border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:8px 11px;font-size:12.5px;font-weight:700;line-height:1.45}
+  .note{margin-top:9px;font-size:12px;color:#475569;line-height:1.5}
+  .src{margin-top:5px;font-size:11px;color:#64748b}
+
+  .acts{display:flex;gap:8px;margin-top:12px}
+  .btn{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
+    font-family:inherit;font-size:14px;font-weight:800;border-radius:11px;padding:12px 8px;
+    min-height:46px;text-decoration:none;border:1px solid transparent;cursor:pointer;line-height:1.2;text-align:center
+  }
+  .btn.primary{background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(29,78,216,.22)}
+  .btn.ghost{background:#fff;border-color:#cbd5e1;color:#334155}
+  .btn.sm{flex:0 0 auto;font-size:12.5px;padding:8px 10px;min-height:38px;border-radius:9px}
+  .btn:active{transform:translateY(1px)}
+  .empty{background:#fff;border:1px dashed #cbd5e1;border-radius:14px;padding:28px 16px;text-align:center;color:var(--sub);font-size:14px}
+
+  details.info{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0 8px;font-size:12.5px;color:#475569;line-height:1.6}
+  details.info summary{font-weight:800;color:var(--ink);font-size:13.5px;cursor:pointer}
+  details.info ul{margin:8px 0 0;padding-left:18px}
+  details.info li{margin-bottom:4px}
+
+  /* 계산기 */
+  .calcbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+  .calcbox h2{font-size:16px;margin:0 0 10px;font-weight:900;letter-spacing:-.02em}
+  .field{margin-bottom:11px}
+  .field label{display:block;font-size:12.5px;font-weight:800;color:#334155;margin-bottom:5px}
+  .field .hint{font-size:11.5px;color:var(--sub);font-weight:600;margin-top:4px;line-height:1.4}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .inp-unit{position:relative}
+  .inp-unit .unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--sub);font-weight:700;pointer-events:none}
+  .inp-unit input{padding-right:36px}
+
+  .results{background:linear-gradient(180deg,#0f172a,#1e293b);color:#fff;border-radius:16px;padding:16px;margin-bottom:10px}
+  .results h2{font-size:15px;margin:0 0 12px;color:#cbd5e1;font-weight:800}
+  .big{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #334155}
+  .big .k{font-size:12.5px;color:#94a3b8;font-weight:700}
+  .big .v{font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+  .big .v small{font-size:15px;font-weight:800}
+  .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .r{background:rgba(255,255,255,.07);border-radius:11px;padding:9px 11px}
+  .r .k{font-size:11.5px;color:#94a3b8;font-weight:700}
+  .r .v{font-size:17px;font-weight:900;margin-top:2px;letter-spacing:-.02em}
+  .r .v small{font-size:12px;font-weight:700}
+  .r.hi{background:rgba(5,150,105,.22);border:1px solid rgba(16,185,129,.45)}
+  .r.hi .v{color:#6ee7b7}
+  .r.bad .v{color:#fca5a5}
+  .rmsg{margin-top:12px;font-size:12px;color:#cbd5e1;line-height:1.5}
+  .rmsg.warn{color:#fcd34d;font-weight:700}
+
+  .savegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .myitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .myitem:last-child{border-bottom:0}
+  .myitem b{font-weight:800}
+
+  /* 탭바 */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;
+    background:rgba(255,255,255,.97);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    box-shadow:0 -2px 12px rgba(15,23,42,.06)
+  }
+  .tab{
+    flex:1;appearance:none;border:0;background:transparent;font-family:inherit;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:7px 4px;color:#94a3b8;font-size:11.5px;font-weight:800;cursor:pointer;border-radius:12px;min-height:52px
+  }
+  .tab .ic{font-size:20px;line-height:1}
+  .tab.on{color:var(--brand);background:#eff6ff}
+
+  #toast{
+    position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);
+    background:#0f172a;color:#fff;font-size:13.5px;font-weight:700;padding:10px 16px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:.22s;z-index:60;max-width:86vw;text-align:center
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .hidden{display:none !important}
+  @media (max-width:360px){
+    .price{font-size:22px}
+    .badge{font-size:10.5px}
+    .sum .v{font-size:17px}
+    .big .v{font-size:26px}
+  }
+
+  /* ── 전체 앱 홈 + 새로고침 ── */
+  header .wrap{flex-wrap:nowrap}
+  .homebtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 auto;
+    border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+    color:#fff;text-decoration:none;font-size:17px;line-height:1;margin-left:8px}
+  .homebtn:active{transform:translateY(1px)}
+  .refreshrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .refreshbtn{appearance:none;font-family:inherit;display:inline-flex;align-items:center;gap:6px;
+    background:#2563eb;border:1px solid #3b82f6;color:#fff;font-size:12.5px;font-weight:800;
+    padding:8px 14px;border-radius:999px;min-height:36px;cursor:pointer}
+  .refreshbtn:disabled{opacity:.65}
+  .refreshbtn .sp{display:inline-block;animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .updatetext{margin-left:auto;font-size:11.5px;color:#9db0cc;font-weight:700;white-space:nowrap}
+  .updatetext b{color:#e0ecff;font-weight:800}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">🏠</div>
+    <div style="min-width:0">
+      <h1>급매·경매 스캐너</h1>
+      <div class="sub">경환 님 전용 · <span id="updatedAt">2026-12-02 11:20</span> 기준 실제 매물·경매</div>
+    </div>
+    <a class="homebtn" href="./index.html" aria-label="전체 앱 홈">⌂</a>
+  </div>
+  <div class="wrap refreshrow">
+    <button class="refreshbtn" id="refreshBtn" type="button" onclick="loadRemoteData(true)">⟳ 새로고침</button>
+    <span class="updatetext">업데이트: <b id="updatedAt2">2026-12-02 11:20</b></span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 탭 1: 스캐너 ============ -->
+  <section id="panelScan">
+
+    <div class="summary">
+      <div class="sum"><div class="k">등록 물건</div><div class="v" id="sumCount">-</div></div>
+      <div class="sum"><div class="k">평균 할인율</div><div class="v good" id="sumAvg">-</div></div>
+      <div class="sum"><div class="k">최저 진입가</div><div class="v" id="sumMin">-</div></div>
+    </div>
+    <div class="sumnote" id="sumNote"></div>
+
+    <div class="notice">
+      <b>경매 물건은 법원 공고를 모은 집계 사이트 기준</b>입니다. 입찰 전 <b>대법원 법원경매정보</b>에서 매각기일·최저가·인수권리를 꼭 다시 확인하세요.
+    </div>
+
+    <div class="filterbox">
+      <div class="flabel">지역</div>
+      <div class="chips" id="regionChips">
+        <button class="chip on" data-region="all" onclick="setRegion('all')">전체</button>
+        <button class="chip" data-region="음성" onclick="setRegion('음성')">충북 음성</button>
+        <button class="chip" data-region="안산" onclick="setRegion('안산')">경기 안산</button>
+        <button class="chip" data-region="시흥" onclick="setRegion('시흥')">경기 시흥</button>
+        <button class="chip" data-region="기타" onclick="setRegion('기타')">기타(충남)</button>
+      </div>
+
+      <div class="flabel" style="margin-top:12px">유형</div>
+      <div class="chips" id="typeChips">
+        <button class="chip on" data-type="all" onclick="setType('all')">전체</button>
+        <button class="chip" data-type="deal" onclick="setType('deal')">일반 급매</button>
+        <button class="chip" data-type="auction" onclick="setType('auction')">경매 유찰</button>
+        <button class="chip" data-type="tenant" onclick="setType('tenant')">세끼고 매매</button>
+      </div>
+
+      <div class="flabel" style="margin-top:12px">최대 예산</div>
+      <div class="chips" id="budgetChips">
+        <button class="chip" data-budget="3000" onclick="setBudget(3000)">3천만 이하</button>
+        <button class="chip" data-budget="5000" onclick="setBudget(5000)">5천만 이하</button>
+        <button class="chip" data-budget="8000" onclick="setBudget(8000)">8천만 이하</button>
+        <button class="chip on" data-budget="0" onclick="setBudget(0)">전체</button>
+      </div>
+
+      <div class="row2">
+        <div class="flabel">정렬</div>
+        <select id="sortSel" class="sortSel" onchange="setSort(this.value)" aria-label="정렬 기준">
+          <option value="discount">할인율 높은 순</option>
+          <option value="price">가격 낮은 순</option>
+          <option value="yield">예상 수익률 순</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="listhead">
+      <div class="t">물건 목록</div>
+      <div class="c" id="listCount"></div>
+    </div>
+    <div id="list"></div>
+
+    <details class="info">
+      <summary>데이터 출처와 한계 (꼭 읽어 주세요)</summary>
+      <ul>
+        <li><b>실매물</b>: 네이버페이 부동산 단지 페이지에서 2026-12-02 07시에 확인한 매물·호가·실거래입니다. 매물은 수시로 바뀌므로 링크에서 다시 확인하세요.</li>
+        <li><b>경매</b>: 경매제로·리치고·옥트(auct.kr)·줍고·핀픽·리커버리랩 등 법원 공고 집계 사이트의 2026-11~12월 자료입니다. 기일 변경·취하가 있을 수 있습니다.</li>
+        <li><b>예상 월세</b>: ① 실제 세입자 조건(세끼고 매매) ② 국토부 월세 실거래 ③ 33m2(삼삼엠투) 실제 주간 임대료 × 52 ÷ 12 — 셋 중 근거가 있는 값만 넣었고, 추정은 카드에 “추정”으로 표시했습니다.</li>
+        <li><b>표면 수익률</b>은 월세 × 12 ÷ 매입가입니다. 단기임대는 공실·청소·33m2 수수료(3.3%)·세팅비를 빼지 않은 값이라 실제 수익은 더 낮습니다.</li>
+        <li>감정가가 시세보다 높은 물건(계룡 동아 등)은 감정가 대비 할인율이 커 보일 수 있습니다. 카드의 ‘시세 참고’를 함께 보세요.</li>
+        <li>휴대폰 크롬에서 이 파일을 연 뒤 메뉴 → <b>홈 화면에 추가</b>를 하면 앱처럼 바로 열 수 있습니다.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ============ 탭 2: 계산기 ============ -->
+  <section id="panelCalc" class="hidden">
+
+    <div class="calcbox">
+      <h2>매입 조건</h2>
+
+      <div class="field">
+        <label for="cPrice">매입가 (매매가·최저낙찰가)</label>
+        <div class="inp-unit"><input type="number" id="cPrice" inputmode="numeric" min="0" step="10" value="2100"><span class="unit">만원</span></div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="cReserve">방공제(최우선변제금)</label>
+          <select id="cReserve">
+            <option value="2500">2,500만 · 음성·비수도권·시흥 정왕</option>
+            <option value="2800">2,800만 · 안산</option>
+            <option value="4800">4,800만 · 배곧·은계·부천(과밀)</option>
+            <option value="5500">5,500만 · 서울</option>
+            <option value="0">0 · 오피스텔 등 미적용</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cLtv">LTV (대출 비율)</label>
+          <div class="inp-unit"><input type="number" id="cLtv" inputmode="numeric" min="0" max="100" step="5" value="70"><span class="unit">%</span></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="cRate">대출금리 (연)</label>
+          <div class="inp-unit"><input type="number" id="cRate" inputmode="decimal" min="0" step="0.1" value="4.5"><span class="unit">%</span></div>
+        </div>
+        <div class="field">
+          <label for="cTax">취득세</label>
+          <select id="cTax">
+            <option value="1.1">1.1% · 주택(85㎡ 이하)</option>
+            <option value="4.6">4.6% · 오피스텔</option>
+            <option value="0">0% · 직접 입력 안 함</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="cDeposit">보증금 (받는 돈)</label>
+          <div class="inp-unit"><input type="number" id="cDeposit" inputmode="numeric" min="0" step="10" value="200"><span class="unit">만원</span></div>
+        </div>
+        <div class="field">
+          <label for="cRent">월세 (단기임대는 월 순수익)</label>
+          <div class="inp-unit"><input type="number" id="cRent" inputmode="numeric" min="0" step="1" value="23"><span class="unit">만원</span></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="cFee">중개보수</label>
+          <div class="inp-unit"><input type="number" id="cFee" inputmode="decimal" min="0" step="0.1" value="0.5"><span class="unit">%</span></div>
+        </div>
+        <div class="field">
+          <label for="cEtc">기타비용 (등기·법무)</label>
+          <div class="inp-unit"><input type="number" id="cEtc" inputmode="numeric" min="0" step="10" value="50"><span class="unit">만원</span></div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:0">
+        <label for="cFixed">월 고정비 (관리비·수선·공실 대비)</label>
+        <div class="inp-unit"><input type="number" id="cFixed" inputmode="numeric" min="0" step="1" value="0"><span class="unit">만원</span></div>
+        <div class="hint">단기임대는 청소·수수료·비수기 공실을 월 몇 만 원으로 잡아 넣으면 실제에 가까워집니다.</div>
+      </div>
+    </div>
+
+    <div class="results">
+      <h2>계산 결과</h2>
+      <div class="big">
+        <div>
+          <div class="k">실제 필요 현금</div>
+          <div class="v"><span id="rCash">-</span><small>만원</small></div>
+        </div>
+        <div style="text-align:right">
+          <div class="k">연 실투자 수익률</div>
+          <div class="v" id="rYield" style="color:#6ee7b7">-</div>
+        </div>
+      </div>
+      <div class="rgrid">
+        <div class="r"><div class="k">대출금액</div><div class="v"><span id="rLoan">-</span><small>만원</small></div></div>
+        <div class="r"><div class="k">월 이자</div><div class="v"><span id="rInterest">-</span><small>만원</small></div></div>
+        <div class="r" id="rNetBox"><div class="k">월 순수익</div><div class="v"><span id="rNet">-</span><small>만원</small></div></div>
+        <div class="r"><div class="k">연 순수익</div><div class="v"><span id="rAnnual">-</span><small>만원</small></div></div>
+        <div class="r"><div class="k">취득세</div><div class="v"><span id="rTax">-</span><small>만원</small></div></div>
+        <div class="r"><div class="k">중개보수</div><div class="v"><span id="rFee">-</span><small>만원</small></div></div>
+        <div class="r"><div class="k">표면 수익률</div><div class="v" id="rSurface">-</div></div>
+        <div class="r"><div class="k">매입가 대비 월세</div><div class="v"><span id="rRentRatio">-</span></div></div>
+      </div>
+      <div class="rmsg" id="rMsg"></div>
+    </div>
+
+    <div class="calcbox">
+      <h2>내 물건 추가 (이 폰에 저장)</h2>
+      <div class="field">
+        <label for="sName">단지명 *</label>
+        <input type="text" id="sName" placeholder="예: 조원무궁화 103동 6층">
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="sRegion">지역</label>
+          <select id="sRegion">
+            <option value="음성">충북 음성</option>
+            <option value="안산">경기 안산</option>
+            <option value="시흥">경기 시흥</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sType">유형</label>
+          <select id="sType">
+            <option value="deal">일반 급매</option>
+            <option value="auction">경매 유찰</option>
+            <option value="tenant">세끼고 매매</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="sPrice">매입가 (만원)</label>
+          <input type="number" id="sPrice" inputmode="numeric" min="0" step="10" value="0">
+        </div>
+        <div class="field">
+          <label for="sRef">시세·감정가 (만원)</label>
+          <input type="number" id="sRef" inputmode="numeric" min="0" step="10" value="0">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="sDeposit">보증금 (만원)</label>
+          <input type="number" id="sDeposit" inputmode="numeric" min="0" step="10" value="0">
+        </div>
+        <div class="field">
+          <label for="sRent">월세 (만원)</label>
+          <input type="number" id="sRent" inputmode="numeric" min="0" step="1" value="0">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="sM2">전용면적 (㎡)</label>
+          <input type="number" id="sM2" inputmode="decimal" min="0" step="0.01" value="0">
+        </div>
+        <div class="field">
+          <label for="sOcc">임차 상태</label>
+          <select id="sOcc">
+            <option value="미확인">미확인</option>
+            <option value="공실">공실</option>
+            <option value="세입자">세입자 있음</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="sReserve">방공제</label>
+          <select id="sReserve">
+            <option value="2500">2,500만</option>
+            <option value="2800">2,800만</option>
+            <option value="4800">4,800만</option>
+            <option value="0">0 (오피스텔)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sTax">취득세</label>
+          <select id="sTax">
+            <option value="1.1">1.1% (주택)</option>
+            <option value="4.6">4.6% (오피스텔)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="sLink">링크 (네이버부동산·경매)</label>
+        <input type="url" id="sLink" placeholder="https://...">
+      </div>
+      <div class="field">
+        <label for="sNote">메모</label>
+        <textarea id="sNote" rows="2" placeholder="중개사 연락처, 만기, 수리 상태 등"></textarea>
+      </div>
+      <button class="btn primary" onclick="saveItem()" style="width:100%">저장하기</button>
+      <div class="hint" style="font-size:11.5px;color:#64748b;margin-top:8px">저장한 물건은 ‘스캐너’ 탭 목록 맨 위에 ‘내 물건’으로 표시됩니다. 크롬·삼성 인터넷 같은 브라우저로 열어야 이 폰에 저장됩니다.</div>
+    </div>
+
+    <div class="calcbox" id="myBox">
+      <h2>저장한 내 물건 <span id="myCount" style="font-size:13px;color:#64748b"></span></h2>
+      <div id="myList"></div>
+    </div>
+
+    <details class="info">
+      <summary>계산 방식</summary>
+      <ul>
+        <li><b>대출금</b> = 매입가 × LTV − 방공제(보수적). 오피스텔은 방공제를 빼지 않는 은행도 있어 ‘0’을 선택할 수 있습니다.</li>
+        <li><b>필요 현금</b> = 매입가 + 취득세 + 중개보수 + 기타비용 − 보증금 − 대출금.</li>
+        <li><b>월 이자</b> = 대출금 × 금리 ÷ 12 (만기일시·이자만 기준). 원리금균등이면 더 많아집니다.</li>
+        <li><b>월 순수익</b> = 월세 − 월 이자 − 월 고정비. <b>연 실투자 수익률</b> = 월 순수익 × 12 ÷ 필요 현금.</li>
+        <li>5,000만 원 안팎 소액은 은행 최소 대출금액(보통 1,000만 원)에 걸려 사실상 현금 매수에 가까울 수 있습니다.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button class="tab on" id="tabScan" onclick="switchTab('scan')"><span class="ic">🔍</span>급매·경매</button>
+  <button class="tab" id="tabCalc" onclick="switchTab('calc')"><span class="ic">🧮</span>수익률 계산기</button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===LOGIC-START=== */
+/* =========================================================
+   실제 확인된 데이터 (2026-12-02 기준)
+   price/ref/dep/rent/reserve/취득세 모두 '만원' 단위, 취득세·금리만 %
+   ========================================================= */
+var DATA = [
+  /* ---------- 충북 음성 · 조원무궁화아파트 (대소읍 부윤리 130-17, 388세대, 1995) ---------- */
+  {id:'jw-102-2a', name:'조원무궁화 102동 2층', region:'음성', addr:'충북 음성 대소읍 부윤리 130-17',
+   m2:27.63, py:'12평', floor:'2/10층 · 남향', type:'tenant',
+   price:2100, ref:2500, refLabel:'부동산원 시세 상한', market:2200, marketLabel:'KB 매매 일반가 2,200',
+   occ:'세입자', dep:null, rent:20, rentLabel:'표기 “20에 임차중”',
+   reserve:2500, tax:1.1,
+   link:'https://new.land.naver.com/complexes/15332', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-02 07시 조회',
+   note:'12평 매물 중 최저가. 보증금이 20만인지 200만인지 표기가 불명확해 계산기에 넣을 때 확인이 필요합니다. 입주는 협의.'},
+
+  {id:'jw-103-15', name:'조원무궁화 103동 15층', region:'음성', addr:'충북 음성 대소읍 부윤리 130-17',
+   m2:27.63, py:'12평', floor:'15/15층 · 동향', type:'deal',
+   price:2200, ref:2500, refLabel:'부동산원 시세 상한', market:2150, marketLabel:'최근 1년 실거래 중간값 2,150',
+   occ:'공실', dep:200, rent:23, rentLabel:'추정 200/23 (2026-10-06 실거래 200/25)',
+   reserve:2500, tax:1.1,
+   link:'https://new.land.naver.com/complexes/15332', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-02 07시 조회',
+   note:'즉시입주 가능, 2026년 4월 보일러 교체. 12평 공실 매물 중 가장 싸고 상태 언급이 좋습니다.'},
+
+  {id:'jw-101-7', name:'조원무궁화 101동 7층', region:'음성', addr:'충북 음성 대소읍 부윤리 130-17',
+   m2:27.63, py:'12평', floor:'7/15층 · 남향', type:'tenant',
+   price:2300, ref:2500, refLabel:'부동산원 시세 상한', market:2150, marketLabel:'최근 1년 실거래 중간값 2,150',
+   occ:'세입자', dep:200, rent:23, rentLabel:'세입자 200/23',
+   reserve:2500, tax:1.1,
+   link:'https://new.land.naver.com/complexes/15332', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-02 07시 조회',
+   note:'세끼고 매매. 냉장고·가스렌지·세탁기 포함, 만기 2027년 11월 — 만기까지 임대수익이 바로 붙습니다.'},
+
+  {id:'jw-101-6', name:'조원무궁화 101동 6층', region:'음성', addr:'충북 음성 대소읍 부윤리 130-17',
+   m2:27.63, py:'12평', floor:'6/15층 · 남향', type:'tenant',
+   price:2300, ref:2500, refLabel:'부동산원 시세 상한', market:2150, marketLabel:'최근 1년 실거래 중간값 2,150',
+   occ:'세입자', dep:100, rent:22, rentLabel:'세입자 100/22',
+   reserve:2500, tax:1.1,
+   link:'https://new.land.naver.com/complexes/15332', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-02 07시 조회',
+   note:'세끼고 매매. 보증금이 낮아(100만) 인수 부담이 적은 편입니다. 냉장고·가스렌지 포함.'},
+
+  {id:'jw-102-4', name:'조원무궁화 102동 4층', region:'음성', addr:'충북 음성 대소읍 부윤리 130-17',
+   m2:27.63, py:'12평', floor:'4/10층 · 남향', type:'tenant',
+   price:2400, ref:2500, refLabel:'부동산원 시세 상한', market:2150, marketLabel:'최근 1년 실거래 중간값 2,150',
+   occ:'세입자', dep:200, rent:23, rentLabel:'세입자 200/23',
+   reserve:2500, tax:1.1,
+   link:'https://new.land.naver.com/complexes/15332', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-02 07시 조회',
+   note:'세끼고 매매. 102동은 10층짜리(101·103동은 15층)라 저층부 물건입니다.'},
+
+  {id:'jw-102-2b', name:'조원무궁화 102동 2층 (100/25)', region:'음성', addr:'충북 음성 대소읍 부윤리 130-17',
+   m2:27.63, py:'12평', floor:'2/10층 · 남향', type:'tenant',
+   price:2400, ref:2500, refLabel:'부동산원 시세 상한', market:2150, marketLabel:'최근 1년 실거래 중간값 2,150',
+   occ:'세입자', dep:100, rent:25, rentLabel:'세입자 100/25',
+   reserve:2500, tax:1.1,
+   link:'https://new.land.naver.com/complexes/15332', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-02 07시 조회',
+   note:'세끼고 매매. 월세 25만은 이 단지 12평 실거래 중 가장 높은 수준(2026-10-06 200/25).'},
+
+  {id:'jw-103-13', name:'조원무궁화 103동 13층', region:'음성', addr:'충북 음성 대소읍 부윤리 130-17',
+   m2:27.63, py:'12평', floor:'13/15층 · 동향', type:'tenant',
+   price:2450, ref:2500, refLabel:'부동산원 시세 상한', market:2150, marketLabel:'최근 1년 실거래 중간값 2,150',
+   occ:'세입자', dep:100, rent:27, rentLabel:'세입자 100/27',
+   reserve:2500, tax:1.1,
+   link:'https://new.land.naver.com/complexes/15332', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-02 07시 조회',
+   note:'현재 임차중, 세안고. 월세 27만은 이 단지에서 확인된 가장 높은 월세입니다. 고층·동향.'},
+
+  {id:'jw-102-mid', name:'조원무궁화 102동 중층', region:'음성', addr:'충북 음성 대소읍 부윤리 130-17',
+   m2:27.63, py:'12평', floor:'중/10층 · 남향', type:'deal',
+   price:2700, ref:2500, refLabel:'부동산원 시세 상한', market:2150, marketLabel:'최근 1년 실거래 중간값 2,150',
+   occ:'입주협의', dep:200, rent:23, rentLabel:'추정 200/23',
+   reserve:2500, tax:1.1,
+   link:'https://new.land.naver.com/complexes/15332', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-02 07시 조회',
+   note:'“집이 깨끗함, 입주 협의 가능”. 다만 2,700만은 시세 상한(2,500)보다 비싼 호가라 급매로 보기 어렵습니다.'},
+
+  {id:'jw-103-5-58', name:'조원무궁화 103동 5층 (16평)', region:'음성', addr:'충북 음성 대소읍 부윤리 130-17',
+   m2:40.23, py:'16평', floor:'5/15층 · 남향', type:'deal',
+   price:3300, ref:3500, refLabel:'부동산원 시세 상한', market:3200, marketLabel:'16평 실거래 3,100~3,600(거래 드묾)',
+   occ:'미확인', dep:300, rent:30, rentLabel:'추정 300/30 (같은 단지 16평 매물 안내)',
+   reserve:2500, tax:1.1,
+   link:'https://new.land.naver.com/complexes/15332', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-02 07시 조회',
+   note:'“임대하기 좋은 아파트 저렴한 가격” — 임차 여부가 표기되지 않았습니다. 16평은 최근 1년 매매가 1건뿐이라 시세 확인이 어렵습니다.'},
+
+  {id:'jw-103-6-58', name:'조원무궁화 103동 6층 (16평)', region:'음성', addr:'충북 음성 대소읍 부윤리 130-17',
+   m2:40.23, py:'16평', floor:'6/15층 · 남향', type:'deal',
+   price:3300, ref:3500, refLabel:'부동산원 시세 상한', market:3200, marketLabel:'16평 실거래 3,100~3,600(거래 드묾)',
+   occ:'공실', dep:300, rent:30, rentLabel:'추정 300/30 (같은 단지 16평 매물 안내)',
+   reserve:2500, tax:1.1,
+   link:'https://new.land.naver.com/complexes/15332', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-02 07시 조회',
+   note:'욕실 리모델링·도배 완료, “사진 그대로 급매물 즉시입주”. 명일(11.17)·지평(11.23) 두 중개사에 중복 등록된 물건입니다.'},
+
+  {id:'jw-103-1-58', name:'조원무궁화 103동 1층 (16평)', region:'음성', addr:'충북 음성 대소읍 부윤리 130-17',
+   m2:40.23, py:'16평', floor:'1/15층 · 남향', type:'deal',
+   price:3500, ref:3500, refLabel:'부동산원 시세 상한', market:3200, marketLabel:'16평 실거래 3,100~3,600(거래 드묾)',
+   occ:'공실', dep:300, rent:30, rentLabel:'안내 “월 300에 30도 가능”',
+   reserve:2500, tax:1.1,
+   link:'https://new.land.naver.com/complexes/15332', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-02 07시 조회',
+   note:'공실, “월 300에 30도 가능”이라고 임대 조건을 직접 제시한 물건. 1층이라는 점은 감안해야 합니다.'},
+
+  /* ---------- 충북 음성 · 경매 ---------- */
+  {id:'giheung-1814', name:'기흥2차 102동 1008호', region:'음성', addr:'충북 음성 대소면 삼정리 610-5',
+   m2:59.96, py:'18.1평', floor:'10층 / 2002년 준공', type:'auction',
+   price:6208, ref:9700, refLabel:'감정가', market:7301, marketLabel:'핀픽 AI 예측시세 7,301(거래 9건)',
+   occ:'미확인', dep:300, rent:32, rentLabel:'추정 300/32 (음성 18평대 월세 기준)',
+   reserve:2500, tax:1.1,
+   auc:{case:'2025타경1814', court:'청주지법 충주지원 경매3계', date:'2026-12-07 10:00', fail:'2회 유찰', bidDep:'620만(10%)'},
+   link:'https://m.richgo.ai/auctionMobile/C65HKBPN', linkLabel:'리치고 물건 상세',
+   source:'리치고·옥트·줍고·핀픽 2026-12-02 조회 (기일 D-5)',
+   note:'9,700 → 7,760 → 6,208으로 두 번 유찰. 매각결정 2026-12-14. 점유와 인수권리는 집계 사이트에서 확인되지 않아 법원 원문 확인이 필요합니다.'},
+
+  /* ---------- 경기 안산 · 고잔동 ---------- */
+  {id:'centerheim-5500', name:'센터하임 20㎡ (48C1)', region:'안산', addr:'경기 안산 단원구 고잔동 527-2',
+   m2:20.46, py:'6.2평', floor:'3/12층 · 동향', type:'deal',
+   price:5500, ref:5400, refLabel:'최근 실거래(2026-11-25)', market:null, marketLabel:'',
+   occ:'공실', dep:33, rent:99, rentLabel:'단기임대 주 22.9만 × 52 ÷ 12',
+   reserve:2800, tax:4.6,
+   link:'https://new.land.naver.com/complexes/112731', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-01 · 33m2 호실 7건 확인',
+   note:'즉시입주, 용도 겸용, 관리비 9만, 취득세 약 253만. 33m2 고잔동에서 7실·후기 92건으로 가장 활발한 건물. 다만 최근 실거래(5,400)와 비슷해 ‘급매’라기보다 시세 수준입니다.'},
+
+  {id:'libelle-6800', name:'리베르 20㎡ (48A2-1)', region:'안산', addr:'경기 안산 단원구 고잔동 526',
+   m2:20.77, py:'6.3평', floor:'저층 · 북향', type:'deal',
+   price:6800, ref:7250, refLabel:'최근 실거래(2026-10-23)', market:null, marketLabel:'',
+   occ:'미확인', dep:33, rent:91, rentLabel:'단기임대 주 21만 × 52 ÷ 12',
+   reserve:2800, tax:4.6,
+   link:'https://new.land.naver.com/complexes/118171', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-01 · 33m2 호실 5건 확인',
+   note:'7,000 → 6,800으로 200만 원 인하된 매물. 용도 주거용, 관리비 12만, 주차 0.7대/세대. 33m2 5실·후기 29건, 고대병원 보호자·실습생 수요.'},
+
+  {id:'avenue-8700', name:'에비뉴큐브시티 23㎡ (56B)', region:'안산', addr:'경기 안산 단원구 고잔동 520',
+   m2:22.03, py:'6.7평', floor:'중층 · 남향', type:'deal',
+   price:8700, ref:8800, refLabel:'실거래(2026-09-03)', market:9000, marketLabel:'전세 9,000',
+   occ:'미확인', dep:33, rent:91, rentLabel:'단기임대 주 21만 × 52 ÷ 12',
+   reserve:2800, tax:4.6,
+   link:'https://new.land.naver.com/complexes/122488', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-01 · 33m2 호실 3건 확인',
+   note:'33m2 3실·후기 53건. 8천만 예산을 넘고, 매물 12건 중 9,000만 원대가 6건이라 급매 매력은 낮습니다.'},
+
+  {id:'riverville-1118', name:'고잔리슈빌에스 1118호', region:'안산', addr:'경기 안산 단원구 고잔동 528-4',
+   m2:22.73, py:'6.9평', floor:'11층 / 2020년 준공', type:'auction',
+   price:7140, ref:10200, refLabel:'감정가', market:null, marketLabel:'',
+   occ:'미확인', dep:33, rent:95, rentLabel:'추정 (고잔동 33m2 주 20~25만)',
+   reserve:2800, tax:4.6,
+   auc:{case:'2025타경53402', court:'수원지법 안산지원', date:'2026-12-22 10:00', fail:'1회 유찰', bidDep:'714만(10%)'},
+   link:'https://m.richgo.ai/auctionMobile/C84OZOZP', linkLabel:'리치고 물건 상세',
+   source:'리치고 2026-12-02 조회 · 같은 사건 12층 1217호도 동일 조건',
+   note:'감정 1억200 → 7,140(70%). 한 번 더 유찰되면 4,998만(감정 49%)까지 내려갑니다. 33m2 등록 여부는 확인되지 않았습니다.'},
+
+  {id:'riverville-406', name:'고잔리슈빌에스 406호', region:'안산', addr:'경기 안산 단원구 고잔동 528-4',
+   m2:21.97, py:'6.6평', floor:'4층 / 2020년 준공', type:'auction',
+   price:4704, ref:9600, refLabel:'감정가', market:8910, marketLabel:'같은 건물·면적 1년 실거래 평균 8,910(5건)',
+   occ:'미확인', dep:33, rent:95, rentLabel:'추정 (고잔동 33m2 주 20~25만)',
+   reserve:2800, tax:4.6, risk:true,
+   auc:{case:'2025타경53710', court:'수원지법 안산지원', date:'2026-12-30 10:30 (공고 전 예정)', fail:'2회 유찰', bidDep:'470만(10%)'},
+   link:'https://auctionzero.co.kr/경매/경기/안산시-단원구/2025타경53710-고잔동-고잔리슈빌에스-오피스텔', linkLabel:'경매제로 물건 상세',
+   source:'경매제로 2026-12-02 조회',
+   note:'시세(8,910)의 약 53%로 가격은 좋지만, <b>인수할 권리가 있을 수 있고 대항력 있는 임차인이 1명</b> 있습니다. 명도·보증금 인수 위험을 감수해야 합니다.'},
+
+  /* ---------- 경기 시흥 · 정왕동·배곧동 ---------- */
+  {id:'pinehill-5000', name:'파인힐 23.16㎡', region:'시흥', addr:'경기 시흥 정왕동 1366-14',
+   m2:23.16, py:'7평', floor:'6~12층대 / 2003년 준공', type:'deal',
+   price:5000, ref:6500, refLabel:'KB시세 일반가(2026-11-27)', market:6400, marketLabel:'매물 평균 6,400',
+   occ:'미확인', dep:33, rent:82, rentLabel:'단기임대 주 19만 × 52 ÷ 12',
+   reserve:2500, tax:4.6,
+   link:'https://new.land.naver.com/complexes/15336', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-01 · 33m2 호실 1건(후기 33)',
+   note:'777세대, 실거래 4,900~5,000(2026-08~10). 33m2 주 19만·관리비 주 4만으로 관리비가 가장 낮습니다. 다만 23년차라 배관·보일러·샷시 수리비를 봐야 합니다.'},
+
+  {id:'megapolis-5200', name:'메가폴리스 25㎡ (53A)', region:'시흥', addr:'경기 시흥 정왕동 2164-2',
+   m2:25, py:'7.6평', floor:'2층 / 2005년 준공', type:'deal',
+   price:5200, ref:5450, refLabel:'KB시세 상한(22.5㎡)', market:4650, marketLabel:'KB 하한 4,650',
+   occ:'미확인', dep:33, rent:78, rentLabel:'단기임대 주 18만 × 52 ÷ 12',
+   reserve:2500, tax:4.6,
+   link:'https://new.land.naver.com/complexes/18126', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-01 · 33m2 호실 2건(후기 22)',
+   note:'974세대. 2026-11-18 실거래 7,000(42㎡), 2026-09 22.5㎡ 3,500, 2026-04 경매 낙찰 5,217(감정 7,800의 67%). 시화공단 출장 수요. 후기에 벌레 언급이 있습니다.'},
+
+  {id:'yuho1-8100', name:'배곧 유호 N-CITY 1차 24㎡', region:'시흥', addr:'경기 시흥 배곧동 200-2',
+   m2:24.42, py:'7.4평', floor:'즉시입주 매물 / 2018년 준공', type:'deal',
+   price:8100, ref:8045, refLabel:'실거래 12개월 평균', market:8225, marketLabel:'전세 중위 8,225 (전세가율 102%)',
+   occ:'미확인', dep:33, rent:95, rentLabel:'단기임대 주 22만 × 52 ÷ 12',
+   reserve:4800, tax:4.6,
+   link:'https://new.land.naver.com/complexes/112297', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-01 · 33m2 5실(후기 40)',
+   note:'679세대, 33m2 배곧에서 가장 두꺼운 5실·후기 40건. 8,100 즉시입주 / 8,900~9,500은 세안고. 전세가율 102%라 전세로 돌리면 실투자금이 거의 0이 됩니다.'},
+
+  {id:'etos-7800', name:'배곧 에토스 22.92㎡', region:'시흥', addr:'경기 시흥 배곧동 223-2',
+   m2:22.92, py:'6.9평', floor:'12층 / 2019년 준공', type:'deal',
+   price:7800, ref:8617, refLabel:'실거래 12개월 평균(6건)', market:8037, marketLabel:'전세 중위 8,037',
+   occ:'미확인', dep:33, rent:82, rentLabel:'단기임대 주 19만 × 52 ÷ 12',
+   reserve:4800, tax:4.6,
+   link:'https://new.land.naver.com/complexes/125046', linkLabel:'네이버부동산 단지',
+   source:'네이버페이 부동산 2026-12-01 · 33m2 2실(후기 19)',
+   note:'288세대, 2026-11-23 실거래 7,800·8,000. 단지 최고가(9,300, 2026-04) 대비 낮은 호가. 호텔 대체 장기체류 수요가 후기에 나옵니다.'},
+
+  {id:'deowell-948', name:'거북섬더웰 1246호', region:'시흥', addr:'경기 시흥 정왕동 2638',
+   m2:19.26, py:'5.8평', floor:'12층 / 2023년 준공', type:'auction',
+   price:3528, ref:7200, refLabel:'감정가', market:null, marketLabel:'',
+   occ:'미확인', dep:33, rent:80, rentLabel:'단기임대 주 18.5만 × 52 ÷ 12',
+   reserve:2500, tax:4.6,
+   auc:{case:'2025타경948', court:'수원지법 안산지원 경매11계', date:'2026-12-30 10:00', fail:'2회 유찰', bidDep:'353만(10%)'},
+   link:'https://m.richgo.ai/auctionMobile/C26IMTED', linkLabel:'리치고 물건 상세',
+   source:'리치고·리커버리랩 2026-12-02 조회',
+   note:'감정 7,200 → 3,528(49%). 조사된 임차 내역이 없어 소유자 점유 가능성이 있습니다(명도 필요). 3,500만 원대 진입은 이 목록에서 가장 낮은 축입니다.'},
+
+  {id:'deowell-941', name:'거북섬더웰 931호', region:'시흥', addr:'경기 시흥 정왕동 2638',
+   m2:19.26, py:'5.8평', floor:'9층 / 2023년 준공', type:'auction',
+   price:4830, ref:6900, refLabel:'감정가', market:null, marketLabel:'',
+   occ:'공실', dep:33, rent:80, rentLabel:'단기임대 주 18.5만 × 52 ÷ 12',
+   reserve:2500, tax:4.6,
+   auc:{case:'2025타경941', court:'수원지법 안산지원', date:'2026-12-17 10:00', fail:'1회 유찰', bidDep:'483만(10%)'},
+   link:'https://auct.kr/search?q=2025%ED%83%80%EA%B2%BD941', linkLabel:'경매 검색(옥트)',
+   source:'시흥 오피스텔 조사 보고서(2026-12-01) · 옥트',
+   note:'임차인 없음. 같은 건물 947호(감정 8,000)는 2026-11-17에 5,690(71.1%)에 낙찰됐습니다 — 이 물건의 4,830이 실제로 낙찰될 수 있는지 가늠할 비교 사례입니다.'},
+
+  {id:'yuho2-50090', name:'배곧 유호 N-CITY 2차 314호', region:'시흥', addr:'경기 시흥 배곧동 229-1',
+   m2:24.42, py:'7.4평', floor:'3층 / 2018년 준공', type:'auction',
+   price:4802, ref:9800, refLabel:'감정가', market:null, marketLabel:'',
+   occ:'세입자', dep:1050, rent:95, rentLabel:'단기임대 주 22만 × 52 ÷ 12',
+   reserve:4800, tax:4.6, risk:true,
+   auc:{case:'2026타경50090', court:'수원지법 안산지원', date:'기일 미확인', fail:'확인 필요', bidDep:'확인 필요'},
+   link:'https://auct.kr/search?q=2026%ED%83%80%EA%B2%BD50090', linkLabel:'경매 검색(옥트)',
+   source:'시흥 오피스텔 조사 보고서(2026-12-01)',
+   note:'감정 9,800 → 4,802(49%)로 가격은 매력적이지만 <b>대항력 있는 임차인(임차권등기)</b>이 있어 보증금 1,050만 원을 인수해야 합니다. 기일과 권리는 법원 원문 확인이 필수입니다.'},
+
+  /* ---------- 기타(충남) · 경매 ---------- */
+  {id:'gyeryong-20610', name:'계룡 동아 104동 1302호', region:'기타', addr:'충남 계룡 엄사면 엄사리 281',
+   m2:59.67, py:'18.1평', floor:'13/15층 / 1994년 준공', type:'auction',
+   price:6580, ref:9400, refLabel:'감정가', market:8050, marketLabel:'매매 중위 8,050(12개월 12건)',
+   occ:'공실', dep:1000, rent:40, rentLabel:'실거래 월세 1,000/40 (2026-11-03)',
+   reserve:2500, tax:1.1,
+   auc:{case:'2025타경20610', court:'대전지법 논산지원', date:'2026-12-07 10:00', fail:'1회 유찰', bidDep:'1,316만(20% 특별조건)'},
+   link:'https://auctionzero.co.kr/경매/충남/계룡시/2025타경20610-엄사면-동아아파트', linkLabel:'경매제로 물건 상세',
+   source:'충청도 경매 조사 보고서(2026-11-26) · 경매제로',
+   note:'394세대. 현황조사서에 <b>“전입세대 없음”</b>으로 공실이 확인된 유일한 300세대 단지이고 인수할 권리도 없습니다. 다만 보증금이 최저가의 20%(다른 물건은 10%)인 특별매각조건입니다. 감정가(9,400)가 시세(8,050)보다 높아 할인율이 크게 보입니다.'},
+
+  {id:'samil-12825', name:'천안 삼일원앙 101동 806호', region:'기타', addr:'충남 천안 서북구 성거읍 저리 53-2',
+   m2:37.92, py:'11.5평', floor:'8/11층 / 1998년 준공', type:'auction',
+   price:5110, ref:7300, refLabel:'감정가', market:6700, marketLabel:'매매 중위 6,700(12개월 9건)',
+   occ:'소유자 점유', dep:500, rent:40, rentLabel:'실거래 월세 500/40',
+   reserve:2500, tax:1.1,
+   auc:{case:'2025타경12825', court:'대전지법 천안지원', date:'2026-12-08 10:00', fail:'1회 유찰', bidDep:'511만(10%)'},
+   link:'https://auctionzero.co.kr/경매/충남/천안시-서북구/2025타경12825-성거읍-삼일원앙아파트', linkLabel:'경매제로 물건 상세',
+   source:'충청도 경매 조사 보고서(2026-11-26) · 국토부 실거래',
+   note:'494세대. 임차인은 없지만 소유자가 거주(폐문)해 명도가 필요합니다. 최근 매매 6,500(2026-11-21), 월세 500/35~40이 계속 나옵니다.'},
+
+  {id:'taeheon-12913', name:'아산 태헌장미2차 101동 109호', region:'기타', addr:'충남 아산 음봉면 산동리 420-1',
+   m2:59.34, py:'18평', floor:'1/12층 / 1996년 준공', type:'auction',
+   price:5950, ref:8500, refLabel:'감정가', market:8000, marketLabel:'실거래 8,000(2026-10-27)',
+   occ:'세입자 없음', dep:1000, rent:50, rentLabel:'실거래 월세 1,000/50',
+   reserve:2500, tax:1.1,
+   auc:{case:'2025타경12913[2]', court:'대전지법 천안지원', date:'2026-12-15 10:00', fail:'1회 유찰', bidDep:'595만(10%)'},
+   link:'https://auctionzero.co.kr/경매/충남/아산시/2025타경12913-음봉면-아파트', linkLabel:'경매제로 물건 상세',
+   source:'충청도 경매 조사 보고서(2026-11-26) · 국토부 실거래',
+   note:'348세대. 공유물분할경매라 공유자 간 분쟁이 남아 있고, 토지·비닐하우스가 매각 대상에 포함되는지 명세서 확인이 필요합니다. 전세 7,000.'},
+
+  {id:'mokcheon-10267', name:'천안 목천동우1차 106동 514호', region:'기타', addr:'충남 천안 동남구 목천읍 신계리 422',
+   m2:39.95, py:'12.1평', floor:'5층 / 1997년 준공', type:'auction',
+   price:2058, ref:4200, refLabel:'감정가', market:3750, marketLabel:'매매 중위 3,750(2026-11)',
+   occ:'거주자 미확인', dep:300, rent:30, rentLabel:'실거래 월세 300/30',
+   reserve:2500, tax:1.1,
+   auc:{case:'2026타경10267', court:'대전지법 천안지원', date:'12-22 예정 (공고 전)', fail:'2회 유찰', bidDep:'206만(10%)'},
+   link:'https://auct.kr/search?q=2026%ED%83%80%EA%B2%BD10267', linkLabel:'경매 검색(옥트)',
+   source:'충청도 경매 조사 보고서(2026-11-26) · 국토부 실거래',
+   note:'1,965세대 대단지. 감정 4,200 → 2,058(49%)로 이 목록에서 가장 싼 진입가. 집계 사이트 기준 임차인 없음·인수권리 없음이지만 거주자는 확인되지 않았고 기일이 아직 공고 전입니다.'}
+];
+
+
+/* =========================================================
+   data/realestate.json 새로고침
+   내장 DATA는 그대로 fallback (로딩 전·오프라인에서도 화면 유지)
+   ========================================================= */
+var DATA_UPDATED_AT = '2026-12-02 11:20 KST';
+var DATA_URL = './data/realestate.json';
+
+function fmtUpdated(v){ return String(v || '').replace(/\s*KST\s*$/i, ''); }
+function setUpdatedAt(v){
+  if (!v) return;
+  DATA_UPDATED_AT = v;
+  var t = fmtUpdated(v);
+  var a = document.getElementById('updatedAt');
+  var b = document.getElementById('updatedAt2');
+  if (a) a.textContent = t;
+  if (b) b.textContent = t;
+}
+function normItem(it){
+  if (!it || !it.id) return null;
+  var o = {};
+  for (var k in it) if (it.hasOwnProperty(k)) o[k] = it[k];
+  o.price = num(o.price);
+  if (o.ref) o.ref = num(o.ref);
+  if (o.rent !== null && o.rent !== undefined && o.rent !== '') o.rent = num(o.rent);
+  if (o.dep !== null && o.dep !== undefined && o.dep !== '') o.dep = num(o.dep);
+  if (!o.type) o.type = 'deal';
+  return o;
+}
+function setRefreshBusy(on, msg){
+  var b = document.getElementById('refreshBtn');
+  if (!b) return;
+  b.disabled = !!on;
+  b.innerHTML = on ? '<span class="sp">⟳</span> ' + (msg || '불러오는 중') : '⟳ 새로고침';
+}
+function loadRemoteData(manual){
+  setRefreshBusy(true, manual ? '불러오는 중' : '확인 중');
+  fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' })
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(payload){
+      var items = payload && payload.items;
+      if (!items || !items.length) throw new Error('empty');
+      var clean = [];
+      for (var i = 0; i < items.length; i++){ var o = normItem(items[i]); if (o) clean.push(o); }
+      if (!clean.length) throw new Error('bad');
+      DATA = clean;
+      setUpdatedAt(payload.updated_at);
+      renderAll();
+      setRefreshBusy(false);
+      toast('최신 목록을 불러왔습니다 (' + clean.length + '건)');
+    })
+    .catch(function(){
+      setRefreshBusy(false);
+      if (manual) toast('새 목록을 못 받았어요 · 내장 목록 그대로 보여 드립니다');
+    });
+}
+
+var REGION_LABEL = {all:'전체', '음성':'충북 음성', '안산':'경기 안산', '시흥':'경기 시흥', '기타':'기타(충남)'};
+var TYPE_LABEL = {all:'전체', deal:'일반 급매', auction:'경매 유찰', tenant:'세끼고 매매'};
+
+function comma(n){
+  if (!isFinite(n)) return '—';
+  var neg = n < 0;
+  var s = String(Math.round(Math.abs(n)));
+  var out = '';
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 === 0) out += ',';
+    out += s.charAt(i);
+  }
+  return (neg ? '-' : '') + out;
+}
+function num(v){
+  if (v === null || v === undefined) return 0;
+  var n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+  return isFinite(n) ? n : 0;
+}
+function round1(x){ return Math.round(x * 10) / 10; }
+
+function discountOf(it){
+  if (!it || !it.price || !it.ref || it.ref <= 0) return null;
+  return (1 - it.price / it.ref) * 100;
+}
+function yieldOf(it){
+  if (!it || !it.price || it.rent === null || it.rent === undefined) return null;
+  return it.rent * 12 / it.price * 100;
+}
+function itemYieldRaw(it){ return yieldOf(it); }
+
+function passesFilter(it, st){
+  if (st.region !== 'all' && it.region !== st.region) return false;
+  if (st.type !== 'all' && it.type !== st.type) return false;
+  if (st.budget && st.budget > 0 && it.price > st.budget) return false;
+  return true;
+}
+function filterItems(items, st){
+  var out = [];
+  for (var i = 0; i < items.length; i++) if (passesFilter(items[i], st)) out.push(items[i]);
+  return out;
+}
+function sortItems(items, key){
+  var arr = items.slice();
+  arr.sort(function(a, b){
+    var av, bv;
+    if (key === 'price') {
+      return a.price - b.price;
+    }
+    if (key === 'yield') {
+      av = yieldOf(a); bv = yieldOf(b);
+      if (av === null && bv === null) return a.price - b.price;
+      if (av === null) return 1;
+      if (bv === null) return -1;
+      if (bv !== av) return bv - av;
+      return a.price - b.price;
+    }
+    av = discountOf(a); bv = discountOf(b);
+    if (av === null && bv === null) return a.price - b.price;
+    if (av === null) return 1;
+    if (bv === null) return -1;
+    if (bv !== av) return bv - av;
+    return a.price - b.price;
+  });
+  return arr;
+}
+function summarize(items){
+  var sum = 0, cnt = 0, min = null;
+  for (var i = 0; i < items.length; i++) {
+    var d = discountOf(items[i]);
+    if (d !== null) { sum += d; cnt++; }
+    if (min === null || items[i].price < min) min = items[i].price;
+  }
+  return {
+    count: items.length,
+    avgDiscount: cnt ? round1(sum / cnt) : null,
+    minPrice: min
+  };
+}
+
+/* 계산기 핵심 로직 */
+function computeFinance(inp){
+  var price = num(inp.price);
+  var ltv = num(inp.ltv);
+  var rate = num(inp.rate);
+  var deposit = num(inp.deposit);
+  var rent = num(inp.rent);
+  var taxRate = num(inp.taxRate);
+  var feeRate = num(inp.feeRate);
+  var etc = num(inp.etc);
+  var reserve = num(inp.reserve);
+  var fixed = num(inp.fixed);
+
+  var tax = price * taxRate / 100;
+  var fee = price * feeRate / 100;
+  var loanRaw = price * ltv / 100 - reserve;
+  var loan = loanRaw > 0 ? loanRaw : 0;
+  var cash = price + tax + fee + etc - deposit - loan;
+  var interest = loan * rate / 100 / 12;
+  var net = rent - interest - fixed;
+  var annual = net * 12;
+  var yieldPct = cash > 0 ? annual / cash * 100 : null;
+  var surface = price > 0 ? rent * 12 / price * 100 : null;
+  var rentRatio = price > 0 ? rent / price * 100 : null;
+
+  return {
+    tax: tax, fee: fee, loanRaw: loanRaw, loan: loan, cash: cash,
+    interest: interest, net: net, annual: annual,
+    yieldPct: yieldPct, surface: surface, rentRatio: rentRatio
+  };
+}
+
+/* localStorage에서 내 물건 불러오기 (실패해도 앱은 동작) */
+function loadUserItems(store){
+  try {
+    var raw = store.getItem('rebScanItems_v1');
+    if (!raw) return [];
+    var arr = JSON.parse(raw);
+    if (Object.prototype.toString.call(arr) !== '[object Array]') return [];
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var it = arr[i];
+      if (!it || !it.id || !it.name || !isFinite(Number(it.price)) || Number(it.price) <= 0) continue;
+      if (!REGION_LABEL[it.region]) it.region = '기타';
+      if (it.type !== 'auction' && it.type !== 'tenant' && it.type !== 'deal') it.type = 'deal';
+      if (it.dep === undefined) it.dep = null;
+      if (it.rent === undefined) it.rent = null;
+      if (it.ref === undefined) it.ref = null;
+      out.push(it);
+    }
+    return out;
+  } catch (e) { return []; }
+}
+function saveUserItems(store, items){
+  try { store.setItem('rebScanItems_v1', JSON.stringify(items)); return true; }
+  catch (e) { return false; }
+}
+/* ===LOGIC-END=== */
+
+/* =========================================================
+   화면(UI)
+   ========================================================= */
+var LS = (function(){
+  try { if (window.localStorage) return window.localStorage; } catch (e) {}
+  return { getItem: function(){ return null; }, setItem: function(){} };
+})();
+
+var state = {region:'all', type:'all', budget:0, sort:'discount'};
+var userItems = loadUserItems(LS);
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function toast(msg){
+  var t = $('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.className = 'show';
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(function(){ t.className = ''; }, 2200);
+}
+
+function allItems(){
+  var out = DATA.slice();
+  for (var i = 0; i < userItems.length; i++) out.push(userItems[i]);
+  return out;
+}
+function findItem(id){
+  var all = allItems();
+  for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+  return null;
+}
+
+/* ---------- 필터·정렬 ---------- */
+function setRegion(r){
+  state.region = r;
+  markChips('regionChips', 'region', r);
+  renderList();
+}
+function setType(t){
+  state.type = t;
+  markChips('typeChips', 'type', t);
+  renderList();
+}
+function setBudget(b){
+  state.budget = Number(b) || 0;
+  markChips('budgetChips', 'budget', String(state.budget));
+  renderList();
+}
+function setSort(s){
+  state.sort = s;
+  var sel = $('sortSel'); if (sel) sel.value = s;
+  renderList();
+}
+function markChips(boxId, attr, value){
+  var box = $(boxId);
+  if (!box || !box.children) return;
+  for (var i = 0; i < box.children.length; i++) {
+    var el = box.children[i];
+    var v = el.getAttribute ? el.getAttribute('data-' + attr) : null;
+    if (v === String(value)) el.className = 'chip on'; else el.className = 'chip';
+  }
+}
+
+/* ---------- 카드 ---------- */
+function typeBadge(it){
+  if (it.type === 'auction') return '<span class="badge auction">경매 유찰</span>';
+  if (it.type === 'tenant') return '<span class="badge tenant">세끼고 매매</span>';
+  return '<span class="badge deal">일반 급매</span>';
+}
+/* 경매 기일 D-day (오늘 기준) */
+function dday(dateStr){
+  var s = String(dateStr || '');
+  var m = /(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  var y, mo, da;
+  if (m) { y = Number(m[1]); mo = Number(m[2]); da = Number(m[3]); }
+  else {
+    var m2 = /(\d{1,2})\s*-\s*(\d{1,2})/.exec(s);
+    if (!m2) return null;
+    var nowYear = new Date().getFullYear();
+    y = nowYear; mo = Number(m2[1]); da = Number(m2[2]);
+  }
+  var target = new Date(y, mo - 1, da);
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target.getTime() - today.getTime()) / 86400000);
+}
+function ddayHtml(dateStr){
+  var n = dday(dateStr);
+  if (n === null) return '';
+  if (n === 0) return '<span class="dday">D-DAY</span>';
+  if (n > 0) return '<span class="dday">D-' + n + '</span>';
+  return '<span class="dday past">기일 지남</span>';
+}
+function discountBadge(d){
+  if (d === null) return '';
+  var cls = d > 0.05 ? 'disc' : (d < -0.05 ? 'disc neg' : 'disc zero');
+  var sign = d > 0 ? '▼ ' : (d < 0 ? '▲ ' : '');
+  return '<span class="' + cls + '">' + sign + Math.abs(d).toFixed(1) + '%</span>';
+}
+function cardHtml(it){
+  var d = discountOf(it);
+  var y = yieldOf(it);
+  var isMine = String(it.id).indexOf('u') === 0;
+  var badges = typeBadge(it) + (isMine ? ' <span class="badge mine">내 물건</span>' : '') + (it.risk ? ' <span class="badge riskb">권리 위험</span>' : '');
+
+  var refLine = '';
+  if (it.ref) {
+    refLine = '<div class="refp">' + esc(it.refLabel || '시세·감정가') +
+      '<br><b>' + comma(it.ref) + '만</b>' +
+      (it.market ? '<div class="reflabel">시세 참고 ' + comma(it.market) + '만</div>' : '') + '</div>';
+  }
+
+  var aucLine = '';
+  if (it.auc) {
+    aucLine = '<div class="auc">' +
+      '<b>' + esc(it.auc.case) + '</b> · ' + esc(it.auc.court) +
+      '<br>기일 <span class="dt">' + esc(it.auc.date) + '</span>' + ddayHtml(it.auc.date) +
+      ' · ' + esc(it.auc.fail) +
+      '<br>입찰보증금 ' + esc(it.auc.bidDep) +
+      '<div class="reflabel" style="margin-top:4px;color:#6d28d9">※ 수익률·실투자금은 최저가 기준 · 실제 낙찰가는 더 높습니다</div></div>';
+  }
+
+  var warnLine = it.risk ? '<div class="warn">⚠ 인수 권리·임차인 위험 — 입찰 전 명세서·등기부 원문 확인 필수</div>' : '';
+
+  var rentLine;
+  if (it.rent === null || it.rent === undefined) {
+    rentLine = '<div class="m"><div class="k">예상 월세</div><div class="v">미확인</div></div>';
+  } else {
+    rentLine = '<div class="m"><div class="k">예상 월세' + (it.dep === null || it.dep === undefined ? '' : ' · 보증금 ' + comma(it.dep) + '만') + '</div>' +
+      '<div class="v">' + comma(it.rent) + '만<small>' + esc(it.rentLabel || '') + '</small></div></div>';
+  }
+
+  var yieldLine = '<div class="m yield"><div class="k">연 수익률 (표면)</div><div class="v">' +
+    (y === null ? '—' : y.toFixed(1) + '%') + '<small>월세×12÷매입가</small></div></div>';
+
+  var linkBtn = it.link
+    ? '<a class="btn ghost" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer">' + esc(it.linkLabel || '매물 보기') + ' ↗</a>'
+    : '<span class="btn ghost" style="color:#94a3b8">링크 없음</span>';
+
+  var delBtn = isMine
+    ? '<button class="btn ghost sm" onclick="deleteItem(\'' + esc(it.id) + '\')">삭제</button>'
+    : '';
+
+  return '<div class="card' + (it.risk ? ' risk' : '') + '">' +
+    '<div class="ctop"><div><div class="cname">' + esc(it.name) + '</div>' +
+      '<div class="caddr">' + esc(it.addr || REGION_LABEL[it.region] || '') +
+      (it.m2 ? ' · 전용 ' + it.m2 + '㎡' : '') + (it.py ? ' (' + esc(it.py) + ')' : '') +
+      (it.floor ? ' · ' + esc(it.floor) : '') + '</div></div>' +
+      '<div class="badges">' + badges + '</div></div>' +
+
+    '<div class="priceline"><div><div class="plabel">' +
+      (it.type === 'auction' ? '최저 매각가' : '매매가') +
+      '</div><div class="price">' + comma(it.price) + '<small>만</small></div></div>' +
+      '<div style="text-align:right">' + discountBadge(d) + refLine + '</div></div>' +
+
+    '<div class="meta">' +
+      '<div class="m"><div class="k">임차·점유</div><div class="v">' + esc(it.occ || '미확인') + '</div></div>' +
+      rentLine + yieldLine +
+      '<div class="m"><div class="k">유형</div><div class="v">' + esc(TYPE_LABEL[it.type] || '') + '</div></div>' +
+    '</div>' +
+
+    aucLine + warnLine +
+    (it.note ? '<div class="note">' + (isMine ? esc(it.note).replace(/\n/g, '<br>') : it.note) + '</div>' : '') +
+    (it.source ? '<div class="src">출처: ' + esc(it.source) + '</div>' : '') +
+
+    '<div class="acts">' + linkBtn +
+      '<button class="btn primary" onclick="loadToCalc(\'' + esc(it.id) + '\')">수익률 계산기에 불러오기</button>' +
+      delBtn +
+    '</div></div>';
+}
+
+function renderList(){
+  var all = allItems();
+  var filtered = filterItems(all, state);
+  var sorted = sortItems(filtered, state.sort);
+  var s = summarize(sorted);
+
+  $('sumCount').textContent = s.count + '건';
+  $('sumAvg').textContent = (s.avgDiscount === null ? '—' : s.avgDiscount.toFixed(1) + '%');
+  $('sumMin').textContent = (s.minPrice === null ? '—' : comma(s.minPrice) + '만');
+  $('sumNote').textContent = '전체 ' + all.length + '건 중 ' + s.count + '건 · ' +
+    REGION_LABEL[state.region] + ' · ' + TYPE_LABEL[state.type] +
+    (state.budget ? ' · ' + comma(state.budget) + '만 이하' : '') +
+    ' · 할인율: 경매=감정가, 매매=시세';
+  $('listCount').textContent = s.count + '건';
+
+  if (!sorted.length) {
+    $('list').innerHTML = '<div class="empty">조건에 맞는 물건이 없습니다.<br>필터를 넓혀 보세요.</div>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < sorted.length; i++) html += cardHtml(sorted[i]);
+  $('list').innerHTML = html;
+}
+
+/* ---------- 계산기에 불러오기 ---------- */
+function loadToCalc(id){
+  var it = findItem(id);
+  if (!it) { toast('물건을 찾을 수 없습니다'); return; }
+  $('cPrice').value = it.price;
+  $('cDeposit').value = (it.dep === null || it.dep === undefined) ? 0 : it.dep;
+  $('cRent').value = (it.rent === null || it.rent === undefined) ? 0 : it.rent;
+  if (it.reserve !== undefined) $('cReserve').value = String(it.reserve);
+  if (it.tax !== undefined) $('cTax').value = String(it.tax);
+  switchTab('calc');
+  calc();
+  toast((it.dep === null || it.dep === undefined)
+    ? '불러왔습니다 · 보증금은 매물 표기에서 확인 안 됨'
+    : '불러왔습니다 · ' + it.name);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 계산기 ---------- */
+function readCalc(){
+  return {
+    price: $('cPrice').value,
+    reserve: $('cReserve').value,
+    ltv: $('cLtv').value,
+    rate: $('cRate').value,
+    deposit: $('cDeposit').value,
+    rent: $('cRent').value,
+    taxRate: $('cTax').value,
+    feeRate: $('cFee').value,
+    etc: $('cEtc').value,
+    fixed: $('cFixed').value
+  };
+}
+function calc(){
+  var r = computeFinance(readCalc());
+
+  $('rCash').textContent = comma(r.cash);
+  $('rLoan').textContent = comma(r.loan);
+  $('rInterest').textContent = (Math.round(r.interest * 10) / 10).toFixed(1);
+  $('rNet').textContent = (Math.round(r.net * 10) / 10).toFixed(1);
+  $('rAnnual').textContent = comma(r.annual);
+  $('rTax').textContent = comma(r.tax);
+  $('rFee').textContent = comma(r.fee);
+  $('rYield').textContent = (r.yieldPct === null ? '—' : (r.yieldPct >= 1000 ? '999%+' : r.yieldPct.toFixed(1) + '%'));
+  $('rSurface').textContent = (r.surface === null ? '—' : r.surface.toFixed(1) + '%');
+  $('rRentRatio').textContent = (r.rentRatio === null ? '—' : r.rentRatio.toFixed(2) + '%');
+
+  var netEl = $('rNetBox');
+  if (netEl) netEl.className = (r.net < 0 ? 'r bad' : 'r');
+
+  var msgs = [];
+  var warn = false;
+  if (r.cash <= 0) { msgs.push('필요 현금이 0 이하입니다 — 보증금·대출이 매입 비용을 넘습니다(무자본 또는 계산 과다).'); warn = true; }
+  if (num($('cReserve').value) > 0 && num($('cLtv').value) > 0 && r.loan === 0) { msgs.push('방공제 때문에 대출 한도가 0입니다. 오피스텔이면 방공제 0으로도 계산해 보세요.'); }
+  if (r.net < 0) { msgs.push('월 이자·고정비가 월세보다 커서 매달 마이너스입니다.'); warn = true; }
+  if (!msgs.length) msgs.push('연 실투자 수익률은 (월 순수익 × 12) ÷ 필요 현금입니다. 단기임대는 공실·청소·수수료를 월 고정비에 넣어야 실제에 가깝습니다.');
+  var msgEl = $('rMsg');
+  msgEl.textContent = msgs.join(' ');
+  msgEl.className = 'rmsg' + (warn ? ' warn' : '');
+
+  try {
+    LS.setItem('rebScanCalc_v1', JSON.stringify(readCalc()));
+  } catch (e) {}
+}
+
+/* ---------- 내 물건 저장 ---------- */
+function saveItem(){
+  var name = $('sName').value.trim();
+  if (!name) { toast('단지명을 입력하세요'); $('sName').focus(); return; }
+  var price = num($('sPrice').value);
+  if (!price) { toast('매입가를 입력하세요'); $('sPrice').focus(); return; }
+
+  var ref = num($('sRef').value);
+  var it = {
+    id: 'u' + Date.now(),
+    name: name,
+    region: $('sRegion').value,
+    addr: REGION_LABEL[$('sRegion').value],
+    m2: num($('sM2').value) || null,
+    py: '',
+    floor: '',
+    type: $('sType').value,
+    price: price,
+    ref: ref > 0 ? ref : null,
+    refLabel: '내가 입력한 시세·감정가',
+    market: null,
+    marketLabel: '',
+    occ: $('sOcc').value,
+    dep: num($('sDeposit').value),
+    rent: num($('sRent').value),
+    rentLabel: '내가 입력',
+    reserve: num($('sReserve').value),
+    tax: num($('sTax').value),
+    link: $('sLink').value.trim(),
+    linkLabel: '내 링크',
+    source: '내가 추가',
+    note: $('sNote').value.trim()
+  };
+  userItems.push(it);
+  if (!saveUserItems(LS, userItems)) toast('저장 공간을 쓸 수 없어 이번 화면에만 추가됩니다');
+  else toast('저장했습니다');
+  $('sName').value = ''; $('sPrice').value = 0; $('sRef').value = 0;
+  $('sDeposit').value = 0; $('sRent').value = 0; $('sM2').value = 0;
+  $('sLink').value = ''; $('sNote').value = '';
+  renderAll();
+}
+function deleteItem(id){
+  var next = [];
+  for (var i = 0; i < userItems.length; i++) if (userItems[i].id !== id) next.push(userItems[i]);
+  userItems = next;
+  saveUserItems(LS, userItems);
+  renderAll();
+  toast('삭제했습니다');
+}
+function renderMy(){
+  var box = $('myList');
+  if (!box) return;
+  var n = userItems.length;
+  $('myCount').textContent = n ? '(' + n + ')' : '';
+  if (!n) {
+    box.innerHTML = '<div class="empty" style="padding:18px 12px">아직 저장한 물건이 없습니다.<br>위에서 추가하면 스캐너 목록에도 나옵니다.</div>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < n; i++) {
+    var it = userItems[i];
+    html += '<div class="myitem"><div><b>' + esc(it.name) + '</b><br>' +
+      '<span style="color:#64748b">' + comma(it.price) + '만 · ' + esc(REGION_LABEL[it.region] || '') +
+      (it.rent ? ' · 월 ' + comma(it.rent) + '만' : '') + '</span></div>' +
+      '<button class="btn ghost sm" onclick="deleteItem(\'' + esc(it.id) + '\')">삭제</button></div>';
+  }
+  box.innerHTML = html;
+}
+
+function renderAll(){
+  renderList();
+  renderMy();
+  calc();
+}
+
+/* ---------- 탭 ---------- */
+function switchTab(which){
+  var scan = which === 'scan';
+  $('panelScan').className = scan ? '' : 'hidden';
+  $('panelCalc').className = scan ? 'hidden' : '';
+  $('tabScan').className = 'tab' + (scan ? ' on' : '');
+  $('tabCalc').className = 'tab' + (scan ? '' : ' on');
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+
+/* ---------- 시작 ---------- */
+function restoreCalc(){
+  try {
+    var raw = LS.getItem('rebScanCalc_v1');
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    var map = {cPrice:'price', cReserve:'reserve', cLtv:'ltv', cRate:'rate', cDeposit:'deposit',
+               cRent:'rent', cTax:'taxRate', cFee:'feeRate', cEtc:'etc', cFixed:'fixed'};
+    for (var id in map) {
+      if (o[map[id]] !== undefined && $(id)) $(id).value = o[map[id]];
+    }
+  } catch (e) {}
+}
+function bind(){
+  var ids = ['cPrice','cReserve','cLtv','cRate','cDeposit','cRent','cTax','cFee','cEtc','cFixed'];
+  for (var i = 0; i < ids.length; i++) {
+    (function(id){
+      var el = $(id);
+      if (!el || !el.addEventListener) return;
+      el.addEventListener('input', calc);
+      el.addEventListener('change', calc);
+    })(ids[i]);
+  }
+}
+function init(){
+  restoreCalc();
+  bind();
+  renderAll();
+  setUpdatedAt(DATA_UPDATED_AT);
+  loadRemoteData(false);
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="내 돈 관리 앱">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="경환 님 전용 돈 관리 앱 — 부동산 급매·경매 스캐너, 소싱 마진 파인더, 코인 조건 스캐너">
+<title>내 돈 관리 앱 | 부동산 · 소싱 · 코인</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#0b1220; --card:#141d2e; --card2:#18233a; --line:#243149;
+    --ink:#eaf0fa; --sub:#93a4bd; --brand:#3b82f6; --good:#10b981; --amber:#f59e0b; --violet:#8b5cf6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:#0b1220;
+    background-image:radial-gradient(900px 460px at 50% -220px,#1c3358 0%,rgba(11,18,32,0) 72%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;
+    padding:0 0 calc(28px + env(safe-area-inset-bottom));
+    min-height:100vh;
+  }
+  .wrap{max-width:620px;margin:0 auto;padding:0 16px}
+
+  header.hero{padding:calc(30px + env(safe-area-inset-top)) 0 18px}
+  .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:#7fa6e8;text-transform:uppercase}
+  h1{font-size:26px;margin:8px 0 6px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+  h1 small{display:block;font-size:12.5px;font-weight:700;color:var(--sub);letter-spacing:0;margin-top:7px}
+  .statusline{display:flex;align-items:center;gap:7px;margin-top:14px;font-size:11.5px;color:#9fb3d1;font-weight:700}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+
+  .cards{display:grid;gap:12px;margin-top:18px}
+  a.appcard{
+    display:block;text-decoration:none;color:inherit;position:relative;
+    background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);
+    border:1px solid var(--line);border-radius:20px;padding:16px 16px 15px;
+    box-shadow:0 6px 20px rgba(3,8,18,.35);
+    transition:transform .12s ease, border-color .12s ease;
+  }
+  a.appcard:active{transform:translateY(2px);border-color:#3a527a}
+  .toprow{display:flex;align-items:center;gap:12px}
+  .icon{
+    width:46px;height:46px;flex:0 0 auto;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:23px;line-height:1;
+  }
+  .icon.re{background:linear-gradient(150deg,#1d4ed8,#1e3a8a)}
+  .icon.so{background:linear-gradient(150deg,#0f766e,#115e59)}
+  .icon.cr{background:linear-gradient(150deg,#f59e0b,#b45309)}
+  .ttl{min-width:0;flex:1}
+  .ttl b{display:block;font-size:16.5px;font-weight:900;letter-spacing:-.02em}
+  .ttl span{display:block;font-size:11.5px;color:var(--sub);font-weight:700;margin-top:3px}
+  .go{flex:0 0 auto;font-size:18px;color:#6d86a8;font-weight:700}
+  .desc{margin:11px 0 0;font-size:12.5px;color:#a9bbd4;line-height:1.55}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+  .tag{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#c3d3e8}
+  .tag.live{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.3);color:#6ee7b7}
+
+  .note{
+    margin-top:16px;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.22);
+    border-radius:14px;padding:12px 13px;font-size:12px;color:#b8cbe6;line-height:1.6
+  }
+  .note b{color:#dbeafe;font-weight:800}
+  .foot{margin-top:18px;font-size:11px;color:#64758f;text-align:center;line-height:1.7}
+  .foot b{color:#8fa5c2}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">경환 님 전용 · MY MONEY APPS</div>
+    <h1>내 돈 관리 앱
+      <small>부동산 급매·소싱 마진·코인 신호를 한 화면에서</small>
+    </h1>
+    <div class="statusline"><span class="dot"></span>온라인 · <span id="updatedAt">2026-12-02 11:20</span> 업데이트</div>
+  </header>
+
+  <div class="cards">
+
+    <a class="appcard" href="./realestate.html">
+      <div class="toprow">
+        <div class="icon re">🏠</div>
+        <div class="ttl">
+          <b>부동산 급매·경매 스캐너</b>
+          <span>실매물·유찰 경매 + 실투자금 계산기</span>
+        </div>
+        <div class="go">›</div>
+      </div>
+      <p class="desc">충북 음성·경기 안산·시흥·충남 물건을 할인율·표면 수익률로 비교하고, 방공제·LTV까지 넣어 실제 필요 현금을 계산합니다.</p>
+      <div class="tags">
+        <span class="tag" id="tagRe">물건 28건</span>
+        <span class="tag">경매 10건</span>
+        <span class="tag">수익률 계산기</span>
+      </div>
+    </a>
+
+    <a class="appcard" href="./sourcing.html">
+      <div class="toprow">
+        <div class="icon so">🛒</div>
+        <div class="ttl">
+          <b>소싱 마진 파인더</b>
+          <span>오너클랜 도매가 vs 네이버·다나와 최저가</span>
+        </div>
+        <div class="go">›</div>
+      </div>
+      <p class="desc">스마트스토어·쿠팡 수수료와 부가세까지 넣어 상품별 예상 순이익을 뽑고, 손익분기 판매가로 마진 있는 상품만 골라냅니다.</p>
+      <div class="tags">
+        <span class="tag" id="tagSo">상품 12개</span>
+        <span class="tag">마진율 필터</span>
+        <span class="tag">손익분기 계산</span>
+      </div>
+    </a>
+
+    <a class="appcard" href="./crypto.html">
+      <div class="toprow">
+        <div class="icon cr">₿</div>
+        <div class="ttl">
+          <b>코인 조건 스캐너</b>
+          <span>RSI · 이동평균 · 볼린저밴드</span>
+        </div>
+        <div class="go">›</div>
+      </div>
+      <p class="desc">업비트 시세를 60초마다 자동으로 받아 과매도·과열 구간만 골라 보여 줍니다. 매매 추천이 아닌 참고 지표입니다.</p>
+      <div class="tags">
+        <span class="tag live">업비트 실시간</span>
+        <span class="tag">60초 자동 갱신</span>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="note">
+    <b>새로고침은 각 앱 안에서</b> — 부동산·소싱 앱 상단의 <b>⟳ 새로고침</b> 버튼을 누르면
+    최신 <b>data/*.json</b> 목록을 그 자리에서 다시 받아 옵니다. 새 데이터를 올려 두면 앱을 고치지 않아도 목록이 바뀝니다.
+  </div>
+
+  <p class="foot">
+    경환 님 전용 개인 도구 · 매물·상품 가격은 조회 시점 기준이며 수시로 바뀝니다<br>
+    폰 브라우저 메뉴 → <b>홈 화면에 추가</b>를 하면 앱처럼 바로 열립니다
+  </p>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var base = "./data/";
+  var latest = "";
+  function fmt(v){ return String(v || "").replace(/\s*KST\s*$/i, ""); }
+  function num(v){ return (Number(v) || 0).toLocaleString("ko-KR"); }
+
+  function pull(file, key, tagId, prefix, suffix){
+    fetch(base + file + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(p){
+        var arr = p && p[key];
+        if (!arr || !arr.length) return;
+        var el = document.getElementById(tagId);
+        if (el) el.textContent = prefix + " " + num(arr.length) + suffix;
+        if (p.updated_at) {
+          latest = fmt(p.updated_at);
+          var upd = document.getElementById("updatedAt");
+          if (upd) upd.textContent = latest;
+        }
+      })
+      .catch(function(){ /* 내장 값 유지 */ });
+  }
+
+  pull("realestate.json", "items", "tagRe", "물건", "건");
+  pull("sourcing.json", "products", "tagSo", "상품", "개");
+})();
+</script>
+</body>
+</html>
