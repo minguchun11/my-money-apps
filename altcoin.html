@@ -1049,13 +1049,13 @@ function sampleCandles(seedStr, o) {
   for (i = 0; i < n; i++) {
     frac = (i + 1) / n;
     target = start + (end - start) * frac;
-    noise = (rnd() - 0.5) * Math.abs(target) * 0.012;
+    noise = (rnd() - 0.5) * Math.abs(target) * 0.03;
     c = i === n - 1 ? end : target + noise;
     if (c > hi) c = hi * 0.9995;
     if (c < lo) c = lo * 1.0005;
     oo = prev;
-    hh = Math.max(oo, c) * (1 + rnd() * 0.006);
-    ll = Math.min(oo, c) * (1 - rnd() * 0.006);
+    hh = Math.max(oo, c) * (1 + rnd() * 0.005);
+    ll = Math.min(oo, c) * (1 - rnd() * 0.005);
     if (hh > hi) hh = hi;
     if (ll < lo) ll = lo;
     if (!(hh >= Math.max(oo, c))) hh = Math.max(oo, c);
