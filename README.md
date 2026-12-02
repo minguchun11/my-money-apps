@@ -14,7 +14,7 @@
 | `data/realestate.json` | 부동산 매물·경매 28건 (`updated_at`, `items[]`) |
 | `data/sourcing.json` | 도매·최저가 상품 12개 (`updated_at`, `products[]`) |
 
-`부동산`·`소싱` 앱 상단의 **⟳ 새로고침** 버튼은 아래 주소를 캐시 없이 다시 받아 옵니다.
+`부동산`·`소싱` 앱 상단의 **새로고침** 버튼은 아래 주소를 캐시 없이 다시 받아 옵니다.
 
 ```
 ./data/realestate.json?t=<timestamp>
@@ -29,7 +29,7 @@
 1. `data/realestate.json`(또는 `sourcing.json`)의 `items`/`products` 배열을 새 내용으로 바꿉니다.
 2. `updated_at`을 `"YYYY-MM-DD HH:MM KST"` 형식으로 고칩니다.
 3. 커밋·푸시합니다. (GitHub Pages가 1분 안에 반영)
-4. 앱에서 **⟳ 새로고침**을 누르면 새 목록이 바로 뜹니다. 앱 파일은 고칠 필요가 없습니다.
+4. 앱에서 **새로고침**을 누르면 새 목록이 바로 뜹니다. 앱 파일은 고칠 필요가 없습니다.
 
 ### realestate.json 항목 필드
 
