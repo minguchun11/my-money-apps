@@ -819,18 +819,18 @@ function idx(rows) {
 
 function applySample(reason) {
   var seen = {}, rows = [];
-  function push(x) {
+  function push(x, kind) {
     if (!x || seen[x.s]) return;
     seen[x.s] = 1;
     rows.push({
       sym: x.s, base: x.b, price: x.p, chg: x.c, vol: x.v, funding: x.f,
       high: x.h, low: x.l, open: x.o, oi: x.oi, mark: 0, dp: x.d, fi: x.fi,
-      r15: x.r15, r1h: x.r1h, m15: x.m15, m45: x.m45, sample: true
+      r15: x.r15, r1h: x.r1h, m15: x.m15, m45: x.m45, kind: kind, sample: true
     });
   }
-  SAMPLE.gainers.forEach(push);
-  SAMPLE.losers.forEach(push);
-  SAMPLE.movers.forEach(push);
+  SAMPLE.gainers.forEach(function (x) { push(x, 'gain'); });
+  SAMPLE.losers.forEach(function (x) { push(x, 'loss'); });
+  SAMPLE.movers.forEach(function (x) { push(x, 'move'); });
   state.mode = 'sample';
   state.stale = false;
   state.rows = rows;
@@ -962,11 +962,18 @@ function primeRsi() {
 /* ---------- 목록 ---------- */
 function volMin() { return state.vol || 0; }
 
+function poolFor(tab) {
+  if (state.mode === 'sample' && (tab === 'gain' || tab === 'loss')) {
+    return state.rows.filter(function (r) { return r.kind === tab; });
+  }
+  return state.rows;
+}
+
 function currentItems() {
   if (state.tab === 'move') {
     return moveItems().map(function (m) { return m.row; });
   }
-  return pickRanked(state.rows, state.tab === 'loss' ? 'loss' : 'gain', volMin(), state.coinOnly, isRwaSym, 20);
+  return pickRanked(poolFor(state.tab), state.tab === 'loss' ? 'loss' : 'gain', volMin(), state.coinOnly, isRwaSym, 20);
 }
 
 function moveItems() {
@@ -1033,7 +1040,7 @@ function renderChips() {
 
 function renderCounts() {
   var lab = $('#countLabel');
-  var pool = state.rows.filter(function (r) { return passFilter(r, volMin(), state.coinOnly, isRwaSym); }).length;
+  var pool = poolFor(state.tab).filter(function (r) { return passFilter(r, volMin(), state.coinOnly, isRwaSym); }).length;
   if (state.mode === 'loading') { lab.textContent = ''; return; }
   lab.textContent = '조건 충족 ' + pool.toLocaleString('ko-KR') + '종목';
 }
@@ -1112,7 +1119,7 @@ function cardHtml(it, i, tab) {
 }
 
 function renderRanked(tab) {
-  var items = pickRanked(state.rows, tab === 'loss' ? 'loss' : 'gain', volMin(), state.coinOnly, isRwaSym, 20);
+  var items = pickRanked(poolFor(tab), tab === 'loss' ? 'loss' : 'gain', volMin(), state.coinOnly, isRwaSym, 20);
   var box = $(tab === 'gain' ? '#listGain' : '#listLoss');
   var sum = $(tab === 'gain' ? '#sumGain' : '#sumLoss');
 
