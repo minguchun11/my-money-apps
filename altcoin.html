@@ -1511,6 +1511,7 @@ function bindEvents() {
       state.tab = t.getAttribute('data-tab');
       saveState();
       renderTab();
+      renderCounts();
       window.scrollTo(0, 0);
       if (state.tab !== 'move') primeRsi();
     });
