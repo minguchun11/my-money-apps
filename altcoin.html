@@ -918,8 +918,8 @@ function candleSvg(candles, opts) {
   var rows = candles.slice(-(opts.bars || 60));
   var n = rows.length, i, k, r, v;
 
-  var W = 680, H = 300;
-  var padL = 6, axisW = 62, plotR = W - axisW, plotW = plotR - padL;
+  var W = (opts.w && opts.w >= 260) ? Math.round(opts.w) : 680, H = 300;
+  var padL = 6, axisW = (W < 470) ? 54 : 62, plotR = W - axisW, plotW = plotR - padL;
   var priceTop = 8, priceBot = 198, volTop = 216, volBot = 272;
   var axes = opts.timeLabels !== false;
 
@@ -2045,7 +2045,12 @@ function chartCacheRows(sym, gran) {
 }
 
 function chartHtml(rows, it, gran, tag) {
-  var svg = Core.candleSvg(rows, { dp: dpFor(it || {}), bars: CHART_LIMIT, last: it && !it.sample ? it.price : null });
+  var box = $('#chartSvg');
+  var cw = (box && box.clientWidth) ? box.clientWidth : 0;   /* 폰·PC 화면 폭에 맞춰 1단위 = 1px로 그림(축 글씨가 작아지지 않게) */
+  var svg = Core.candleSvg(rows, {
+    dp: dpFor(it || {}), bars: CHART_LIMIT, w: cw,
+    last: it && !it.sample ? it.price : null
+  });
   if (!svg) return '<div class="chart-loading">표시할 봉 데이터가 부족합니다.</div>';
   var n = rows.length, first = rows[0], last = rows[n - 1];
   var chg = (first && first.c > 0) ? (last.c / first.c - 1) * 100 : null;
@@ -2454,6 +2459,21 @@ function bindEvents() {
       var b = e.target.closest ? e.target.closest('[data-gran]') : null;
       if (!b) return;
       setChartGran(b.getAttribute('data-gran'));
+    });
+  }
+
+  /* 화면 폭이 바뀌면(폰 가로·세로) 축 글씨가 깨지지 않게 다시 그림 */
+  if (window.addEventListener) {
+    var chartResizeT = null;
+    window.addEventListener('resize', function () {
+      if (!state.sheetSym) return;
+      if (chartResizeT) clearTimeout(chartResizeT);
+      chartResizeT = setTimeout(function () {
+        var sym = state.sheetSym;
+        if (!sym) return;
+        var it = state.byS[sym] || {};
+        if (it.sample || chartCacheRows(sym, state.chartGran)) paintSheetChart(false);
+      }, 200);
     });
   }
 
