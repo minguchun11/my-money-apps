@@ -663,7 +663,7 @@ var AUTO_MS = 30000;
 var RSI_TTL = 4 * 60 * 1000;
 
 var DEFAULTS = {
-  tab: 'gain', vol: 0, coinOnly: true, auto: true,
+  tab: 'gain', vol: 1000000, coinOnly: true, auto: true,
   calc: { dir: 'long', cap: '100', lev: '5', take: '6', stop: '3' }
 };
 
@@ -978,9 +978,12 @@ function moveItems() {
   var n = state.snaps.length;
   if (n < 2) return [];
   var cur = state.snaps[n - 1], prev = state.snaps[n - 2];
-  var base = null;
+  /* 5분 누적: 약 5분 전 스냅샷 (3분 미만이면 아직 표시하지 않음) */
+  var base = null, baseGap = 0;
   for (var i = 0; i < n - 1; i++) {
-    if (prev.__ts - state.snaps[i].__ts >= 60000 && cur.__ts - state.snaps[i].__ts <= 6 * 60 * 1000) base = state.snaps[i];
+    var age = cur.__ts - state.snaps[i].__ts;
+    if (age < 150000 || age > 420000) continue;
+    if (!base || Math.abs(age - 300000) < Math.abs(baseGap - 300000)) { base = state.snaps[i]; baseGap = age; }
   }
   var out = momentum(state.rows, cur, prev, base, volMin(), state.coinOnly, isRwaSym, 15);
   return out;
