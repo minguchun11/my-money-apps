@@ -119,6 +119,20 @@
     padding:7px 11px;font-size:12.5px;font-weight:600;color:var(--text);
   }
 
+  /* ── 오늘의 데이터랩 인기 키워드 ── */
+  .trend-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .trend-chip{
+    border:1px solid var(--line);background:var(--card-2);border-radius:12px;
+    padding:7px 10px;font-size:12.5px;font-weight:700;color:var(--text);line-height:1.25;
+    display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+    text-align:left;word-break:keep-all;max-width:100%;
+  }
+  .trend-chip .tr{font-size:10.5px;font-weight:800;color:var(--accent-2);font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+  .trend-chip .tr.hot{color:var(--warn)}
+  .trend-chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-weak)}
+  .trend-src{font-size:10.5px;color:var(--muted);line-height:1.45;margin-top:9px}
+  .trend-src b{color:var(--text);font-weight:700}
+
   /* ── numbers ── */
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .stat{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:10px 11px}
@@ -340,6 +354,15 @@
   <section id="panel-listing" role="tabpanel" aria-labelledby="tabbtn-listing" class="hidden">
     <div class="grid listing">
       <div class="side">
+        <div class="card" id="trend-card">
+          <h2>🔥 오늘의 데이터랩 인기 키워드 <span class="hint">2026-12-10</span></h2>
+          <div class="tiny" style="margin-bottom:9px">키워드를 누르면 아래 <b>상품명·핵심 키워드</b>에 채워집니다. 그대로 <b>원클릭 초안 생성</b>을 누르면 됩니다.</div>
+          <div class="trend-chips" id="trend-chips"></div>
+          <div class="trend-src">
+            출처: <b>네이버 데이터랩 쇼핑인사이트</b> 주간 인기검색어(12/1~12/7) · <b>12월 2주 급상승 리포트</b>(12/7) · <b>쿠팡 자동차용품 순위</b>(11/11~12/10)
+          </div>
+        </div>
+
         <div class="card">
           <h2>상품 정보 <span class="hint">상품명만 있으면 됩니다</span></h2>
           <label class="field"><span>상품명 *</span>
@@ -1834,6 +1857,46 @@
       renderListingInputs();
     });
   });
+  /* ===================== 오늘의 인기 키워드 ===================== */
+  var TREND_ITEMS = [
+    {kw:'붙이는핫팩', tag:'급상승 +200%', hot:true},
+    {kw:'후드넥워머', tag:'급상승 +243%', hot:true},
+    {kw:'실내슬리퍼', tag:'급상승 +100%'},
+    {kw:'스키장갑', tag:'급상승 +58%'},
+    {kw:'텀블러', tag:'생활/건강 3위'},
+    {kw:'문풍지', tag:'생활/건강 10위권'},
+    {kw:'차량용 성에제거기', tag:'자동차용품 신규 진입'},
+    {kw:'차량용 성에방지커버', tag:'자동차용품 신규 진입'}
+  ];
+
+  function renderTrendChips(){
+    var box = $('#trend-chips');
+    if(!box) return;
+    box.innerHTML = '';
+    TREND_ITEMS.forEach(function(it){
+      var b = el('button','trend-chip');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', listing.kw && listing.kw.indexOf(it.kw) >= 0 ? 'true' : 'false');
+      b.innerHTML = '<span>' + esc(it.kw) + '</span><span class="tr' + (it.hot ? ' hot' : '') + '">' + esc(it.tag) + '</span>';
+      b.addEventListener('click', function(){
+        var cur = ($('#lst-kw').value || '').trim();
+        var parts = cur ? cur.split(/\s*,\s*/).filter(Boolean) : [];
+        if(parts.indexOf(it.kw) < 0) parts.push(it.kw);
+        listing.kw = parts.join(', ');
+        store.set('lst.kw', listing.kw);
+        if(!($('#lst-name').value || '').trim()){
+          listing.name = it.kw;
+          store.set('lst.name', listing.name);
+        }
+        renderListingInputs();
+        renderTrendChips();
+        $('#lst-status').textContent = "'" + it.kw + "' 키워드를 넣었습니다. 상품명을 고친 뒤 원클릭 초안 생성을 누르면 됩니다.";
+        try{ $('#lst-name').scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){}
+      });
+      box.appendChild(b);
+    });
+  }
+
   $('#lst-go').addEventListener('click', generateListing);
   $('#lst-clear').addEventListener('click', function(){
     listing.name = ''; listing.brand = ''; listing.price = ''; listing.features = '';
@@ -1852,6 +1915,7 @@
   renderCalc();
   renderSaved();
   renderListingInputs();
+  renderTrendChips();
   loadRec();
 
   /* 다른 탭에 다녀와도 장부 유지 */
