@@ -812,7 +812,8 @@
   cVat.addEventListener("change", paintCalc);
 
   function sendToCalc(p) {
-    var best = bestPack(p, state.market);
+    var pp0 = passPack(p, state.market);
+    var best = pp0 ? packStats(p, pp0, state.market) : bestPack(p, state.market);
     cName.value = p.name + " · " + best.n + "개 묶음";
     cWhole.value = n(p.whole) * best.n;
     cShip.value = n(p.ship);
