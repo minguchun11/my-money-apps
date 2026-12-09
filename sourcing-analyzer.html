@@ -133,6 +133,28 @@
   .trend-src{font-size:10.5px;color:var(--muted);line-height:1.45;margin-top:9px}
   .trend-src b{color:var(--text);font-weight:700}
 
+  /* ── 데이터랩 순위 목록 (상품명·상세 탭) ── */
+  .rank-list{display:grid;gap:6px;grid-template-columns:1fr}
+  @media (min-width:560px){.rank-list{grid-template-columns:1fr 1fr}}
+  .rank-item{
+    display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+    border:1px solid var(--line);background:var(--card-2);border-radius:12px;padding:7px 8px;
+  }
+  .rank-item .rn{
+    flex:none;min-width:28px;height:26px;padding:0 5px;border-radius:9px;display:grid;place-items:center;
+    background:var(--card);border:1px solid var(--line);color:var(--muted);
+    font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px;
+  }
+  .rank-item .rn.top{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.rank-item .rn.top{color:#08130f}}
+  .rank-item .rk{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .rank-item .kw{font-size:12.5px;font-weight:800;letter-spacing:-.2px;word-break:keep-all;line-height:1.25}
+  .rank-item .ev{font-size:10px;font-weight:700;color:var(--accent-2);line-height:1.25}
+  .rank-item .ev.hot{color:var(--warn)}
+  .rank-item .go{flex:none;font-size:10px;font-weight:800;color:var(--muted-2)}
+  .rank-item[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-weak)}
+  .rank-item[aria-pressed="true"] .go{color:var(--accent-2)}
+
   /* ── numbers ── */
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .stat{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:10px 11px}
@@ -355,11 +377,11 @@
     <div class="grid listing">
       <div class="side">
         <div class="card" id="trend-card">
-          <h2>🔥 오늘의 데이터랩 인기 키워드 <span class="hint">2026-12-10</span></h2>
-          <div class="tiny" style="margin-bottom:9px">키워드를 누르면 아래 <b>상품명·핵심 키워드</b>에 채워집니다. 그대로 <b>원클릭 초안 생성</b>을 누르면 됩니다.</div>
-          <div class="trend-chips" id="trend-chips"></div>
+          <h2>🔥 데이터랩 순위 <span class="hint">12월 2주</span></h2>
+          <div class="tiny" style="margin-bottom:8px">순위를 누르면 <b>상품명·키워드가 채워지고 스마트스토어 등록 초안이 바로</b> 만들어집니다.</div>
+          <div class="rank-list" id="lst-trend-list"></div>
           <div class="trend-src">
-            출처: <b>네이버 데이터랩 쇼핑인사이트</b> 주간 인기검색어(12/1~12/7) · <b>12월 2주 급상승 리포트</b>(12/7) · <b>쿠팡 자동차용품 순위</b>(11/11~12/10)
+            12월 2주 <b>네이버 데이터랩 쇼핑인사이트</b> 급상승·인기검색어와 쿠팡 자동차용품 순위를 겨울 소싱에 맞게 종합한 오늘의 1~8위 · 옆 수치는 근거값(12/7 집계)
           </div>
         </div>
 
@@ -391,18 +413,18 @@
               <button type="button" data-market="coupang" aria-pressed="false">쿠팡 10.8%</button>
             </div>
           </div>
-          <label class="field"><span>목표 판매가 (원)</span>
-            <input type="number" id="lst-price" inputmode="numeric" min="0" step="100" placeholder="15900">
+          <label class="field"><span>목표 판매가 (원, 선택)</span>
+            <input type="number" id="lst-price" inputmode="numeric" min="0" step="100" placeholder="비우면 20%+ 역산 탭 판매가">
           </label>
           <label class="field"><span>핵심 특징 / 용도 (선택)</span>
             <textarea id="lst-features" rows="3" placeholder="비워 두면 상품명·키워드로 만듭니다. 예: 차량 물기 제거, 광택, 세차 마무리"></textarea>
           </label>
-          <button class="btn primary wide" type="button" id="lst-go">⚡ 원클릭 초안 생성</button>
+          <button class="btn primary wide" type="button" id="lst-go">🏪 스마트스토어 등록 초안 채우기</button>
           <div class="row" style="margin-top:8px">
             <button class="btn ghost small" type="button" id="lst-clear">입력 비우기</button>
             <span class="tiny" id="lst-context" style="margin-left:auto;text-align:right;max-width:65%"></span>
           </div>
-          <div class="tiny" id="lst-status" style="margin-top:8px">상품명을 넣고 버튼을 누르면 상품명 3안·태그 10개·썸네일 카피·상세 구성이 한 번에 나옵니다.</div>
+          <div class="tiny" id="lst-status" style="margin-top:8px">상품명만 넣고 버튼을 누르면 카테고리·상품명·판매가·옵션·상세설명·정보제공고시·검색태그까지 등록 순서대로 한 번에 나옵니다.</div>
         </div>
 
         <div class="card">
@@ -419,7 +441,7 @@
       <div>
         <div id="lst-result">
           <div class="card">
-            <div class="empty"><span class="ico">✨</span>상품명을 넣고 <b>원클릭 초안 생성</b>을 누르면<br>상품명 3안 · 태그 10개 · 썸네일 카피 · 상세 구성이 여기에 나옵니다</div>
+            <div class="empty"><span class="ico">✨</span>상품명을 넣고 <b>등록 초안 채우기</b>를 누르면<br>카테고리 · 상품명 3안 · 판매가·재고 · 옵션 · 상세설명 · 정보제공고시 · 배송·태그가 여기에 나옵니다</div>
             <div class="tiny" style="text-align:center">후보 장부나 추천 소싱에서 <b>✨ 초안</b>으로 넘어오면 자동으로 채워집니다.</div>
           </div>
         </div>
@@ -1534,6 +1556,126 @@
     };
   }
 
+  /* ---- 스마트스토어 상품등록 화면 순서 초안 (① 카테고리 → ⑦ 배송·검색설정) ---- */
+  var SS_PATHS = [
+    {w:['배수구','거름망','하수구','트랩'], path:'생활/건강 > 욕실용품 > 배수구용품 > 배수구거름망', item:'욕실용품'},
+    {w:['욕실화','슬리퍼','실내화'], path:'신발 > 실내화 > 실내화/슬리퍼', item:'신발'},
+    {w:['문풍지','방풍','틈막이','단열'], path:'생활/건강 > 생활용품 > 문풍지/단열시트', item:'생활용품'},
+    {w:['넥워머','목도리','바라클라바','비니','방한모자'], path:'패션잡화 > 방한용품 > 넥워머/방한모자', item:'패션잡화'},
+    {w:['핫팩','손난로','보온'], path:'스포츠/레저 > 등산/캠핑 > 핫팩/보온용품', item:'스포츠용품'},
+    {w:['스키장갑','스키','보드','아이젠'], path:'스포츠/레저 > 스키/보드 > 스키장갑/보드용품', item:'스포츠용품'},
+    {w:['텀블러','보온병','보온컵','머그'], path:'생활/건강 > 주방용품 > 컵/텀블러 > 보온텀블러', item:'주방용품'},
+    {w:['성에','김서림','워셔액','부동액'], path:'생활/건강 > 자동차용품 > 세차/관리용품 > 성에제거/방지용품', item:'자동차용품'},
+    {w:['세차','타월','광택','극세사'], path:'생활/건강 > 자동차용품 > 세차/광택용품 > 세차타월', item:'자동차용품'},
+    {w:['테이프','접착','양면','본드'], path:'생활/건강 > 생활용품 > 테이프/접착제', item:'생활용품'},
+    {w:['수납','정리','선반','정리함','바구니'], path:'생활/건강 > 수납/정리 > 정리함/바구니', item:'생활용품'},
+    {w:['냄비','프라이팬','도마','식기','밀폐','조리'], path:'생활/건강 > 주방용품 > 조리도구', item:'주방용품'},
+    {w:['욕실','샤워','욕조','변기','세탁','빨래','세제'], path:'생활/건강 > 욕실용품 > 욕실/세탁용품', item:'욕실용품'}
+  ];
+  var SS_DEFAULT = {
+    vehicle: ['생활/건강 > 자동차용품 > 자동차용품', '자동차용품'],
+    carwash: ['생활/건강 > 자동차용품 > 세차/광택용품 > 세차타월', '자동차용품'],
+    bath: ['생활/건강 > 욕실용품 > 욕실용품', '욕실용품'],
+    kitchen: ['생활/건강 > 주방용품 > 주방용품', '주방용품'],
+    general: ['생활/건강 > 생활용품 > 생활용품', '생활용품']
+  };
+
+  function ssNorm(v){ return String(v == null ? '' : v).replace(/\s+/g, '').toLowerCase(); }
+
+  function ssPathOf(name, keywords, cat){
+    var text = ssNorm(name + ' ' + keywords);
+    for(var i = 0; i < SS_PATHS.length; i++){
+      var rule = SS_PATHS[i];
+      for(var j = 0; j < rule.w.length; j++){
+        if(text.indexOf(ssNorm(rule.w[j])) >= 0) return [rule.path, rule.item];
+      }
+    }
+    return SS_DEFAULT[cat] || SS_DEFAULT.general;
+  }
+
+  function buildDetailBody(title, core, content, feats, checks){
+    var hook = content.hook || {};
+    var lines = [];
+    lines.push(hook.heading || '');
+    if(hook.sub) lines.push(hook.sub);
+    lines.push('');
+    if(hook.body) lines.push(hook.body);
+    lines.push('');
+    lines.push('■ ' + core + ', 이런 점이 좋아요');
+    (content.points || []).forEach(function(p, i){
+      lines.push((i + 1) + '. ' + (p.title || ''));
+      lines.push(p.body || '');
+      if(p.tip) lines.push('· ' + p.tip);
+      lines.push('');
+    });
+    lines.push('■ 상품 정보');
+    lines.push('· 품명: ' + title);
+    (feats || []).slice(0, 3).forEach(function(f){ lines.push('· 특징: ' + f); });
+    ['구성/수량', '크기', '재질', '색상'].forEach(function(label){
+      lines.push('· ' + label + ': [공급처 표기로 채우기]');
+    });
+    lines.push('');
+    lines.push('■ 배송 안내');
+    lines.push('· 배송방법: 택배 (평균 [1~2]일 내 출고)');
+    lines.push('· 배송비: [3,000원 / 3만 원 이상 무료]');
+    lines.push('· 제주·도서산간: 추가 배송비 [ ]원');
+    lines.push('');
+    lines.push('■ 교환·반품 안내');
+    lines.push('· 수령 후 7일 이내 접수 (단순 변심 시 왕복 배송비 구매자 부담)');
+    lines.push('· 상품 불량·오배송은 판매자 부담으로 교환·반품');
+    lines.push('· 개봉·사용 후 재판매가 어려운 상품은 교환·반품이 제한될 수 있습니다');
+    lines.push('');
+    lines.push('■ 구매 전 확인해 주세요');
+    (checks || []).forEach(function(c){
+      lines.push('· ' + (c.label || '') + ': ' + (c.text || ''));
+    });
+    if((content.for_who || []).length){
+      lines.push('');
+      lines.push('■ 이런 분께 추천');
+      content.for_who.forEach(function(who){ lines.push('· ' + who); });
+    }
+    return lines.join('\n').trim();
+  }
+
+  function buildSmartstore(title, core, keywords, cat, market, price, feats, content, tags){
+    var pair = ssPathOf(title, keywords, cat);
+    var priceValue = Number(price) || 0;
+    var feeLabel = market === 'coupang' ? '쿠팡 10.8%' : '스마트스토어 5.8%';
+    var options = [
+      {label:'1개 (단품)', price: priceValue * 1, stock:999, note:'기본'},
+      {label:'2개 세트', price: priceValue * 2, stock:999, note:'묶음'},
+      {label:'5개 묶음', price: priceValue * 5, stock:999, note:'묶음'}
+    ];
+    var infoRows = [
+      {label:'품목', value: pair[1]},
+      {label:'품명', value: title},
+      {label:'모델명', value:'[모델명 — 공급처 표기]'},
+      {label:'제조국', value:'[제조국 — 공급처 표기]'},
+      {label:'제조자(수입자)', value:'[제조자/수입자 — 공급처 표기]'},
+      {label:'A/S 책임자·연락처', value:'판매자 고객센터 [연락처]'},
+      {label:'재질', value:'[재질 — 공급처 표기]'},
+      {label:'크기', value:'[크기 — 공급처 표기]'},
+      {label:'색상', value:'[색상]'}
+    ];
+    var shipRows = [
+      {label:'배송방법', value:'택배'},
+      {label:'배송비', value:'[3,000원] · 3만 원 이상 무료'},
+      {label:'출고지', value:'[출고지 주소]'},
+      {label:'원산지', value:'[제조국/원산지]'},
+      {label:'과세 여부', value:'과세상품 (부가세 포함)'},
+      {label:'A/S 안내', value:'판매자 고객센터 [연락처]'}
+    ];
+    return {
+      category: {path: pair[0], item: pair[1], note:'추천 경로입니다. 스마트스토어 등록 화면의 카테고리 검색에서 같은 경로를 골라 주세요.'},
+      price: {price: priceValue, stock: 999, fee: feeLabel, note:'재고는 999로 시작하고, 판매가·매입 원가는 20%+ 역산 탭 값과 맞춰 주세요.'},
+      options: options,
+      options_note: '옵션명은 판매 방식에 맞게 고치고, 묶음 할인을 줄 때는 옵션별 판매가를 직접 낮춰 주세요(예: 5개 묶음 10% 할인).',
+      detail_body: buildDetailBody(title, core, content, feats, content.checks || []),
+      info_notice: {item: pair[1], rows: infoRows, note:"[ ] 자리는 공급처 표기로 채운 뒤 등록하세요. 등록 화면의 '상품정보제공고시'에서 품목을 고르면 같은 항목이 나옵니다."},
+      shipping: {rows: shipRows, tags: tags, note:"태그는 스마트스토어 '검색설정 > 검색어'에 한 줄씩 넣으면 됩니다(최대 10개)."}
+    };
+  }
+
   function buildListing(name, brand, keywords, market, price, features, forcedCat){
     var title = titleOf(name, brand);
     var rawKws = splitList(keywords).filter(function(k){ return k !== name; }).slice(0, 5);
@@ -1600,6 +1742,7 @@
       checks: content.checks,
       tips: tips,
       notice: 'KC 인증, 리뷰 수, 판매량, 수상 이력처럼 확인되지 않은 사실은 넣지 않은 초안입니다. 실제 스펙과 인증은 공급처 서류로 확인한 값만 적어 주세요.',
+      smartstore: buildSmartstore(title, core, keywords, cat, market, price, feats, content, tags),
       generated_at: nowLabel()
     };
   }
@@ -1618,12 +1761,12 @@
   };
 
   var cpSeq = 0;
-  function copyArea(value, label){
+  function copyArea(value, label, rows){
     cpSeq++;
     var id = 'cp' + cpSeq;
     return '<div class="copyhead"><span class="lbl">' + esc(label) + '</span>' +
       '<button class="btn small ghost" type="button" data-copy="' + id + '">복사</button></div>' +
-      '<textarea class="copybox" id="' + id + '" readonly rows="2" style="width:100%;margin-top:7px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);font-size:12.5px;line-height:1.55;min-height:58px">' + esc(value) + '</textarea>';
+      '<textarea class="copybox" id="' + id + '" readonly rows="' + (rows || 2) + '" style="width:100%;margin-top:7px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);font-size:12.5px;line-height:1.55;min-height:58px">' + esc(value) + '</textarea>';
   }
 
   function copyText(text, btn){
@@ -1677,25 +1820,79 @@
     return d;
   }
 
+  function ssRowText(rows){
+    return (rows || []).map(function(r){ return r.label + ': ' + r.value; }).join('\n');
+  }
+  function optionsText(options){
+    return (options || []).map(function(o){
+      return o.label + ' — ' + (o.price ? won(o.price) + '원' : '[판매가]') + ' / 재고 ' + won(o.stock || 999) + '개';
+    }).join('\n');
+  }
+  function csvCell(v){ v = String(v == null ? '' : v).replace(/"/g, '""'); return '"' + v + '"'; }
+
   function drawListing(r){
     var box = $('#lst-result');
     var inp = r.input || {};
-    var html = '';
+    var ss = r.smartstore || {};
+    var cat = ss.category || {}, price = ss.price || {}, info = ss.info_notice || {}, ship = ss.shipping || {};
+    var expNames = r.names || [];
+    var expName = (expNames[0] && expNames[0].text) || inp.title || inp.name || '';
+    var expTags = (ship.tags || r.tags || []);
+    var expPrice = price.price || inp.price || 0;
+    var expStock = price.stock || 999;
 
+    function exportJsonText(){
+      return JSON.stringify({
+        source: '미니 소싱 분석기 웹버전',
+        generated_at: r.generated_at || '',
+        category_path: cat.path || '',
+        category_item: cat.item || '',
+        name: expName,
+        brand: inp.brand || '',
+        price: expPrice,
+        stock: expStock,
+        options: (ss.options || []).map(function(o){ return {name:o.label, price:o.price, stock:o.stock}; }),
+        detail_body: ss.detail_body || '',
+        info_notice: ssRowText(info.rows || []),
+        shipping: ssRowText(ship.rows || []),
+        tags: expTags.join(',')
+      }, null, 2);
+    }
+    function csvText(){
+      var header = ['상품명','카테고리경로','판매가','재고수량','옵션','상세설명','상품정보제공고시','배송안내','배송비','원산지','검색태그','품목군','브랜드'];
+      var row = [expName, cat.path || '', expPrice, expStock,
+        (ss.options || []).map(function(o){ return o.label + (o.price ? ' ' + won(o.price) + '원' : ''); }).join(' / '),
+        ss.detail_body || '', ssRowText(info.rows || []), ssRowText(ship.rows || []),
+        '[3,000원 / 3만 원 이상 무료]', '[제조국/원산지]', expTags.join(','), info.item || '', inp.brand || ''];
+      return header.map(csvCell).join(',') + '\r\n' + row.map(csvCell).join(',');
+    }
+
+    var html = '';
     html += '<div class="card">' +
-      '<h2>✨ ' + esc(inp.title || inp.name || '') + ' <span class="hint">' +
+      '<h2>🏪 스마트스토어 등록 초안 <span class="hint">' +
         esc(inp.market === 'coupang' ? '쿠팡 10.8%' : '스마트스토어 5.8%') +
         (inp.price ? ' · ' + won(inp.price) + '원' : '') + '</span></h2>' +
       (inp.category_label ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">' +
         '<span class="badge ok">상품 성격 · ' + esc(inp.category_label) + '</span>' +
-        '<span class="badge gray">' + (inp.category_auto ? '자동 판단' : '직접 선택') + '</span></div>' : '') +
+        '<span class="badge gray">' + (inp.category_auto ? '자동 판단' : '직접 선택') + '</span>' +
+        '<span class="badge gray">등록 화면 ①~⑦ 순서</span></div>' : '') +
       '<div class="notice">' + esc(r.notice || '') + '</div>' +
-      '<div class="tiny" style="margin-top:6px">' + esc(r.generated_at || '') + ' 기준 초안 · 아래 문구는 그대로 올리기 전에 [ ] 자리를 실제 값으로 바꿔 주세요.</div>' +
+      '<div class="tiny" style="margin-top:6px">' + esc(r.generated_at || '') + ' 기준 초안 · [ ] 자리는 공급처 표기로 채운 뒤 등록하세요. 항목마다 <b>복사</b> 버튼을 누르면 클립보드에 담깁니다.</div>' +
       '</div>';
 
-    /* 1) 상품명 3안 */
-    html += '<div class="card"><h2>추천 SEO 상품명 3안 <span class="hint">글자 수 제한</span></h2>';
-    (r.names || []).forEach(function(n){
+    /* ① 카테고리 */
+    html += '<div class="card"><h2>① 카테고리 <span class="hint">네이버 쇼핑 경로</span></h2>' +
+      '<div class="lblock"><div class="cap">추천 경로 (대 &gt; 중 &gt; 소 &gt; 세)</div>' +
+      '<div class="lname">' + esc(cat.path || '-') + '</div>' +
+      (cat.item ? '<div class="tiny" style="margin-top:4px">정보제공고시 품목군: <b>' + esc(cat.item) + '</b></div>' : '') +
+      '</div>' +
+      '<div class="tiny" style="margin-top:6px">' + esc(cat.note || '') + '</div>' +
+      copyArea(cat.path || '', '카테고리 경로', 2) +
+      '</div>';
+
+    /* ② 상품명 */
+    html += '<div class="card"><h2>② 상품명 3안 <span class="hint">네이버 SEO · 글자 수</span></h2>';
+    expNames.forEach(function(n){
       var len = (n.text || '').length;
       var over = n.limit && len > n.limit;
       html += '<div class="lblock">' +
@@ -1705,23 +1902,67 @@
         '</div>' +
         '<div class="lname">' + esc(n.text) + '</div>' +
         '<div class="tiny" style="margin-top:4px">' + esc(n.why || '') + '</div>' +
-        copyArea(n.text, '복사용') +
+        copyArea(n.text, '복사용', 2) +
         '</div>';
     });
     html += '</div>';
 
-    /* 2) 태그 */
-    html += '<div class="card"><h2>검색 태그 10개 <span class="hint">' + (r.tags || []).length + '개</span></h2>' +
-      '<div class="chips">' + (r.tags || []).map(function(t){ return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</div>' +
-      copyArea(r.tag_string || '', '쉼표로 이어 붙인 문자열') +
-      '<div class="tiny" style="margin-top:6px">스마트스토어는 태그 10개까지, 쿠팡은 검색어 등록란에 한 줄씩 넣으면 됩니다.</div>' +
+    /* ③ 판매가·재고 */
+    html += '<div class="card"><h2>③ 판매가 · 재고</h2>' +
+      '<div class="stats">' +
+        '<div class="stat hl"><b>' + (expPrice ? won(expPrice) + '원' : '미정') + '</b><span>판매가</span></div>' +
+        '<div class="stat"><b>' + won(expStock) + '개</b><span>재고수량</span></div>' +
+      '</div>' +
+      '<div class="tiny" style="margin-top:8px">수수료 기준 <b>' + esc(price.fee || '스마트스토어 5.8%') + '</b> · ' + esc(price.note || '') + '</div>' +
+      copyArea('판매가: ' + (expPrice ? won(expPrice) + '원' : '[판매가]') + '\n재고수량: ' + won(expStock) + '개\n수수료 기준: ' + (price.fee || '스마트스토어 5.8%'), '판매가·재고', 3) +
       '</div>';
 
-    /* 3) 썸네일 카피 */
+    /* ④ 옵션 */
+    html += '<div class="card"><h2>④ 옵션 구성 <span class="hint">' + (ss.options || []).length + '개</span></h2>' +
+      '<table class="table">' +
+      (ss.options || []).map(function(o){
+        return '<tr><td>' + esc(o.label) + '</td><td>' + (o.price ? won(o.price) + '원' : '[판매가]') + ' · 재고 ' + won(o.stock || 999) + '</td></tr>';
+      }).join('') +
+      '</table>' +
+      '<div class="tiny" style="margin-top:8px">' + esc(ss.options_note || '') + '</div>' +
+      copyArea(optionsText(ss.options), '옵션 목록', 4) +
+      '</div>';
+
+    /* ⑤ 상세설명 */
+    html += '<div class="card"><h2>⑤ 상세설명 <span class="hint">스마트에디터 ONE 붙여넣기용</span></h2>' +
+      '<div class="tiny" style="margin-bottom:6px">아래 본문을 그대로 붙여넣고 사진·표만 얹으면 됩니다. [ ] 자리는 실제 값으로 바꿔 주세요.</div>' +
+      copyArea(ss.detail_body || detailText(r), '상세설명 전체', 12) +
+      '</div>';
+
+    /* ⑥ 상품정보제공고시 */
+    html += '<div class="card"><h2>⑥ 상품정보제공고시 <span class="hint">' + esc(info.item || '') + '</span></h2>' +
+      '<table class="table">' +
+      (info.rows || []).map(function(row){
+        return '<tr><td>' + esc(row.label) + '</td><td>' + esc(row.value) + '</td></tr>';
+      }).join('') +
+      '</table>' +
+      '<div class="tiny" style="margin-top:8px">' + esc(info.note || '') + '</div>' +
+      copyArea(ssRowText(info.rows), '정보제공고시 전체', 8) +
+      '</div>';
+
+    /* ⑦ 배송·원산지·검색설정 */
+    html += '<div class="card"><h2>⑦ 배송 · 원산지 · 검색설정</h2>' +
+      '<table class="table">' +
+      (ship.rows || []).map(function(row){
+        return '<tr><td>' + esc(row.label) + '</td><td>' + esc(row.value) + '</td></tr>';
+      }).join('') +
+      '</table>' +
+      '<div class="cap" style="font-size:11px;font-weight:800;color:var(--accent-2);margin-top:12px">검색 태그 10개</div>' +
+      '<div class="chips" style="margin-top:5px">' + expTags.map(function(t){ return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</div>' +
+      '<div class="tiny" style="margin-top:7px">' + esc(ship.note || '') + '</div>' +
+      copyArea(ssRowText(ship.rows) + '\n검색 태그: ' + expTags.join(', '), '배송·태그 전체', 8) +
+      '</div>';
+
+    /* ＋ 썸네일 문구 */
     var thumbText = (r.thumbnails || []).map(function(t){
       return t.label + '\n- 메인: ' + t.main + '\n- 서브: ' + t.sub;
     }).join('\n\n');
-    html += '<div class="card"><h2>썸네일 문구 카피 3종</h2>' +
+    html += '<div class="card"><h2>＋ 썸네일 문구 카피 3종 <span class="hint">선택</span></h2>' +
       (r.thumbnails || []).map(function(t){
         return '<div class="lblock">' +
           '<div class="cap">' + esc(t.label) + '</div>' +
@@ -1729,36 +1970,62 @@
           '<div class="sub">' + esc(t.sub) + '</div>' +
           '</div>';
       }).join('') +
-      copyArea(thumbText, '3종 한꺼번에') +
+      copyArea(thumbText, '3종 한꺼번에', 5) +
       '</div>';
 
-    /* 4) 상세페이지 */
-    var pts = (r.points || []).map(function(p, i){
-      return '<div class="sect"><h3>' + (i + 1) + '. ' + esc(p.title) + '</h3>' +
-        '<p>' + esc(p.body) + '</p>' +
-        (p.tip ? '<div class="tip">작성 팁 · ' + esc(p.tip) + '</div>' : '') + '</div>';
-    }).join('');
-    html += '<div class="card"><h2>상세페이지 구성안 <span class="hint">섹션 4개</span></h2>' +
-      '<div class="sect"><h3>① 후킹 헤더 (고민 → 해결)</h3>' +
-        '<p><b>' + esc((r.hook || {}).heading || '') + '</b></p>' +
-        '<p>' + esc((r.hook || {}).sub || '') + '</p>' +
-        '<p>' + esc((r.hook || {}).body || '') + '</p></div>' +
-      '<div class="sect"><h3>② 핵심 셀링 포인트 3가지</h3>' + pts + '</div>' +
-      '<div class="sect"><h3>③ 이런 분께 추천</h3><ul>' + (r.for_who || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
-      '<div class="sect"><h3>④ 구매 전 체크사항 (사이즈·배송·교환)</h3><ul>' +
-        (r.checks || []).map(function(c){ return '<li><b>' + esc(c.label) + '</b> — ' + esc(c.text) + '</li>'; }).join('') +
-      '</ul></div>' +
-      copyArea(detailText(r), '상세페이지 전체 복사용') +
+    /* ⑧ 스마트스토어 연동 · 내보내기 */
+    html += '<div class="card" id="ss-export">' +
+      '<h2>⑧ 스마트스토어 연동 · 내보내기</h2>' +
+      '<div class="notice warn" style="margin-bottom:10px">' +
+        '지금은 <b>CSV(대량등록 양식)·JSON 내보내기</b>까지 됩니다. 네이버 커머스 API 직통 등록은 ' +
+        '<b>2027-01-04 새 사업자등록 → 스마트스토어 개설 → 커머스 API 키 발급</b> 후 연결 예정입니다.' +
+      '</div>' +
+      '<div class="row" style="flex-wrap:wrap">' +
+        '<button class="btn primary small" type="button" id="ss-csv">⬇ 대량등록 CSV 다운로드</button>' +
+        '<button class="btn small" type="button" id="ss-json">JSON 복사</button>' +
+        '<button class="btn small" type="button" id="ss-all">등록 항목 전체 복사</button>' +
+      '</div>' +
+      '<div class="tiny" style="margin-top:7px">CSV는 엑셀에서 바로 열리는 UTF-8(BOM) 형식입니다. 스마트스토어 대량등록 공식 양식의 열 이름에 맞춰 옮겨 붙이면 됩니다.</div>' +
       '</div>';
 
-    /* 5) 팁 */
+    /* 팁 */
     html += '<div class="card"><h2>쓸 때 체크할 것</h2><ul style="margin:0;padding-left:17px;font-size:12.5px;line-height:1.65">' +
       (r.tips || []).map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') +
       '</ul></div>';
 
     box.innerHTML = html;
     bindCopy(box);
+
+    var csvBtn = box.querySelector('#ss-csv');
+    if(csvBtn) csvBtn.addEventListener('click', function(){
+      var blob = new Blob(['\uFEFF' + csvText()], {type:'text/csv;charset=utf-8;'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'smartstore-draft.csv';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); if(a.parentNode) a.parentNode.removeChild(a); }, 800);
+      csvBtn.textContent = '⬇ 내려받음 ✓';
+      setTimeout(function(){ csvBtn.textContent = '⬇ 대량등록 CSV 다운로드'; }, 1800);
+    });
+    var jsonBtn = box.querySelector('#ss-json');
+    if(jsonBtn) jsonBtn.addEventListener('click', function(){ copyText(exportJsonText(), jsonBtn); });
+    var allBtn = box.querySelector('#ss-all');
+    if(allBtn) allBtn.addEventListener('click', function(){
+      copyText([
+        '[카테고리] ' + (cat.path || ''),
+        '[상품명] ' + expName,
+        '[판매가] ' + (expPrice ? won(expPrice) + '원' : '[판매가]') + ' / 재고 ' + won(expStock) + '개',
+        '[옵션]', optionsText(ss.options),
+        '[상세설명]', ss.detail_body || '',
+        '[상품정보제공고시]', ssRowText(info.rows || []),
+        '[배송]', ssRowText(ship.rows || []),
+        '[검색태그] ' + expTags.join(', ')
+      ].join('\n'), allBtn);
+    });
   }
+
 
   function renderListingInputs(){
     $('#lst-name').value = listing.name || '';
@@ -1786,7 +2053,7 @@
     listing.kw = ($('#lst-kw').value || '').trim();
     listing.features = ($('#lst-features').value || '').trim();
     listing.cat = $('#lst-cat').value || 'auto';
-    listing.price = $('#lst-price').value === '' ? '' : num($('#lst-price').value);
+    listing.price = $('#lst-price').value === '' ? (calc.price || '') : num($('#lst-price').value);
     store.set('lst.name', listing.name);
     store.set('lst.brand', listing.brand);
     store.set('lst.kw', listing.kw);
@@ -1816,7 +2083,7 @@
       $('#lst-result').innerHTML = '<div class="card"><div class="notice bad">초안을 만들지 못했습니다. 상품명을 조금 다르게 입력해 다시 시도해 주세요.</div></div>';
     }
     btn.disabled = false;
-    btn.textContent = '⚡ 원클릭 초안 생성';
+    btn.textContent = '🏪 스마트스토어 등록 초안 채우기';
   }
 
   function gotoListing(data, auto){
@@ -1835,7 +2102,7 @@
     store.set('lst.features', listing.features);
     store.set('lst.context', listing.context);
     $('#lst-result').innerHTML = '<div class="card"><div class="empty"><span class="ico">✨</span>' +
-      (listing.name ? '잠시만 기다리면 자동으로 초안이 만들어집니다.' : '상품명을 입력하고 원클릭 초안 생성을 누르세요.') + '</div></div>';
+      (listing.name ? '잠시만 기다리면 자동으로 초안이 만들어집니다.' : '상품명을 입력하고 등록 초안 채우기를 누르세요.') + '</div></div>';
     setTab('listing');
     renderListingInputs();
     if(auto && listing.name) generateListing();
@@ -1857,41 +2124,45 @@
       renderListingInputs();
     });
   });
-  /* ===================== 오늘의 인기 키워드 ===================== */
+  /* ===================== 🔥 데이터랩 순위 (12월 2주) ===================== */
   var TREND_ITEMS = [
-    {kw:'붙이는핫팩', tag:'급상승 +200%', hot:true},
-    {kw:'후드넥워머', tag:'급상승 +243%', hot:true},
-    {kw:'실내슬리퍼', tag:'급상승 +100%'},
-    {kw:'스키장갑', tag:'급상승 +58%'},
-    {kw:'텀블러', tag:'생활/건강 3위'},
-    {kw:'문풍지', tag:'생활/건강 10위권'},
-    {kw:'차량용 성에제거기', tag:'자동차용품 신규 진입'},
-    {kw:'차량용 성에방지커버', tag:'자동차용품 신규 진입'}
+    {rank:1, kw:'붙이는핫팩', ev:'급상승 +200% · 월 27,520건', hot:true},
+    {rank:2, kw:'후드넥워머', ev:'급상승 +243% · 4주 +300%', hot:true},
+    {rank:3, kw:'실내슬리퍼', ev:'급상승 +100% · 월 16,740건'},
+    {rank:4, kw:'스키장갑', ev:'급상승 +58% · 스키장 개장'},
+    {rank:5, kw:'텀블러', ev:'데이터랩 생활/건강 3위'},
+    {rank:6, kw:'문풍지', ev:'데이터랩 생활/건강 10위권'},
+    {rank:7, kw:'차량용 성에제거기', ev:'쿠팡 자동차용품 12/1 신규'},
+    {rank:8, kw:'차량용 성에방지커버', ev:'쿠팡 자동차용품 11/25 신규'}
   ];
 
-  function renderTrendChips(){
-    var box = $('#trend-chips');
+  function renderTrendList(){
+    var box = $('#lst-trend-list');
     if(!box) return;
+    var cur = ((listing.kw || '') + ' ' + (listing.name || '')).replace(/\s+/g, '');
     box.innerHTML = '';
     TREND_ITEMS.forEach(function(it){
-      var b = el('button','trend-chip');
+      var b = el('button','rank-item');
       b.type = 'button';
-      b.setAttribute('aria-pressed', listing.kw && listing.kw.indexOf(it.kw) >= 0 ? 'true' : 'false');
-      b.innerHTML = '<span>' + esc(it.kw) + '</span><span class="tr' + (it.hot ? ' hot' : '') + '">' + esc(it.tag) + '</span>';
+      b.setAttribute('aria-pressed', cur.indexOf(it.kw.replace(/\s+/g, '')) >= 0 ? 'true' : 'false');
+      b.innerHTML =
+        '<span class="rn' + (it.rank <= 3 ? ' top' : '') + '">' + it.rank + '위</span>' +
+        '<span class="rk"><span class="kw">' + esc(it.kw) + '</span><span class="ev' + (it.hot ? ' hot' : '') + '">' + esc(it.ev) + '</span></span>' +
+        '<span class="go">초안 ›</span>';
       b.addEventListener('click', function(){
-        var cur = ($('#lst-kw').value || '').trim();
-        var parts = cur ? cur.split(/\s*,\s*/).filter(Boolean) : [];
-        if(parts.indexOf(it.kw) < 0) parts.push(it.kw);
-        listing.kw = parts.join(', ');
+        listing.name = it.kw;
+        listing.kw = it.kw;
+        listing.result = null;
+        listing.context = '데이터랩 ' + it.rank + '위 · ' + it.ev;
+        store.set('lst.name', listing.name);
         store.set('lst.kw', listing.kw);
-        if(!($('#lst-name').value || '').trim()){
-          listing.name = it.kw;
-          store.set('lst.name', listing.name);
-        }
+        store.set('lst.context', listing.context);
         renderListingInputs();
-        renderTrendChips();
-        $('#lst-status').textContent = "'" + it.kw + "' 키워드를 넣었습니다. 상품명을 고친 뒤 원클릭 초안 생성을 누르면 됩니다.";
-        try{ $('#lst-name').scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){}
+        renderTrendList();
+        $('#lst-status').textContent = '데이터랩 ' + it.rank + '위 “' + it.kw + '”로 스마트스토어 등록 초안을 만드는 중…';
+        generateListing();
+        try{ $('#lst-result').scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){}
+        setTimeout(function(){ try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){} }, 60);
       });
       box.appendChild(b);
     });
@@ -1905,7 +2176,7 @@
     store.set('lst.cat', 'auto');
     $('#lst-status').textContent = '비웠습니다. 상품명을 넣고 다시 만들어 보세요.';
     renderListingInputs();
-    $('#lst-result').innerHTML = '<div class="card"><div class="empty"><span class="ico">✨</span>상품명을 넣고 <b>원클릭 초안 생성</b>을 누르면<br>상품명 3안 · 태그 10개 · 썸네일 카피 · 상세 구성이 여기에 나옵니다</div></div>';
+    $('#lst-result').innerHTML = '<div class="card"><div class="empty"><span class="ico">✨</span>상품명을 넣고 <b>등록 초안 채우기</b>를 누르면<br>카테고리 · 상품명 3안 · 판매가·재고 · 옵션 · 상세설명 · 정보제공고시 · 배송·태그가 여기에 나옵니다</div></div>';
   });
 
   /* ===================== boot ===================== */
@@ -1915,7 +2186,7 @@
   renderCalc();
   renderSaved();
   renderListingInputs();
-  renderTrendChips();
+  renderTrendList();
   loadRec();
 
   /* 다른 탭에 다녀와도 장부 유지 */
