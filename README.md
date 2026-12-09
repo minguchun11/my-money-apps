@@ -12,8 +12,15 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `data/realestate.json` | 부동산 매물·경매 28건 (`updated_at`, `items[]`) |
-| `data/sourcing.json` | 도매·최저가 상품 12개 (`updated_at`, `products[]`) |
+| `data/realestate.json` | 부동산 매물·경매 37건 (`updated_at`, `items[]`) |
+| `data/sourcing.json` | 도매·최저가 상품 6개 + 제외 목록 (`updated_at`, `products[]`, `excluded[]`) |
+| `data/summary.json` | 홈 ‘오늘의 핵심 요약’ 박스용 요약 (`resale`, `realestate.highlights`, `sourcing`) |
+
+## 2026-12-10 보강
+
+- **부동산**: 경매 카드에 오늘 날짜 기준 **D-day 배지**(D-7 이내는 빨강, 당일은 D-DAY) · 기일 지난 경매 자동 숨김 · `충북 청주` 지역 추가(덕일한마음 8건) · 안산 리베르 516호 신건 · 계산기 탭에 **단기임대 vs 일반 월세 비교**(월 순수익·연 실투자 수익률·역전 가동 주수까지).
+- **소싱**: 1·2·3·5개 묶음별 **순마진 배지**와 `순마진 20%+만` 필터 · 묶음 순이익·마진 정렬 · 마이너스 8종은 `excluded`로 분리 · 계산기 ‘계산기로’가 최고 마진 묶음 기준으로 자동 입력.
+- **홈**: 카드 위에 **오늘의 핵심 요약** 박스(7일 안 경매 D-day·신규 포착 건수·급매 스캔 통과 건수·부동산 핵심 변동).
 
 `부동산`·`소싱` 앱 상단의 **새로고침** 버튼은 아래 주소를 캐시 없이 다시 받아 옵니다.
 
@@ -84,15 +91,27 @@
 
 ### realestate.json 항목 필드
 
-`id, name, region(음성|안산|시흥|기타), addr, m2, py, floor, type(deal|auction|tenant), price, ref, refLabel, market, marketLabel, occ, dep, rent, rentLabel, reserve, tax, link, linkLabel, source, note, risk(선택), auc{case,court,date,fail,bidDep}` — 금액 단위는 만원, `tax`만 %.
+`id, name, region(음성|안산|시흥|청주|기타), addr, m2, py, floor, type(deal|auction|tenant), price, ref, refLabel, market, marketLabel, occ, dep, rent, rentLabel, reserve, tax, link, linkLabel, source, note, risk(선택), added(선택: 새로 포착한 날 YYYY-MM-DD), auc{case,court,date,fail,bidDep}` — 금액 단위는 만원, `tax`만 %.
+
+- `auc.date`는 반드시 `YYYY-MM-DD HH:MM` 형식으로 넣습니다. 카드의 **D-day 배지**와 홈의 **7일 안 경매**가 이 값으로 오늘 날짜 기준 자동 계산됩니다.
+- 기일이 지난 경매(`auc.date`가 오늘 이전)는 앱이 목록에서 자동으로 숨기고 `기일 지난 경매 N건 숨김`으로 표시합니다.
+- `added`는 새로 포착한 날입니다. 3일 안에 추가된 물건은 카드에 `오늘 포착` 배지가 붙고 홈 요약의 ‘새로 포착’ 건수에 잡힙니다.
 
 ### sourcing.json 항목 필드
 
-`id, name, cat, unit, whole, ship, retail, basis, q` — 금액 단위는 원(배송비 포함 판매가 `retail`).
+`id(오너클랜 상품코드), name, cat, unit, whole(1개 공급가), ship(오너클랜 배송비), retail(배송비 포함 온라인 최저가), shipBuyer(그 최저가에 포함된 구매자 배송비, 무료배송이면 0), basis, q` — 금액 단위는 원.
+
+- 묶음 계산: `묶음 판매가 = (retail − shipBuyer) × 개수 + shipBuyer` (배송 1회). `순마진 = (판매가 − (whole × 개수 + ship)) − 부가세(일반 10/110) − 수수료`.
+- **`shipBuyer` 필드를 지우지 마세요.** 없으면 0으로 보고 계산해 마진이 실제보다 크게 나옵니다.
+- `excluded[]`는 20% 미달·마이너스로 뺀 품목과 이유입니다. 갱신할 때 여기 있는 품목을 다시 20% 통과로 확인하지 않으면 `products[]`로 되돌리지 않습니다.
+
+### summary.json 필드
+
+`updated_at, headline, resale{last_scan, next_scan, passed, borderline, note, basis}, realestate{new_today, highlights[], note}, sourcing{passing, total, best, note}`. 홈 요약 박스는 `resale`과 `realestate.highlights`를 읽고, 임박 경매·신규 건수는 `realestate.json`에서 직접 계산합니다.
 
 ## 통계
 
-- 부동산: 28건 (경매 10건 · 권리 위험 표시 2건)
-- 소싱: 12개 상품
+- 부동산: 37건 (경매 10건 · 권리 위험 4건 · 충북 청주 덕일한마음 8건 · 안산 리베르 516호 신건)
+- 소싱: 6개 상품 중 4개가 2·3·5개 묶음 기준 순마진 20% 통과 (배변패드 100매·묵칼·세차 타월·고양이 낚시대)
 
 > 매물·상품 가격은 조회 시점 기준이며 수시로 바뀝니다. 투자 판단과 결과는 본인 책임입니다.

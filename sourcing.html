@@ -144,6 +144,14 @@
   .result .val small{font-size:12px;font-weight:800;margin-left:5px;letter-spacing:0}
   .val.up{color:var(--plus)}
   .val.down{color:var(--minus)}
+  .packs{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+  .pk{font-size:11px;font-weight:800;padding:4px 7px;border-radius:7px;border:1px solid var(--line);background:#f7f9fd;color:var(--ink-2)}
+  .pk b{font-weight:900}
+  .pk.pass{background:#e6f6ee;border-color:#a7e3c4;color:#0a7f4f}
+  .pk.warn{background:#fff6e0;border-color:#f0d091;color:#8a6100}
+  .pk.bad{background:#fdebec;border-color:#f3c2c5;color:#a3232b}
+  .pkline{margin-top:7px;font-size:11.5px;font-weight:700;color:var(--ink-3);line-height:1.45}
+  .pkline.pass{color:var(--plus)}
   .basis{margin:9px 0 0;font-size:11px;color:var(--ink-3);line-height:1.45}
   .actions{display:flex;gap:6px;margin-top:11px}
   .actions > *{
@@ -249,11 +257,11 @@
       <button class="refreshbtn" id="refreshBtn" type="button"><svg class="ic" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.49-6.01"/><path d="M20.5 3.5v5h-5"/></svg>새로고침</button>
       <span class="updatetext">업데이트: <b id="updAt2">2026-12-02 11:20</b></span>
     </div>
-    <p class="lead">오너클랜 도매가(배송비 포함) vs 네이버·다나와 최저가 — 실제 확인된 12개 상품</p>
+    <p class="lead">오너클랜 도매가 vs 다나와 최저가 — 2026-12-10 확인 6개 · 2·3·5개 묶음 순마진 기준</p>
     <div class="summary" id="summary">
       <div class="sum-card"><span class="k">표시 상품</span><span class="v" id="sumCount">–</span></div>
-      <div class="sum-card"><span class="k">평균 마진율(목록)</span><span class="v" id="sumRate">–</span></div>
-      <div class="sum-card"><span class="k">최고 순이익</span><span class="v small" id="sumBest">–</span></div>
+      <div class="sum-card"><span class="k">평균 묶음 마진</span><span class="v" id="sumRate">–</span></div>
+      <div class="sum-card"><span class="k">최고 묶음 순이익</span><span class="v small" id="sumBest">–</span></div>
     </div>
   </header>
 
@@ -274,8 +282,8 @@
           <div class="chips" id="catChips" role="group" aria-label="카테고리 필터"></div>
         </div>
         <div class="frow">
-          <span class="flabel">최소 마진율</span>
-          <div class="chips" id="rateChips" role="group" aria-label="최소 마진율 필터"></div>
+          <span class="flabel">묶음 순마진 기준</span>
+          <div class="chips" id="rateChips" role="group" aria-label="묶음 순마진 필터"></div>
         </div>
         <div class="frow grid2">
           <div>
@@ -288,8 +296,8 @@
           <div>
             <span class="flabel">정렬</span>
             <select id="sort" aria-label="정렬">
-              <option value="profit">순이익 높은순</option>
-              <option value="rate">마진율 높은순</option>
+              <option value="profit">묶음 순이익 높은순</option>
+              <option value="rate">묶음 마진 높은순</option>
               <option value="wholesale">도매가 낮은순</option>
             </select>
           </div>
@@ -313,10 +321,10 @@
           <li>도매처 <b>재고·품절</b> 여부, 옵션별 추가금</li>
           <li>택배비 변동(제주·도서산간 추가), 묶음배송 가능 수량</li>
           <li>최저가 상품과 <b>구성·수량이 같은지</b> (3개입 vs 1개입)</li>
-          <li>가격은 2026-12-02 조회값이며 수시로 바뀝니다</li>
+          <li>가격은 2026-12-10 조회값이며 수시로 바뀝니다 (다나와 최저가·오너클랜 공급가)</li>
         </ul>
       </div>
-      <p class="foot">도매: 오너클랜 공개 공급가(배송비 별도 표기) · 최저가: 네이버 가격비교 / 다나와<br>스캐너의 순이익은 <b>판매 수수료만</b> 반영한 값입니다. 부가세까지 넣은 손익은 계산기 탭에서 확인하세요.</p>
+      <p class="foot">도매: 오너클랜 공개 공급가·배송비(2026-12-10 확인) · 최저가: 다나와 낮은가격순(배송비 포함)<br>순마진 = (묶음 판매가 − 원가) − 부가세(일반 10/110) − 판매 수수료. 단품은 배송비 하나가 원가를 넘는 경우가 많아 <b>2·3·5개 묶음</b> 기준으로 봅니다.</p>
     </section>
 
     <!-- ────────── TAB 2 ────────── -->
@@ -397,6 +405,7 @@
           <li>일반과세 부가세 = (판매가−원가)의 10/110 (매입세액 공제 반영)</li>
           <li>간이과세 부가세 = 판매가 × 간이세율 (매입 공제 없음)</li>
           <li>반품·교환 배송비, 광고비, 포장비는 포함되지 않았습니다</li>
+          <li>스캐너 카드의 <b>계산기로</b>를 누르면 그 상품의 <b>최고 마진 묶음</b>(예: 5개) 기준으로 자동 입력됩니다</li>
         </ul>
       </div>
       <p class="foot">저장한 리스트는 이 기기 브라우저(localStorage)에만 보관됩니다.</p>
@@ -408,89 +417,41 @@
 (function () {
   "use strict";
 
-  /* ── 실제 확인 데이터 (2026-12-02 조회) ── */
+  /* ── 실제 확인 데이터 (2026-12-10 조회) · JSON을 못 받을 때 쓰는 내장 목록 ── */
   var PRODUCTS = [
-    {
-      id: "WFPLVRR", name: "배수구 머리카락 거름망 3개입", cat: "생활/수납", unit: "3개입 옵션 기준",
-      whole: 1350, ship: 3000, retail: 2280,
-      basis: "도매 1,350원은 3개입 옵션 기준(주문 전 옵션가 확인). 최저가: 네이버 '모노폴리 욕조마개 머리카락 거름망 3개' 배송비 포함 2,280원",
-      q: "배수구 머리카락 거름망 3개"
-    },
-    {
-      id: "WADA904", name: "키밍 2M 실리콘 물막이", cat: "생활/수납", unit: "1개 · 2M",
-      whole: 12800, ship: 2500, retail: 16410,
-      basis: "최저가: 네이버 동일상품 13,910원 + 배송 2,500원",
-      q: "키밍 2M 실리콘 물막이"
-    },
-    {
-      id: "WFPCHZ5", name: "3M 4090 초고휘도 반사테이프 48mm×2.5M", cat: "차량/기타", unit: "1롤",
-      whole: 8830, ship: 3000, retail: 14310,
-      basis: "최저가: 다나와 동일 사양 11,310원 + 배송 3,000원",
-      q: "3M 4090 반사테이프 48mm"
-    },
-    {
-      id: "WFJPO03", name: "덕흥 웨이브 묵칼 (두부칼)", cat: "주방", unit: "1개 · 국산",
-      whole: 2200, ship: 3000, retail: 5100,
-      basis: "최저가: 네이버 '덕흥 스텐 묵칼' 2,100원 + 배송 3,000원",
-      q: "덕흥 스텐 묵칼"
-    },
-    {
-      id: "WC46756", name: "TPU 방수 긴소매 앞치마 90cm", cat: "주방", unit: "1개",
-      whole: 12310, ship: 3000, retail: 13010,
-      basis: "최저가: 네이버 'TPU 방수 긴소매앞치마 90CM' 10,010원 + 배송 3,000원 (판매처 74곳)",
-      q: "TPU 방수 긴소매 앞치마"
-    },
-    {
-      id: "WBB1DD6", name: "무지 종이용기 520cc 100개", cat: "주방", unit: "100개 1박스",
-      whole: 5170, ship: 3000, retail: 6500,
-      basis: "최저가: 네이버 '일회용 종이그릇 520cc 무지 100개' 4,000원 + 배송 2,500원 (판매처 225곳)",
-      q: "일회용 종이그릇 520cc 100개"
-    },
-    {
-      id: "WFOG9E6", name: "2in1 미니 실링기 (비닐 접착기)", cat: "소형가전", unit: "1개",
-      whole: 3830, ship: 3000, retail: 5980,
-      basis: "최저가: 네이버 '올릭 미니 실링기' 5,980원 무료배송",
-      q: "미니 실링기"
-    },
-    {
-      id: "WCD1AEE", name: "무소음 스틸 폴딩 대차 (접이식 카트)", cat: "생활/수납", unit: "1개 · 배송 10,000원",
-      whole: 42210, ship: 10000, retail: 44000,
-      basis: "최저가: 네이버 '티렉스 접이식 핸드카' 44,000원 무료배송",
-      q: "무소음 폴딩 카트 대차"
-    },
-    {
-      id: "WFOQ6M4", name: "접이식 수납박스 대형 (네이비)", cat: "생활/수납", unit: "1개 · 무료배송",
-      whole: 16690, ship: 0, retail: 16150,
-      basis: "도매는 대형 옵션 16,690원(옵션별 9,570~16,690원). 최저가: 네이버 동일상품 '이땨 접이식플라스틱수납박스 대형네이비' 16,150원 무료배송",
-      q: "접이식 플라스틱 수납박스 대형 네이비"
-    },
-    {
-      id: "WFG7YFB", name: "세차 극세사 타월 10장 세트", cat: "차량/기타", unit: "장당 240원 × 10장",
-      whole: 2400, ship: 3000, retail: 9000,
-      basis: "최저가: 네이버 커클랜드 극세사 세차타월 10개 구성 9,000원 (1장 720~790원대)",
-      q: "세차 극세사 타월 10장"
-    },
-    {
-      id: "WFFPYA2", name: "차량용 걸이형 쓰레기통 (방수)", cat: "차량/기타", unit: "1개",
-      whole: 5830, ship: 3000, retail: 6000,
-      basis: "최저가: 네이버 차량용 휴지통·수납함 최저 3,000원 + 배송 3,000원",
-      q: "차량용 쓰레기통 걸이형"
-    },
-    {
-      id: "WBF42EA", name: "고양이 자동 서클 캣토이", cat: "반려동물", unit: "1개",
-      whole: 8630, ship: 3000, retail: 12870,
-      basis: "최저가: 네이버 동일 상품명 최저 12,870원 무료배송 (5,900원대 동명 상품도 있음)",
-      q: "고양이 자동 서클 캣토이"
-    }
+    { id:"WDCCE06", name:"절약형 강아지 배변패드 100매", cat:"반려동물", unit:"100매 1박스",
+      whole:11080, ship:3000, retail:22900, shipBuyer:3000,
+      basis:"오너클랜 11,080원+3,000원(2026-12-10). 다나와 최저 페스룸 소형 100매 19,900원+3,000원 기준. 1개 29.2% ~ 5개 33.3%.",
+      q:"강아지 배변패드 100매" },
+    { id:"WFJPO03", name:"덕흥 웨이브 묵칼 (두부칼)", cat:"주방", unit:"1개 · 국산",
+      whole:2200, ship:3000, retail:4230, shipBuyer:0,
+      basis:"오너클랜 2,200원+3,000원(2026-12-10). 다나와 동일 상품 11번가 4,230원 무료배송. 5개 묶음 24.9%.",
+      q:"덕흥 스텐 묵칼" },
+    { id:"WFG7YFB", name:"세차 극세사 타월 10장 세트", cat:"차량/기타", unit:"장당 240원 × 10장",
+      whole:2400, ship:3000, retail:7420, shipBuyer:3000,
+      basis:"오너클랜 10장 2,400원+3,000원(2026-12-10). 다나와 24매 10,600원+3,000원(장당 442원) 기준 10장 4,420원+3,000원. 2개 25.2%.",
+      q:"세차 극세사 타월 10장" },
+    { id:"WFOUMB9", name:"고양이 낚시대 (깃털·와이어)", cat:"반려동물", unit:"1개",
+      whole:2480, ship:3000, retail:6900, shipBuyer:3000,
+      basis:"오너클랜 2,480원+3,000원(2026-12-10). 다나와 쥬아펫 와이어 피싱 3,900원+3,000원 기준. 3개 20.5%.",
+      q:"고양이 낚싯대" },
+    { id:"WFOG9E6", name:"2in1 미니 실링기 (비닐 접착기)", cat:"소형가전", unit:"1개",
+      whole:3830, ship:3000, retail:5980, shipBuyer:0,
+      basis:"오너클랜 3,830원+3,000원. 최저가 5,980원 무료배송(12-03 값). 5개 17.8%로 20% 미달.",
+      q:"미니 실링기" },
+    { id:"WFPCHZ5", name:"3M 4090 반사테이프 48mm×2.5M", cat:"차량/기타", unit:"1롤",
+      whole:8830, ship:3000, retail:12510, shipBuyer:3000,
+      basis:"오너클랜 8,830원+3,000원(2026-12-10). 다나와 같은 상품 최저 9,510원+3,000원. 5개도 0.3% — 지금 시세로는 남지 않습니다.",
+      q:"3M 4090 반사테이프 48mm" }
   ];
-
-  var CATS = ["전체", "생활/수납", "주방", "소형가전", "차량/기타", "반려동물"];
+  var CATS = ["전체", "반려동물", "주방", "차량/기타", "소형가전", "생활/수납"];
   var RATES = [
     { v: 0, label: "전체" },
-    { v: 10, label: "10%↑" },
-    { v: 20, label: "20%↑" },
-    { v: 30, label: "30%↑" }
+    { v: 20, label: "순마진 20%+만" },
+    { v: 30, label: "30%+만" }
   ];
+  var PACKS = [1, 2, 3, 5];
+  var VAT = 10 / 110;
   var LS_KEY = "smf.sourcing.v1";
 
   /* ── helpers ── */
@@ -513,16 +474,34 @@
     return (x > 0 ? "+" : "") + x.toFixed(1) + "%";
   }
   function cost(p) { return n(p.whole) + n(p.ship); }
-  function profit(p, fee) {
-    var price = n(p.retail);
-    var f = Number(fee) || 0;
-    return n(price - cost(p) - price * f / 100);
+  /* 단품 기준 구매자 표시가(배송비 제외) = retail − shipBuyer */
+  function unitOf(p) { return Math.max(0, n(p.retail) - n(p.shipBuyer || 0)); }
+  /* 묶음 n개: 구매자는 상품가 n개 + 배송 1회만 지불, 판매자는 오너클랜 배송 1회 */
+  function packStats(p, cnt, fee) {
+    var unit = unitOf(p), sb = n(p.shipBuyer || 0);
+    var rev = unit * cnt + sb;
+    var cst = n(p.whole) * cnt + n(p.ship);
+    var va = Math.max(0, rev - cst);
+    var profit = rev - cst - va * VAT - rev * (Number(fee) || 0) / 100;
+    return { n: cnt, rev: rev, cost: cst, profit: profit, margin: rev > 0 ? profit / rev * 100 : 0 };
   }
-  function rate(p, fee) {
-    var price = n(p.retail);
-    if (price <= 0) return 0;
-    return profit(p, fee) / price * 100;
+  function bestPack(p, fee) {
+    var best = null;
+    for (var i = 0; i < PACKS.length; i++) {
+      var row = packStats(p, PACKS[i], fee);
+      if (!best || row.margin > best.margin) best = row;
+    }
+    return best;
   }
+  function passPack(p, fee) {
+    for (var i = 0; i < PACKS.length; i++) {
+      if (PACKS[i] === 1) continue;
+      if (packStats(p, PACKS[i], fee).margin >= 20) return PACKS[i];
+    }
+    return null;
+  }
+  function profit(p, fee) { return Math.round(bestPack(p, fee).profit); }
+  function rate(p, fee) { return bestPack(p, fee).margin; }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -653,14 +632,15 @@
 
   function buildCard(p, fee) {
     var card = el("article", "card");
-    var pr = profit(p, fee);
-    var rt = rate(p, fee);
+    var best = bestPack(p, fee);
+    var pr = Math.round(best.profit);
+    var rt = best.margin;
     var price = n(p.retail);
 
     var top = el("div", "card-top");
     top.appendChild(el("span", "badge", p.cat));
     top.appendChild(el("span", "unit-tag", p.unit));
-    var pill = el("span", "pill " + (pr >= 0 ? "up" : "down"), (pr >= 0 ? "이익 +" : "손실 ") + group(pr) + "원");
+    var pill = el("span", "pill " + (rt >= 20 ? "up" : "down"), (rt >= 20 ? "20%+ " : "최고 ") + rt.toFixed(1) + "%");
     top.appendChild(pill);
     card.appendChild(top);
 
@@ -679,15 +659,32 @@
       metrics.appendChild(m);
     }
     metric("도매가 + 배송비", money(cost(p)), "(원가)");
-    metric("온라인 최저가", money(price), "(배송 포함)");
-    metric("예상 수수료", money(price * (Number(fee) || 0) / 100), "(" + fee + "%)");
-    metric("마진율", (rt > 0 ? "+" : "") + rt.toFixed(1) + "%", "");
+    metric("온라인 최저가", money(price), n(p.shipBuyer) ? "(배송 " + money(p.shipBuyer) + " 포함)" : "(무료배송)");
+    metric("수수료", money(best.rev * (Number(fee) || 0) / 100), "(" + fee + "% · " + best.n + "개 기준)");
+    metric("부가세(일반)", money(Math.max(0, best.rev - best.cost) * VAT), "(10/110)");
     card.appendChild(metrics);
 
+    var packs = el("div", "packs");
+    for (var i = 0; i < PACKS.length; i++) {
+      var row = packStats(p, PACKS[i], fee);
+      var cls = row.margin >= 20 ? "pass" : (row.margin >= 10 ? "warn" : "bad");
+      var b = el("span", "pk " + cls);
+      b.innerHTML = "<b>" + PACKS[i] + "개</b> " + (row.margin > 0 ? "+" : "") + row.margin.toFixed(1) + "%";
+      packs.appendChild(b);
+    }
+    card.appendChild(packs);
+
+    var pp = passPack(p, fee);
+    var pkline = el("div", "pkline" + (pp ? " pass" : ""));
+    pkline.textContent = pp
+      ? (pp + "개 묶음부터 순마진 20% 통과 · 묶음당 " + money(packStats(p, pp, fee).profit))
+      : ("1·2·3·5개 묶음 모두 20% 미달 (최고 " + rt.toFixed(1) + "%)");
+    card.appendChild(pkline);
+
     var res = el("div", "result");
-    res.appendChild(el("span", "lab", "예상 순이익 (최저가로 판매 시)"));
+    res.appendChild(el("span", "lab", "예상 순이익 · " + best.n + "개 묶음"));
     var val = el("span", "val " + (pr >= 0 ? "up" : "down"), money(pr));
-    var sm = el("small", null, "(" + rt.toFixed(1) + "%)");
+    var sm = el("small", null, "(" + rt.toFixed(1) + "% · 판매가 " + money(best.rev) + ")");
     val.appendChild(sm);
     res.appendChild(val);
     card.appendChild(res);
@@ -716,16 +713,16 @@
 
   function renderInsight() {
     var fee = state.market;
-    var plus = 0;
-    for (var i = 0; i < PRODUCTS.length; i++) {
-      if (profit(PRODUCTS[i], fee) > 0) plus++;
+    var pass20 = 0, total = PRODUCTS.length;
+    for (var i = 0; i < total; i++) {
+      if (passPack(PRODUCTS[i], fee) !== null) pass20++;
     }
     var box = document.getElementById("insightText");
     box.innerHTML = "";
     var b = document.createElement("b");
-    b.textContent = PRODUCTS.length + "개 중 " + plus + "개만 플러스";
+    b.textContent = total + "개 중 " + pass20 + "개가 20% 통과";
     box.appendChild(b);
-    box.appendChild(document.createTextNode("입니다(수수료 " + fee + "% 기준). 단품 위탁판매는 도매가가 이미 최저가의 90~100% 수준이라, 여러 개를 묶어 배송 1회로 보내거나 차별화된 상품만 마진이 남습니다."));
+    box.appendChild(document.createTextNode(" (수수료 " + fee + "% · 2·3·5개 묶음 중 최고 기준). 단품은 배송비 3,000원 하나가 원가를 넘는 경우가 많아, 배송 1회로 보내는 묶음에서만 마진이 남습니다. ‘순마진 20%+만’ 필터로 통과 상품만 볼 수 있습니다."));
   }
 
   function render() {
@@ -815,12 +812,13 @@
   cVat.addEventListener("change", paintCalc);
 
   function sendToCalc(p) {
-    cName.value = p.name;
-    cWhole.value = p.whole;
-    cShip.value = p.ship;
-    cPrice.value = p.retail;
+    var best = bestPack(p, state.market);
+    cName.value = p.name + " · " + best.n + "개 묶음";
+    cWhole.value = n(p.whole) * best.n;
+    cShip.value = n(p.ship);
+    cPrice.value = Math.round(best.rev);
     cFee.value = state.market;
-    cVat.value = "none";
+    cVat.value = "g10";
     paintCalc();
     showTab("calc");
     setTimeout(function () { cPrice.focus(); }, 250);
@@ -942,7 +940,7 @@
       name: String(p.name || ""),
       cat: String(p.cat || "기타"),
       unit: String(p.unit || ""),
-      whole: n(p.whole), ship: n(p.ship), retail: n(p.retail),
+      whole: n(p.whole), ship: n(p.ship), retail: n(p.retail), shipBuyer: n(p.shipBuyer || 0),
       basis: String(p.basis || ""),
       q: String(p.q || p.name || "")
     };

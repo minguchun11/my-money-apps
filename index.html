@@ -70,6 +70,34 @@
     border-radius:14px;padding:12px 13px;font-size:12px;color:#b8cbe6;line-height:1.6
   }
   .note b{color:#dbeafe;font-weight:800}
+
+  /* ── 오늘의 핵심 요약 ── */
+  .hl{
+    margin-top:18px;background:linear-gradient(165deg,rgba(37,99,235,.16),rgba(139,92,246,.10) 60%,rgba(20,29,46,.6));
+    border:1px solid rgba(96,165,250,.32);border-radius:18px;padding:14px 14px 12px;
+    box-shadow:0 6px 20px rgba(3,8,18,.3)
+  }
+  .hlhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .hlhead b{font-size:15px;font-weight:900;letter-spacing:-.02em}
+  .hlhead span{font-size:10.5px;color:#9fb3d1;font-weight:700;white-space:nowrap}
+  .hlsub{margin-top:5px;font-size:11.5px;color:#b9cbe6;font-weight:700;line-height:1.5}
+  .hlrows{margin-top:10px;display:grid;gap:7px}
+  .hlrow{display:flex;gap:9px;align-items:flex-start;background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:8px 10px}
+  .hlrow .ic{flex:0 0 auto;font-size:14px;line-height:1.3}
+  .hlrow .tx{flex:1;min-width:0;font-size:12px;color:#cdd9ea;line-height:1.5;font-weight:600}
+  .hlrow .tx b{color:#fff;font-weight:800}
+  .hlrow .tx small{display:block;color:#93a4bd;font-size:10.5px;font-weight:600;margin-top:2px;line-height:1.45}
+  .dchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+  .dchip{font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:6px;background:rgba(124,58,237,.22);
+    border:1px solid rgba(167,139,250,.4);color:#ddd6fe;white-space:nowrap}
+  .dchip.soon{background:rgba(239,68,68,.22);border-color:rgba(248,113,113,.5);color:#fecaca}
+  .hllist{margin:5px 0 0;padding-left:15px;color:#c3d3e8;font-size:11.5px;line-height:1.55}
+  .hllist li{margin:2px 0}
+  .hlgo{display:inline-flex;align-items:center;gap:4px;margin-top:11px;text-decoration:none;
+    background:#2563eb;color:#fff;font-size:12px;font-weight:900;padding:8px 13px;border-radius:999px}
+  .hlgo:active{transform:translateY(1px)}
+  .hlfail{font-size:11.5px;color:#fca5a5;font-weight:700;margin-top:8px}
   .foot{margin-top:18px;font-size:11px;color:#64758f;text-align:center;line-height:1.7}
   .foot b{color:#8fa5c2}
 </style>
@@ -85,6 +113,33 @@
     <div class="statusline"><span class="dot"></span>온라인 · <span id="updatedAt">2026-12-02 11:20</span> 업데이트</div>
   </header>
 
+  <!-- 오늘의 핵심 요약 -->
+  <section class="hl" id="todayBox" aria-labelledby="hlTitle">
+    <div class="hlhead"><b id="hlTitle">⚡ 오늘의 핵심 요약</b><span id="hlDate">불러오는 중…</span></div>
+    <div class="hlsub" id="hlHeadline">부동산 임박 경매와 급매 스캔 결과를 모으는 중입니다.</div>
+    <div class="hlrows">
+      <div class="hlrow">
+        <span class="ic" aria-hidden="true">⚖️</span>
+        <div class="tx"><b>7일 안 경매</b> <span id="hlAucCount">–</span>
+          <div class="dchips" id="hlAucChips"></div>
+        </div>
+      </div>
+      <div class="hlrow">
+        <span class="ic" aria-hidden="true">🆕</span>
+        <div class="tx"><b>새로 포착</b> <span id="hlNewCount">–</span><small id="hlNewNote"></small></div>
+      </div>
+      <div class="hlrow">
+        <span class="ic" aria-hidden="true">🔍</span>
+        <div class="tx"><b>급매 리셀 스캔</b> <span id="hlResale">–</span><small id="hlResaleNote"></small></div>
+      </div>
+      <div class="hlrow">
+        <span class="ic" aria-hidden="true">🏠</span>
+        <div class="tx"><b>부동산 핵심 변동</b><ul class="hllist" id="hlList"><li>불러오는 중…</li></ul></div>
+      </div>
+    </div>
+    <a class="hlgo" href="./realestate.html">부동산 탭 열기 ›</a>
+  </section>
+
   <div class="cards">
 
     <a class="appcard" href="./realestate.html">
@@ -98,7 +153,7 @@
       </div>
       <p class="desc">충북 음성·경기 안산·시흥·충남 물건을 할인율·표면 수익률로 비교하고, 방공제·LTV까지 넣어 실제 필요 현금을 계산합니다.</p>
       <div class="tags">
-        <span class="tag" id="tagRe">물건 28건</span>
+        <span class="tag" id="tagRe">물건 37건</span>
         <span class="tag">경매 10건</span>
         <span class="tag">수익률 계산기</span>
       </div>
@@ -115,7 +170,7 @@
       </div>
       <p class="desc">스마트스토어·쿠팡 수수료와 부가세까지 넣어 상품별 예상 순이익을 뽑고, 손익분기 판매가로 마진 있는 상품만 골라냅니다.</p>
       <div class="tags">
-        <span class="tag" id="tagSo">상품 12개</span>
+        <span class="tag" id="tagSo">상품 6개</span>
         <span class="tag">마진율 필터</span>
         <span class="tag">손익분기 계산</span>
       </div>
@@ -173,29 +228,135 @@
 (function(){
   "use strict";
   var base = "./data/";
-  var latest = "";
-  function fmt(v){ return String(v || "").replace(/\s*KST\s*$/i, ""); }
-  function num(v){ return (Number(v) || 0).toLocaleString("ko-KR"); }
+  var st = { auctions: [], newItems: [], passed: null, resale: "", updated: "" };
 
-  function pull(file, key, tagId, prefix, suffix){
-    fetch(base + file + "?t=" + Date.now(), { cache: "no-store" })
-      .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function(p){
-        var arr = p && p[key];
-        if (!arr || !arr.length) return;
-        var el = document.getElementById(tagId);
-        if (el) el.textContent = prefix + " " + num(arr.length) + suffix;
-        if (p.updated_at) {
-          latest = fmt(p.updated_at);
-          var upd = document.getElementById("updatedAt");
-          if (upd) upd.textContent = latest;
-        }
-      })
-      .catch(function(){ /* 내장 값 유지 */ });
+  function fmt(v){ return String(v || "").replace(/\s*KST\s*$/i, ""); }
+  function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+  function group(v){ return String(Math.round(num(v))).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function dday(s0){
+    var s = String(s0 || ""), m = /(\d{4})-(\d{2})-(\d{2})/.exec(s);
+    if (!m) return null;
+    var t = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var n = new Date(); var today = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.round((t.getTime() - today.getTime()) / 86400000);
+  }
+  function shortName(n){
+    var s = String(n || "");
+    return s.length > 16 ? s.slice(0, 16) + "…" : s;
+  }
+  function getJSON(file){
+    return fetch(base + file + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  }
+  function fail(msg){
+    var el = document.getElementById("hlHeadline");
+    if (el) el.innerHTML = '<span class="hlfail">' + msg + '</span>';
+  }
+  function paint(){
+    var chips = document.getElementById("hlAucChips");
+    var cnt = document.getElementById("hlAucCount");
+    if (chips) {
+      chips.innerHTML = "";
+      var top = st.auctions.slice(0, 4);
+      for (var i = 0; i < top.length; i++) {
+        var a = top[i], n = dday(a.auc.date);
+        var sp = document.createElement("span");
+        sp.className = "dchip" + (n !== null && n <= 2 ? " soon" : "");
+        sp.textContent = (n === 0 ? "D-DAY" : "D-" + n) + " " + shortName(a.name) + " " + group(a.price) + "만";
+        chips.appendChild(sp);
+      }
+      if (!top.length) chips.innerHTML = '<span class="dchip">7일 안 기일 없음</span>';
+    }
+    if (cnt) cnt.textContent = st.auctions.length + "건" + (st.updated ? " · " + st.updated : "");
+
+    var nn = document.getElementById("hlNewCount");
+    var nnote = document.getElementById("hlNewNote");
+    if (nn) nn.textContent = st.newItems.length + "건";
+    if (nnote) {
+      nnote.textContent = st.newItems.length
+        ? st.newItems.slice(0, 3).map(function(x){ return shortName(x.name) + " " + group(x.price) + "만"; }).join(" · ")
+        : "최근 3일 새로 추가된 물건 없음";
+    }
+
+    var rs = document.getElementById("hlResale");
+    var rn = document.getElementById("hlResaleNote");
+    if (rs && st.resale) {
+      rs.textContent = st.resale;
+      rn.textContent = st.resaleNote || "";
+    }
+
+    var hl = document.getElementById("hlHeadline");
+    if (hl && !hl.querySelector(".hlfail")) {
+      var parts = ["임박 경매 " + st.auctions.length + "건", "새로 포착 " + st.newItems.length + "건"];
+      if (st.passed !== null) parts.push("급매 통과 " + st.passed + "건");
+      hl.textContent = parts.join(" · ") + " — 경매는 입찰 전 명세서 원문 확인이 먼저입니다.";
+    }
   }
 
-  pull("realestate.json", "items", "tagRe", "물건", "건");
-  pull("sourcing.json", "products", "tagSo", "상품", "개");
+  function loadRealestate(){
+    return getJSON("realestate.json").then(function(p){
+      var items = (p && p.items) || [];
+      var tag = document.getElementById("tagRe");
+      if (tag && items.length) tag.textContent = "물건 " + items.length + "건";
+      var upd = document.getElementById("updatedAt");
+      if (upd && p.updated_at) upd.textContent = fmt(p.updated_at);
+      st.updated = fmt(p.updated_at || "").replace(/^\d{4}-/, "");
+
+      st.auctions = [];
+      st.newItems = [];
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        if (it.type === "auction" && it.auc && it.auc.date) {
+          var n = dday(it.auc.date);
+          if (n !== null && n >= 0 && n <= 7) st.auctions.push(it);
+        }
+        var age = it.added ? dday(it.added) : null;
+        if (age !== null && age >= -3 && age <= 0) st.newItems.push(it);
+      }
+      st.auctions.sort(function(a, b){ return dday(a.auc.date) - dday(b.auc.date); });
+      paint();
+    }).catch(function(){ fail("부동산 데이터를 못 불러왔어요 · 새로고침하면 다시 시도합니다"); });
+  }
+
+  function loadSummary(){
+    return getJSON("summary.json").then(function(p){
+      var r = (p && p.resale) || {};
+      if (r.last_scan) {
+        st.resale = "통과 " + (r.passed || 0) + "건 · 최근 스캔 " + r.last_scan;
+        st.resaleNote = r.note || "";
+        st.passed = (r.passed === undefined || r.passed === null) ? null : r.passed;
+      }
+      var box = document.getElementById("hlList");
+      var hl = (p && p.realestate && p.realestate.highlights) || [];
+      if (box) {
+        box.innerHTML = "";
+        if (!hl.length) box.innerHTML = "<li>오늘 새 변동 없음</li>";
+        for (var i = 0; i < hl.length; i++) {
+          var li = document.createElement("li");
+          li.textContent = hl[i];
+          box.appendChild(li);
+        }
+      }
+      var dt = document.getElementById("hlDate");
+      if (dt && p.updated_at) dt.textContent = fmt(p.updated_at);
+      paint();
+    }).catch(function(){
+      var dt = document.getElementById("hlDate");
+      if (dt) dt.textContent = "요약 파일 없음";
+    });
+  }
+
+  function loadSourcingTag(){
+    getJSON("sourcing.json").then(function(p){
+      var arr = (p && p.products) || [];
+      var el = document.getElementById("tagSo");
+      if (el && arr.length) el.textContent = "상품 " + arr.length + "개";
+    }).catch(function(){});
+  }
+
+  loadRealestate();
+  loadSummary();
+  loadSourcingTag();
 })();
 </script>
 </body>
