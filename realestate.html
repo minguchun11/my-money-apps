@@ -1344,7 +1344,7 @@ function cardHtml(it){
   var isMine = String(it.id).indexOf('u') === 0;
   var badges = typeBadge(it) +
     (it.auc ? ddayBadge(it.auc.date) : '') +
-    (isNewItem(it) ? ' <span class="badge newb">오늘 포착</span>' : '') +
+    (isNewItem(it) ? ' <span class="badge newb">' + (dday(it.added) === 0 ? '오늘 포착' : '새로 포착') + '</span>' : '') +
     (isMine ? ' <span class="badge mine">내 물건</span>' : '') +
     (it.risk ? ' <span class="badge riskb">권리 위험</span>' : '');
 
