@@ -495,7 +495,6 @@
   }
   function passPack(p, fee) {
     for (var i = 0; i < PACKS.length; i++) {
-      if (PACKS[i] === 1) continue;
       if (packStats(p, PACKS[i], fee).margin >= 20) return PACKS[i];
     }
     return null;
@@ -633,8 +632,10 @@
   function buildCard(p, fee) {
     var card = el("article", "card");
     var best = bestPack(p, fee);
-    var pr = Math.round(best.profit);
-    var rt = best.margin;
+    var pp = passPack(p, fee);
+    var shown = pp ? packStats(p, pp, fee) : best;
+    var pr = Math.round(shown.profit);
+    var rt = shown.margin;
     var price = n(p.retail);
 
     var top = el("div", "card-top");
@@ -660,8 +661,8 @@
     }
     metric("도매가 + 배송비", money(cost(p)), "(원가)");
     metric("온라인 최저가", money(price), n(p.shipBuyer) ? "(배송 " + money(p.shipBuyer) + " 포함)" : "(무료배송)");
-    metric("수수료", money(best.rev * (Number(fee) || 0) / 100), "(" + fee + "% · " + best.n + "개 기준)");
-    metric("부가세(일반)", money(Math.max(0, best.rev - best.cost) * VAT), "(10/110)");
+    metric("수수료", money(shown.rev * (Number(fee) || 0) / 100), "(" + fee + "% · " + shown.n + "개 기준)");
+    metric("부가세(일반)", money(Math.max(0, shown.rev - shown.cost) * VAT), "(10/110)");
     card.appendChild(metrics);
 
     var packs = el("div", "packs");
@@ -674,17 +675,16 @@
     }
     card.appendChild(packs);
 
-    var pp = passPack(p, fee);
     var pkline = el("div", "pkline" + (pp ? " pass" : ""));
     pkline.textContent = pp
-      ? (pp + "개 묶음부터 순마진 20% 통과 · 묶음당 " + money(packStats(p, pp, fee).profit))
-      : ("1·2·3·5개 묶음 모두 20% 미달 (최고 " + rt.toFixed(1) + "%)");
+      ? ((pp === 1 ? "1개 단품부터" : pp + "개 묶음부터") + " 순마진 20% 통과 · 묶음당 " + money(shown.profit))
+      : ("1·2·3·5개 묶음 모두 20% 미달 (최고 " + best.margin.toFixed(1) + "%)");
     card.appendChild(pkline);
 
     var res = el("div", "result");
-    res.appendChild(el("span", "lab", "예상 순이익 · " + best.n + "개 묶음"));
+    res.appendChild(el("span", "lab", "예상 순이익 · " + shown.n + "개 묶음"));
     var val = el("span", "val " + (pr >= 0 ? "up" : "down"), money(pr));
-    var sm = el("small", null, "(" + rt.toFixed(1) + "% · 판매가 " + money(best.rev) + ")");
+    var sm = el("small", null, "(" + rt.toFixed(1) + "% · 판매가 " + money(shown.rev) + ")");
     val.appendChild(sm);
     res.appendChild(val);
     card.appendChild(res);
