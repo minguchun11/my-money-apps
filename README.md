@@ -12,8 +12,8 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `data/realestate.json` | 부동산 매물·경매 37건 (`updated_at`, `items[]`) |
-| `data/sourcing.json` | 도매·최저가 상품 6개 + 제외 목록 (`updated_at`, `products[]`, `excluded[]`) |
+| `data/realestate.json` | 부동산 매물·경매 35건 (`updated_at`, `items[]`) |
+| `data/sourcing.json` | 도매·최저가 상품 5개 + 제외 목록 (`updated_at`, `products[]`, `excluded[]`) |
 | `data/summary.json` | 홈 ‘오늘의 핵심 요약’ 박스용 요약 (`resale`, `realestate.highlights`, `sourcing`) |
 
 ## 2026-12-10 보강
